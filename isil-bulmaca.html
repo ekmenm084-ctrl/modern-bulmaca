@@ -101,6 +101,12 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .rsub.acc-sub{color:var(--a,var(--lit))}
 .rtag{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--lit);white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
 .rtag.right{left:calc(100% + 10px)}.rtag.left{right:calc(100% + 10px)}
+.qwerty{display:flex;flex-direction:column;gap:6px;width:100%}
+.qrow{display:flex;gap:4px;justify-content:center}
+.qrow button{flex:1;min-width:0;padding:11px 0;font-size:15px;border-radius:10px;box-shadow:0 3px 0 var(--edge)}
+.ans b.locked{color:var(--lit);border-color:var(--lit)!important}
+.ans b.active{border-color:#fff!important}
+.ans b.badslot{color:#ff8fa3;border-color:#c2536b!important;animation:bad .3s}
 </style>
 </head><body><main id="app"></main>
 <script>
@@ -120,7 +126,8 @@ const TR_ALPHA=new Set("ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ");
 const TR_UP_MAP={i:"İ",ı:"I",ö:"Ö",ü:"Ü",ç:"Ç",ş:"Ş",ğ:"Ğ"};
 const trUpper=s=>String(s).replace(/[iıöüçşğ]/g,ch=>TR_UP_MAP[ch]||ch).toUpperCase();
 const DIFF_META={1:["Kolay","#5fd9c2"],2:["Orta","#ffc857"],3:["İleri","#ff9f68"],4:["Uzman","#ff8fa3"]};
-const PUZZLES_PER_CH=10,HINT_COST=150;
+const PUZZLES_PER_CH=10,CH_MAX_LIVES=3,DAILY_WORD_HINTS=5;
+const TR_QWERTY_ROWS=["ERTYUIOPĞÜ","ASDFGHJKLŞ","ZCVBNMÖÇİ"];
 
 function validateWordBank(raw){
   const out=[],seen=new Set();
@@ -145,7 +152,7 @@ const KEY="isil-v1",NEED=8,app=document.getElementById("app");
 let S={lv:{},hint:5,snd:1,streak:0,last:"",win:0,best:0,day:null,ach:{},word:null},G,timer,token=0;
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 
-function defaultTopicState(){return{unlocked:1,completed:0,chapters:{},solved:{},rewarded:{},used:[],score:0,stars:0}}
+function defaultTopicState(){return{unlocked:1,completed:0,chapters:{},solved:{},rewarded:{},ch_lives:{},used:[],score:0,stars:0}}
 function ensureWordSchema(){
   if(!S.word||typeof S.word!=="object")S.word={topics:{},stats:{}};
   if(!S.word.topics||typeof S.word.topics!=="object")S.word.topics={};
@@ -156,10 +163,13 @@ function ensureWordSchema(){
     if(!ts.chapters)ts.chapters={};
     if(!ts.solved)ts.solved={};
     if(!ts.rewarded)ts.rewarded={};
+    if(!ts.ch_lives||typeof ts.ch_lives!=="object")ts.ch_lives={};
     if(!Array.isArray(ts.used))ts.used=[];
     if(typeof ts.score!=="number")ts.score=0;
     if(typeof ts.stars!=="number")ts.stars=0;
   }
+  if(typeof S.word.daily_hints!=="number")S.word.daily_hints=DAILY_WORD_HINTS;
+  if(typeof S.word.daily_hints_date!=="string")S.word.daily_hints_date="";
   const st=S.word.stats||(S.word.stats={});
   for(const k of ["solved","attempts","streak","best_streak","points","total_stars","chapters_done"]){
     if(typeof st[k]!=="number")st[k]=0;
@@ -169,7 +179,36 @@ ensureWordSchema();
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const date=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toDateString()};
-function daily(){const t=date();if(S.day&&S.day.d===t)return;S.streak=S.last===date(-1)?S.streak+1:1;S.last=t;S.day={d:t,w:0,s:0,c:0,got:{}};S.hint+=Math.min(S.streak,5);save()}
+const isoDay=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)};
+function ensureDailyWordHints(){
+  ensureWordSchema();
+  const today=isoDay(0);
+  if(S.word.daily_hints_date!==today){
+    S.word.daily_hints_date=today;
+    S.word.daily_hints=DAILY_WORD_HINTS;
+    save();
+  }
+  return Math.max(0,S.word.daily_hints||0);
+}
+const wordHintsLeft=()=>ensureDailyWordHints();
+function consumeWordHint(){
+  if(ensureDailyWordHints()<=0)return false;
+  S.word.daily_hints--;
+  save();
+  return true;
+}
+function getChapterLives(tid,ch){
+  ensureWordSchema();
+  const v=S.word.topics[tid].ch_lives[String(ch)];
+  return typeof v==="number"?Math.max(0,Math.min(CH_MAX_LIVES,v)):CH_MAX_LIVES;
+}
+function loseChapterLife(tid,ch){
+  const rem=Math.max(0,getChapterLives(tid,ch)-1);
+  S.word.topics[tid].ch_lives[String(ch)]=rem;
+  save();
+  return rem;
+}
+function daily(){ensureDailyWordHints();const t=date();if(S.day&&S.day.d===t)return;S.streak=S.last===date(-1)?S.streak+1:1;S.last=t;S.day={d:t,w:0,s:0,c:0,got:{}};S.hint+=Math.min(S.streak,5);save()}
 let ac;function beep(f,d=.09,w=0){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 
 const gridStars=()=>Object.entries(S.lv).filter(([k])=>!k.startsWith("5-")).reduce((a,[,x])=>a+x.s,0);
@@ -202,9 +241,10 @@ function chapterProfile(ch){
   return[[3,3,3,4,4,4,4,4,4,4],[7,7,8,8,8,9,9,10,10,10],"Uzman • Sv."+(ch-9),4];
 }
 
-function ensureChapter(tid,ch){
+function ensureChapter(tid,ch,excludeSet=null,forceNew=false){
   ensureWordSchema();
   const ts=S.word.topics[tid],topic=WORD_TOPICS_BY_ID[tid],key=String(ch);
+  const excl=excludeSet||new Set();
 
   const otherSeq=[];
   Object.keys(ts.chapters).sort((a,b)=>(Number(a)||0)-(Number(b)||0)).forEach(k=>{
@@ -214,11 +254,11 @@ function ensureChapter(tid,ch){
   });
   (ts.used||[]).forEach(w=>{if(topic.byWord[w]&&!otherSeq.includes(w))otherSeq.push(w)});
 
-  const otherSet=new Set(otherSeq);
+  const otherSet=new Set([...otherSeq,...excl]);
   const unusedAvail=topic.words.filter(x=>!otherSet.has(x.w)).length;
 
   const existing=ts.chapters[key];
-  if(Array.isArray(existing)&&existing.length===PUZZLES_PER_CH&&existing.every(w=>topic.byWord[w])){
+  if(!forceNew&&Array.isArray(existing)&&existing.length===PUZZLES_PER_CH&&existing.every(w=>topic.byWord[w])){
     const solvedInCh=chSolvedCount(tid,ch);
     const hasRepeat=existing.some(w=>otherSet.has(w));
     if(solvedInCh>0||!(hasRepeat&&unusedAvail>=PUZZLES_PER_CH))return existing;
@@ -227,8 +267,8 @@ function ensureChapter(tid,ch){
   const[tDiffs,tLens]=chapterProfile(ch);
   const lastSeen={};
   otherSeq.forEach((w,idx)=>lastSeen[w]=idx);
-  const hLen=otherSeq.length,chosen=[],chosenSet=new Set(),subCounts={};
-  const availItems=topic.words.filter(x=>!(x.w in lastSeen));
+  const hLen=otherSeq.length,rerollSalt=(ts.used||[]).length,chosen=[],chosenSet=new Set(),subCounts={};
+  const availItems=topic.words.filter(x=>!(x.w in lastSeen)&&!excl.has(x.w));
   const refItems=availItems.length?availItems:topic.words;
   const availTotal=Math.max(1,refItems.length),availSub={};
   refItems.forEach(it=>{const sk=it.s||"genel";availSub[sk]=(availSub[sk]||0)+1});
@@ -239,14 +279,15 @@ function ensureChapter(tid,ch){
     for(const item of topic.words){
       if(chosenSet.has(item.w))continue;
       let rec=0;
-      if(item.w in lastSeen){
+      if(excl.has(item.w)){rec=120000}
+      else if(item.w in lastSeen){
         const age=hLen-lastSeen[item.w];
         rec=age<=PUZZLES_PER_CH*4?60000-age*200:25000-Math.min(age,200)*60;
       }
       const sk=item.s||"genel";
       const fairShare=Math.max(1,(availSub[sk]||1)/availTotal*PUZZLES_PER_CH);
       const subPen=Math.floor(((subCounts[sk]||0)/fairShare)*180);
-      const sc=rec+Math.abs(item.d-td)*600+Math.abs(item.bucket-tl)*45+subPen+(hashStr(`${tid}:${ch}:${slot}:${item.w}`)%29);
+      const sc=rec+Math.abs(item.d-td)*600+Math.abs(item.bucket-tl)*45+subPen+(hashStr(`${tid}:${ch}:${slot}:${rerollSalt}:${item.w}`)%29);
       if(sc<bestScore){bestScore=sc;bestW=item.w}
     }
     if(!bestW)bestW=topic.words[slot%topic.words.length].w;
@@ -260,6 +301,31 @@ function ensureChapter(tid,ch){
   ts.used=otherSeq.slice(-400);
   save();
   return chosen;
+}
+
+function failAndRerollChapter(tid,ch){
+  daily();ensureWordSchema();
+  const ts=S.word.topics[tid],ws=S.word.stats,key=String(ch);
+  const oldWords=Array.isArray(ts.chapters[key])?[...ts.chapters[key]]:[];
+  ws.attempts++;ws.streak=0;S.win=0;
+
+  if(!ts.rewarded[key]){
+    for(let s=0;s<PUZZLES_PER_CH;s++)delete ts.solved[`${ch}-${s}`];
+    ts.stars=Object.values(ts.solved).reduce((a,x)=>a+x.s,0);
+    const chBonusSum=Object.keys(ts.rewarded).reduce((a,k)=>a+500+Number(k)*100,0);
+    ts.score=Object.values(ts.solved).reduce((a,x)=>a+x.p,0)+chBonusSum;
+    ws.total_stars=wordStars();
+  }
+  if(oldWords.length){
+    const u=(ts.used||[]).filter(w=>!oldWords.includes(w));
+    u.push(...oldWords);
+    ts.used=u.slice(-400);
+  }
+  delete ts.chapters[key];
+  ts.ch_lives[key]=CH_MAX_LIVES;
+  const fresh=ensureChapter(tid,ch,new Set(oldWords),true);
+  save();
+  return fresh;
 }
 
 const chSolvedCount=(tid,ch)=>{const sv=S.word.topics[tid].solved;let n=0;for(let s=0;s<PUZZLES_PER_CH;s++)if(sv[`${ch}-${s}`])n++;return n};
@@ -493,7 +559,7 @@ function wordTopics(){
   }).join("");
   view(
     head("Kelime Konuları","cats()",`<button class="smbtn" onclick="wordStats()">İstatistik</button>`)+
-    `<div class="item summary"><b>★ ${wordStars()} Yıldız • ${ws.points} Puan • Seri: ${ws.streak}</b><small>${ws.solved} bulmaca çözüldü • Doğruluk %${acc} • İpucu: ${S.hint}</small></div>`+
+    `<div class="item summary"><b>★ ${wordStars()} Yıldız • ${ws.points} Puan • Seri: ${ws.streak}</b><small>${ws.solved} bulmaca çözüldü • Doğruluk %${acc} • Günlük Harf Açma: ${wordHintsLeft()}/${DAILY_WORD_HINTS}</small></div>`+
     `<div class="topics">${cards}</div>`
   );
 }
@@ -530,13 +596,14 @@ function wordChapter(tid,ch,transFrom=null,transTo=null){
   });
 
   const chDone=solvedCnt>=PUZZLES_PER_CH;
+  const chLives=getChapterLives(tid,ch);
   nodes.push({
     label:"🏆",
     status:chDone?"gate-open":"gate-locked",
     stars:0,
     sub:chDone?`Bölüm ${ch+1}'e Geç →`:`Bölüm ${ch+1} Kapısı`,
     tag:chDone?"AÇILDI!":"",
-    milestone:`🏆 Bölüm ${ch} Ödülü (+3 İpucu)`,
+    milestone:`🏆 Bölüm ${ch} Ödülü (+${500+ch*100} Puan)`,
     onclick:`wordChapter('${tid}',${ch+1})`
   });
 
@@ -552,7 +619,7 @@ function wordChapter(tid,ch,transFrom=null,transTo=null){
   view(
     head(`${topic.icon} ${topic.name}`,"wordTopics()",`<button class="smbtn" onclick="wordStats()">İstatistik</button>`)+
     `<div class="tabs">${tabs}</div>`+
-    `<div class="item chcard" style="--a:${topic.accent}"><div class="chtop"><span>Bölüm ${ch} • ${solvedCnt}/10 Bulmaca</span><span style="color:var(--lit)">★ ${starsCnt}/30</span></div><div class="pills"><span class="pill" style="color:${tierColor}">Zorluk: ${tierLabel}</span><span class="pill">${minL}–${maxL} harf</span><span class="pill" style="color:var(--c)">Ödül: +3 ipucu</span></div></div>`+
+    `<div class="item chcard" style="--a:${topic.accent}"><div class="chtop"><span>Bölüm ${ch} • ${solvedCnt}/10 Bulmaca</span><span style="color:var(--lit)">★ ${starsCnt}/30</span></div><div class="pills"><span class="pill" style="color:${tierColor}">Zorluk: ${tierLabel}</span><span class="pill">${minL}–${maxL} harf</span><span class="pill" style="color:${chLives<=1?"#ff8fa3":"var(--c)"}">♥ ${chLives}/${CH_MAX_LIVES} Hak</span><span class="pill" style="color:var(--lit)">+${500+ch*100}p</span></div></div>`+
     road.html+
     cta,
     "slide"
@@ -560,65 +627,149 @@ function wordChapter(tid,ch,transFrom=null,transTo=null){
   initRoadmapAnim(nodes,road.transSeg,trans);
 }
 
-function canWordHint(){return S.hint>0||(S.word.stats.points||0)>=HINT_COST}
-function wordHintLabel(){return S.hint>0?`Harf aç (${S.hint} ipucu)`:(S.word.stats.points||0)>=HINT_COST?`Harf aç (${HINT_COST}p)`:`İpucu yok (${HINT_COST}p)`}
+const canWordHint=()=>wordHintsLeft()>0;
+const wordHintLabel=()=>{const r=wordHintsLeft();return r>0?`Harf aç (${r}/${DAILY_WORD_HINTS} günlük)`:"Harf aç bitti (Yarın 5 hak)"};
 
 function playWordPuzzle(tid,ch,slot){
+  ensureDailyWordHints();
   const topic=WORD_TOPICS_BY_ID[tid],words=ensureChapter(tid,ch),entry=topic.byWord[words[slot]],w=entry.w;
-  let seed=(hashStr(`${tid}:${ch}:${slot}:${w}`)%2147483640)+7;
-  const rnd=m=>(seed=(seed*48271)%2147483647)%m;
-  const pool="AEİKLMNRSTUYÇĞÖŞ",extra=w.length<=6?4:w.length<=10?3:2,L=[...w];
-  for(let k=0;k<extra;k++)L.push(pool[rnd(pool.length)]);
-  for(let a=L.length-1;a>0;a--){const b=rnd(a+1);[L[a],L[b]]=[L[b],L[a]]}
+  const isFree=entry.d>=3;
+  let L=[];
+  if(!isFree){
+    let seed=(hashStr(`${tid}:${ch}:${slot}:${w}`)%2147483640)+7;
+    const rnd=m=>(seed=(seed*48271)%2147483647)%m;
+    const pool="AEİKLMNRSTUYÇĞÖŞ",extra=w.length<=6?4:w.length<=10?3:2;
+    L=[...w];
+    for(let k=0;k<extra;k++)L.push(pool[rnd(pool.length)]);
+    for(let a=L.length-1;a>0;a--){const b=rnd(a+1);[L[a],L[b]]=[L[b],L[a]]}
+  }
 
-  const[dName,dCol]=DIFF_META[entry.d],lenTag=w.length>=10?"10+ harf":`${w.length} harf`;
-  const streak=S.word.stats.streak||0;
+  const[dName,dCol]=DIFF_META[entry.d],streak=S.word.stats.streak||0;
+  const kbHtml=isFree
+    ?`<div class="qwerty">${TR_QWERTY_ROWS.map(row=>`<div class="qrow">${[...row].map(ch=>`<button onclick="freeTypeChar('${ch}')">${ch}</button>`).join("")}</div>`).join("")}</div><div class="row"><button onclick="freeBackspace()">⌫ Sil</button><button id="fsub" class="pri" disabled onclick="freeSubmit()">✓ Kontrol Et</button></div>`
+    :`<div class="keys">${L.map((x,j)=>`<button onclick="wordLetter(${j},this)">${x}</button>`).join("")}</div>`;
+
+  const helpTxt=isFree
+    ?"Zor mod: İpucu harf yok! Düz klavyeden cevabı sıfırdan yaz ve onayla."
+    :"Harfleri sırayla seç veya klavyeden yaz. 3 hak tüm bölüm için geçerlidir.";
 
   view(
     head(`${topic.name} • Böl.${ch} (${slot+1}/10)`,`wordChapter('${tid}',${ch})`)+
-    `<div class="pills"><span class="pill" style="color:${dCol}">Zorluk: ${dName}</span><span class="pill">${w.length} harf (${lenTag})</span>${streak>=2?`<span class="pill" style="color:var(--lit)">🔥 ${streak} Seri</span>`:""}</div>`+
+    `<div class="pills"><span class="pill" style="color:${dCol}">Zorluk: ${dName}</span><span class="pill">${w.length} harf</span>${isFree?`<span class="pill" style="color:var(--lit)">⌨ Düz Klavye</span>`:""}${streak>=2?`<span class="pill" style="color:var(--lit)">🔥 ${streak} Seri</span>`:""}</div>`+
     `<div class="item wclue" style="--a:${topic.accent}">${entry.c}</div>`+
-    `<p style="font-size:13px">Harfleri sırayla seç veya klavyeden yaz. İpucusuz ve hatasız: ★★★</p>`+
+    `<p style="font-size:12.5px">${helpTxt}</p>`+
     `<div id="ans" class="ans"></div>`+
     `<p id="lives" class="lives"></p>`+
-    `<div class="keys">${L.map((x,j)=>`<button onclick="wordLetter(${j},this)">${x}</button>`).join("")}</div>`+
-    `<div class="row"><button id="whb" ${canWordHint()?"":"disabled"} onclick="wordHint()">${wordHintLabel()}</button><button onclick="playWordPuzzle('${tid}',${ch},${slot})">Yenile</button></div>`
+    kbHtml+
+    `<div class="row"><button id="whb" style="flex:2" ${canWordHint()?"":"disabled"} onclick="wordHint()">${wordHintLabel()}</button><button onclick="${isFree?"freeClear()":`playWordPuzzle('${tid}',${ch},${slot})`}">${isFree?"Temizle":"Yenile"}</button></div>`
   );
-  G={c:5,tid,ch,slot,entry,w,L,pos:0,miss:0,used:0,over:0};
+  G={c:5,mode:isFree?"free":"tiles",tid,ch,slot,entry,w,L,typed:Array(w.length).fill(""),locked:{},pos:0,miss:0,used:0,over:0};
   wordDraw();
 }
 
-function wordDraw(){
+function wordDraw(flashBad=false){
   if(!G||G.c!==5)return;
   const accent=WORD_TOPICS_BY_ID[G.tid].accent;
-  document.getElementById("ans").innerHTML=[...G.w].map((x,j)=>`<b class="${j<G.pos?"filled":""}" style="border-color:${accent}">${j<G.pos?x:""}</b>`).join("");
-  const rem=Math.max(0,3-G.miss),el=document.getElementById("lives");
-  el.textContent=`${"♥ ".repeat(rem)}${"♡ ".repeat(3-rem)} • Kalan hata hakkı: ${rem}`;
-  el.className="lives"+(rem===0?" danger":"");
+  if(G.mode==="free"){
+    const firstEmpty=[...G.w].findIndex((_,i)=>!(i in G.locked)&&!G.typed[i]);
+    document.getElementById("ans").innerHTML=[...G.w].map((_,j)=>{
+      if(j in G.locked)return`<b class="filled locked">${G.locked[j]}</b>`;
+      const ch=G.typed[j]||"";
+      const cls=(ch?"filled ":"")+(flashBad?"badslot":j===firstEmpty?"active":"");
+      return`<b class="${cls}" style="border-color:${accent}">${ch}</b>`;
+    }).join("");
+    const sub=document.getElementById("fsub");
+    if(sub){
+      const allFilled=[...G.w].every((_,i)=>(i in G.locked)||!!G.typed[i]);
+      sub.disabled=!allFilled||!!G.over;
+    }
+  }else{
+    document.getElementById("ans").innerHTML=[...G.w].map((x,j)=>`<b class="${j<G.pos?"filled":""}" style="border-color:${accent}">${j<G.pos?x:""}</b>`).join("");
+  }
+  const rem=getChapterLives(G.tid,G.ch),el=document.getElementById("lives");
+  el.textContent=`${"♥ ".repeat(rem)}${"♡ ".repeat(CH_MAX_LIVES-rem)} • Bölüm hakkı: ${rem}/${CH_MAX_LIVES}`;
+  el.className="lives"+(rem<=1?" danger":"");
+}
+
+function freeTypeChar(ch){
+  if(!G||G.c!==5||G.mode!=="free"||G.over)return;
+  const idx=[...G.w].findIndex((_,i)=>!(i in G.locked)&&!G.typed[i]);
+  if(idx<0)return;
+  G.typed[idx]=ch;beep(420+idx*30,.05);wordDraw();
+}
+
+function freeBackspace(){
+  if(!G||G.c!==5||G.mode!=="free"||G.over)return;
+  for(let i=G.w.length-1;i>=0;i--){
+    if(!(i in G.locked)&&G.typed[i]){G.typed[i]="";beep(240,.05);wordDraw();return}
+  }
+}
+
+function freeClear(){
+  if(!G||G.c!==5||G.mode!=="free"||G.over)return;
+  for(let i=0;i<G.w.length;i++)if(!(i in G.locked))G.typed[i]="";
+  wordDraw();
+}
+
+function freeSubmit(){
+  if(!G||G.c!==5||G.mode!=="free"||G.over)return;
+  const chars=[...G.w].map((_,i)=>G.locked[i]||G.typed[i]);
+  if(chars.some(c=>!c))return;
+  if(chars.join("")===G.w){endWordPuzzle(true);return}
+  G.miss++;const rem=loseChapterLife(G.tid,G.ch);
+  beep(160,.14);if(navigator.vibrate)navigator.vibrate(40);
+  wordDraw(true);
+  if(rem<=0){failWordChapter();return}
+  const my=token;
+  setTimeout(()=>{
+    if(my===token&&G&&!G.over){
+      for(let i=0;i<G.w.length;i++)if(!(i in G.locked))G.typed[i]="";
+      wordDraw(false);
+    }
+  },360);
 }
 
 function wordLetter(j,e){
-  if(!G||G.c!==5||G.over||e.disabled)return;
+  if(!G||G.c!==5||G.mode!=="tiles"||G.over||e.disabled)return;
   if(G.L[j]===G.w[G.pos]){
     e.disabled=true;G.pos++;beep(400+G.pos*45);wordDraw();
     if(G.pos===G.w.length)endWordPuzzle(true);
   }else{
-    G.miss++;beep(160,.1);if(navigator.vibrate)navigator.vibrate(40);
+    G.miss++;const rem=loseChapterLife(G.tid,G.ch);
+    beep(160,.12);if(navigator.vibrate)navigator.vibrate(40);
     e.classList.remove("bad");void e.offsetWidth;e.classList.add("bad");wordDraw();
-    if(G.miss>3)endWordPuzzle(false);
+    if(rem<=0)failWordChapter();
   }
 }
 
 function wordHint(){
   if(!G||G.c!==5||G.over||!canWordHint())return;
-  const btns=[...document.querySelectorAll(".keys button")];
-  const j=btns.findIndex((e,k)=>!e.disabled&&G.L[k]===G.w[G.pos]);
-  if(j<0)return;
-  if(S.hint>0)S.hint--;else S.word.stats.points-=HINT_COST;
-  G.used++;save();
-  const hb=document.getElementById("whb");
-  if(hb){hb.textContent=wordHintLabel();hb.disabled=!canWordHint()}
-  wordLetter(j,btns[j]);
+  if(G.mode==="free"){
+    let targetIdx=[...G.w].findIndex((ch,i)=>!(i in G.locked)&&G.typed[i]!==ch);
+    if(targetIdx<0)targetIdx=[...G.w].findIndex((_,i)=>!(i in G.locked));
+    if(targetIdx<0||!consumeWordHint())return;
+    G.used++;G.locked[targetIdx]=G.w[targetIdx];G.typed[targetIdx]=G.w[targetIdx];
+    beep(760,.08);
+    const hb=document.getElementById("whb");
+    if(hb){hb.textContent=wordHintLabel();hb.disabled=!canWordHint()}
+    wordDraw();
+    if([...G.w].every((ch,i)=>(G.locked[i]||G.typed[i])===ch))endWordPuzzle(true);
+  }else{
+    const btns=[...document.querySelectorAll(".keys button")];
+    const j=btns.findIndex((e,k)=>!e.disabled&&G.L[k]===G.w[G.pos]);
+    if(j<0||!consumeWordHint())return;
+    G.used++;
+    const hb=document.getElementById("whb");
+    if(hb){hb.textContent=wordHintLabel();hb.disabled=!canWordHint()}
+    wordLetter(j,btns[j]);
+  }
+}
+
+function failWordChapter(){
+  G.over=1;const my=token,snap={...G};
+  failAndRerollChapter(snap.tid,snap.ch);
+  beep(160,.3);
+  setTimeout(()=>{if(my===token)wordResult(snap,false,{chapterReset:true})},480);
 }
 
 function recordWordResult(g,won){
@@ -652,16 +803,19 @@ function recordWordResult(g,won){
   S.day.w++;S.day.s+=st;if(!g.used)S.day.c++;
 
   const chKey=String(g.ch);
-  if(chSolvedCount(g.tid,g.ch)>=PUZZLES_PER_CH&&!ts.rewarded[chKey]){
-    const bPts=500+g.ch*100,bHints=3;
-    ts.rewarded[chKey]=1;
-    ts.completed=Object.keys(ts.rewarded).length;
-    ts.unlocked=Math.max(ts.unlocked,g.ch+1);
-    ts.score+=bPts;
-    S.hint+=bHints;ws.points+=bPts;
-    ws.chapters_done=Object.values(S.word.topics).reduce((a,x)=>a+x.completed,0);
-    ensureChapter(g.tid,g.ch+1);
-    info.chDone=true;info.chBonusPts=bPts;info.chBonusHints=bHints;info.nextCh=g.ch+1;
+  if(chSolvedCount(g.tid,g.ch)>=PUZZLES_PER_CH){
+    ts.ch_lives[chKey]=CH_MAX_LIVES;
+    if(!ts.rewarded[chKey]){
+      const bPts=500+g.ch*100;
+      ts.rewarded[chKey]=1;
+      ts.completed=Object.keys(ts.rewarded).length;
+      ts.unlocked=Math.max(ts.unlocked,g.ch+1);
+      ts.score+=bPts;
+      ws.points+=bPts;
+      ws.chapters_done=Object.values(S.word.topics).reduce((a,x)=>a+x.completed,0);
+      ensureChapter(g.tid,g.ch+1);
+      info.chDone=true;info.chBonusPts=bPts;info.chBonusHints=0;info.nextCh=g.ch+1;
+    }
   }
   ws.total_stars=wordStars();
   info.stars=st;info.points=totalPts;info.streakBonus=sBonus;info.streak=ws.streak;info.msgs=rewards();
@@ -677,7 +831,7 @@ function endWordPuzzle(won){
 
 function wordResult(g,won,info){
   const topic=WORD_TOPICS_BY_ID[g.tid];
-  const heading=won&&info.chDone?`🏆 Bölüm ${g.ch} Tamamlandı!`:won?"Bulmaca Tamam!":"Hakların Bitti";
+  const heading=won&&info.chDone?`🏆 Bölüm ${g.ch} Tamamlandı!`:won?"Bulmaca Tamam!":"Bölüm Hakların Bitti!";
   const nextAction=info.chDone
     ?`<button class="pri push" onclick="wordChapter('${g.tid}',${g.ch},${g.slot},${PUZZLES_PER_CH})">Yolda İlerle → (Bölüm ${info.nextCh} Kapısı 🏆)</button><button onclick="wordChapter('${g.tid}',${info.nextCh})">Bölüm ${info.nextCh} Yoluna Geç →</button>`
     :g.slot<PUZZLES_PER_CH-1
@@ -685,7 +839,7 @@ function wordResult(g,won,info){
       :`<button class="pri push" onclick="wordChapter('${g.tid}',${g.ch+1})">Bölüm ${g.ch+1} Yoluna Geç →</button>`;
 
   const chRewardHtml=info.chDone
-    ?`<div class="item celebrate"><h3>✨ ${topic.name} — Bölüm ${g.ch} Ödülü!</h3><p>Bölüm yıldızı: ★ ${chStars(g.tid,g.ch)}/30<br>+${info.chBonusHints} İpucu • +${info.chBonusPts} Bonus Puan<br>🔓 Bölüm ${info.nextCh} kilidi açıldı!</p></div>`
+    ?`<div class="item celebrate"><h3>✨ ${topic.name} — Bölüm ${g.ch} Ödülü!</h3><p>Bölüm yıldızı: ★ ${chStars(g.tid,g.ch)}/30<br>+${info.chBonusPts} Bonus Puan<br>🔓 Bölüm ${info.nextCh} kilidi açıldı!</p></div>`
     :"";
 
   view(
@@ -696,10 +850,10 @@ function wordResult(g,won,info){
        `<p style="text-align:center">${g.miss} hata • +${info.points} puan${info.streak>=2?` (Seri bonusu: +${info.streakBonus})`:""}<br>Aktif kelime serisi: ${info.streak}</p>`+
        chRewardHtml+
        info.msgs.map(m=>`<div class="item done">${m}</div>`).join("")+
-       nextAction
-      :`<p style="text-align:center">İpucu cümlesini dikkatle tekrar oku ve yeniden dene.<br>(Yanlış denemede kelime serisi sıfırlanır.)</p><span class="push"></span>`
+       nextAction+
+       `<button onclick="playWordPuzzle('${g.tid}',${g.ch},${g.slot})">Tekrar oyna</button>`
+      :`<p style="text-align:center">Bölüm ${g.ch} için verilen 3 yanlış hakkın doldu.<br>Bölüm 1. sorudan başlayacak şekilde tamamen YENİ sorularla yenilendi; önceki sorular tekrar karşına çıkmayacak!</p><span class="push"></span><button class="pri" onclick="playWordPuzzle('${g.tid}',${g.ch},0)">Yeni Sorularla Başla (1/10)</button>`
     )+
-    `<button class="${won?"":"pri"}" onclick="playWordPuzzle('${g.tid}',${g.ch},${g.slot})">Tekrar oyna</button>`+
     `<button onclick="wordChapter('${g.tid}',${g.ch})">Bölüm ${g.ch} Yol Haritası</button>`
   );
 }
@@ -732,6 +886,14 @@ function wordStats(){
 /* Masaüstü ve harici klavye için Türkçe karakter uyumlu giriş */
 document.addEventListener("keydown",e=>{
   if(!G||G.c!==5||G.over||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(G.mode==="free"){
+    if(e.key==="Backspace"){e.preventDefault();freeBackspace();return}
+    if(e.key==="Enter"){e.preventDefault();freeSubmit();return}
+    if(e.key.length!==1)return;
+    const ch=trUpper(e.key);
+    if(TR_ALPHA.has(ch)){e.preventDefault();freeTypeChar(ch)}
+    return;
+  }
   if(e.key.length!==1)return;
   const ch=trUpper(e.key);
   if(!TR_ALPHA.has(ch))return;

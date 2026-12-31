@@ -74,7 +74,9 @@ DIFF_LABELS = {
 NEED = 8
 LEVELS_PER_CAT = 30
 PUZZLES_PER_CHAPTER = 10
-HINT_POINT_COST = 150
+CHAPTER_MAX_LIVES = 3
+DAILY_WORD_HINTS = 5
+TR_QWERTY_ROWS = ["ERTYUIOPĞÜ", "ASDFGHJKLŞ", "ZCVBNMÖÇİ"]
 
 CATS = [
     ("Artı", "Dokunduğun kare ve 4 komşusu değişir", 2),
@@ -261,6 +263,7 @@ def _default_word_topic_state() -> dict:
         "chapters": {},
         "solved": {},
         "rewarded": {},
+        "ch_lives": {},
         "used": [],
         "score": 0,
         "stars": 0,
@@ -270,6 +273,8 @@ def _default_word_topic_state() -> dict:
 def _default_word_state() -> dict:
     return {
         "topics": {t["id"]: _default_word_topic_state() for t in WORD_TOPICS},
+        "daily_hints": DAILY_WORD_HINTS,
+        "daily_hints_date": "",
         "stats": {
             "solved": 0,
             "attempts": 0,
@@ -322,9 +327,12 @@ class GameState:
             ts.setdefault("chapters", {})
             ts.setdefault("solved", {})
             ts.setdefault("rewarded", {})
+            ts.setdefault("ch_lives", {})
             ts.setdefault("used", [])
             ts.setdefault("score", 0)
             ts.setdefault("stars", 0)
+        w.setdefault("daily_hints", DAILY_WORD_HINTS)
+        w.setdefault("daily_hints_date", "")
         stats = w.setdefault("stats", {})
         for k in (
             "solved",
@@ -353,6 +361,7 @@ class GameState:
 
     def ensure_daily(self) -> None:
         today = self._day_str(0)
+        self.ensure_daily_word_hints()
         day = self.data.get("day")
         if isinstance(day, dict) and day.get("d") == today:
             return
@@ -365,6 +374,80 @@ class GameState:
         self.data["day"] = {"d": today, "w": 0, "s": 0, "c": 0, "got": {}}
         self.data["hint"] = int(self.data.get("hint", 0)) + min(self.data["streak"], 5)
         self.save()
+
+    def ensure_daily_word_hints(self) -> int:
+        """Her gün başı sabit 5 harf açma hakkı verir; gün içinde bitince yenilenmez."""
+        self._ensure_word_schema()
+        today = self._day_str(0)
+        w = self.data["word"]
+        if w.get("daily_hints_date") != today:
+            w["daily_hints_date"] = today
+            w["daily_hints"] = DAILY_WORD_HINTS
+            self.save()
+        return max(0, int(w.get("daily_hints", 0)))
+
+    def word_hints_left(self) -> int:
+        return self.ensure_daily_word_hints()
+
+    def consume_word_hint(self) -> bool:
+        if self.ensure_daily_word_hints() <= 0:
+            return False
+        self.data["word"]["daily_hints"] = int(self.data["word"]["daily_hints"]) - 1
+        self.save()
+        return True
+
+    def get_chapter_lives(self, topic_id: str, chapter: int) -> int:
+        ts = self.topic_state(topic_id)
+        val = ts["ch_lives"].get(str(chapter), CHAPTER_MAX_LIVES)
+        return max(0, min(CHAPTER_MAX_LIVES, int(val)))
+
+    def lose_chapter_life(self, topic_id: str, chapter: int) -> int:
+        ts = self.topic_state(topic_id)
+        rem = max(0, self.get_chapter_lives(topic_id, chapter) - 1)
+        ts["ch_lives"][str(chapter)] = rem
+        self.save()
+        return rem
+
+    def fail_and_reroll_chapter(self, topic_id: str, chapter: int) -> list[str]:
+        """
+        Bölümdeki 3 yanlış hakkı dolduğunda bölümü 1. soruya döndürür
+        ve önceki soruları tekrar etmeyecek şekilde taze 10 yeni soru oluşturur.
+        """
+        self.ensure_daily()
+        ts = self.topic_state(topic_id)
+        stats = self.data["word"]["stats"]
+        ch_key = str(chapter)
+        old_words = list(ts["chapters"].get(ch_key, []))
+
+        stats["attempts"] = int(stats.get("attempts", 0)) + 1
+        stats["streak"] = 0
+        self.data["win"] = 0
+
+        # Henüz tamamlanmamış bir bölümse ilerlemeyi 0/10'a çek (1. soruya dön)
+        if not ts["rewarded"].get(ch_key):
+            for s in range(PUZZLES_PER_CHAPTER):
+                ts["solved"].pop(f"{chapter}-{s}", None)
+            ts["stars"] = sum(int(v.get("s", 0)) for v in ts["solved"].values())
+            chapter_bonus_sum = sum(
+                500 + int(k) * 100 for k in ts["rewarded"].keys()
+            )
+            ts["score"] = (
+                sum(int(v.get("p", 0)) for v in ts["solved"].values()) + chapter_bonus_sum
+            )
+            stats["total_stars"] = self.word_stars()
+
+        # Eski soruları görülmüş olarak işaretle ve bölümü tamamen farklı sorularla yenile
+        if old_words:
+            used_list = [w for w in ts.get("used", []) if w not in old_words]
+            used_list.extend(old_words)
+            ts["used"] = used_list[-400:]
+        ts["chapters"].pop(ch_key, None)
+        ts["ch_lives"][ch_key] = CHAPTER_MAX_LIVES
+        fresh = self.ensure_chapter(
+            topic_id, chapter, exclude_words=set(old_words), force_new=True
+        )
+        self.save()
+        return fresh
 
     # -- Kare bulmaca + kelime toplam metrikleri --
     def grid_stars(self) -> int:
@@ -462,7 +545,14 @@ class GameState:
         self._ensure_word_schema()
         return self.data["word"]["topics"][topic_id]
 
-    def ensure_chapter(self, topic_id: str, chapter: int) -> list[str]:
+    def ensure_chapter(
+        self,
+        topic_id: str,
+        chapter: int,
+        *,
+        exclude_words: Optional[set[str]] = None,
+        force_new: bool = False,
+    ) -> list[str]:
         """
         Belirtilen konu ve ana bölüm için 10 kelimelik benzersiz ve alt konu açısından
         dengeli seri oluşturur. Havuzdaki tüm kelimeler tüketilmeden tekrar yapmaz;
@@ -473,6 +563,7 @@ class GameState:
         topic = WORD_TOPICS_BY_ID[topic_id]
         pool = topic["words"]
         by_word = topic["by_word"]
+        excl = exclude_words or set()
 
         # Diğer tüm bölümlerde kullanılmış kelimelerin sırasını çıkar
         other_seq: list[str] = []
@@ -486,12 +577,13 @@ class GameState:
             if w in by_word and w not in other_seq:
                 other_seq.append(w)
 
-        other_set = set(other_seq)
+        other_set = set(other_seq) | excl
         unused_avail = sum(1 for item in pool if item["w"] not in other_set)
 
         existing = ts["chapters"].get(ch_key)
         if (
-            isinstance(existing, list)
+            not force_new
+            and isinstance(existing, list)
             and len(existing) == PUZZLES_PER_CHAPTER
             and all(w in by_word for w in existing)
         ):
@@ -507,13 +599,14 @@ class GameState:
         for idx, w in enumerate(other_seq):
             last_seen[w] = idx
         hist_len = len(other_seq)
+        reroll_salt = len(ts.get("used", []))
 
         chosen: list[str] = []
         chosen_set: set[str] = set()
         sub_counts: dict[str, int] = {}
 
         # Kalan (henüz görülmemiş) kelimelerdeki alt konu paylarını hesapla
-        avail_items = [it for it in pool if it["w"] not in last_seen] or pool
+        avail_items = [it for it in pool if it["w"] not in last_seen and it["w"] not in excl] or pool
         avail_total = max(1, len(avail_items))
         avail_sub: dict[str, int] = {}
         for it in avail_items:
@@ -530,7 +623,9 @@ class GameState:
                 w = item["w"]
                 if w in chosen_set:
                     continue
-                if w in last_seen:
+                if w in excl:
+                    recency_pen = 120000
+                elif w in last_seen:
                     age = hist_len - last_seen[w]
                     if age <= PUZZLES_PER_CHAPTER * 4:
                         recency_pen = 60000 - age * 200
@@ -543,7 +638,7 @@ class GameState:
                 sk = item.get("s", "genel")
                 fair_share = max(1.0, (avail_sub.get(sk, 1) / avail_total) * PUZZLES_PER_CHAPTER)
                 sub_pen = int((sub_counts.get(sk, 0) / fair_share) * 180)
-                tie = _deterministic_hash(f"{topic_id}:{chapter}:{slot}:{w}") % 29
+                tie = _deterministic_hash(f"{topic_id}:{chapter}:{slot}:{reroll_salt}:{w}") % 29
                 total = recency_pen + diff_pen + len_pen + sub_pen + tie
                 if best_score is None or total < best_score:
                     best_score = total
@@ -679,30 +774,27 @@ class GameState:
         if used_hints == 0:
             day["c"] += 1
 
-        # 10/10 Bölüm tamamlama kontrolü
+        # 10/10 Bölüm tamamlama kontrolü (günlük 5 harf açma hakkına dokunmaz!)
         ch_key = str(chapter)
-        if (
-            self.chapter_solved_count(topic_id, chapter) >= PUZZLES_PER_CHAPTER
-            and not ts["rewarded"].get(ch_key)
-        ):
-            bonus_pts = 500 + chapter * 100
-            bonus_hints = 3
-            ts["rewarded"][ch_key] = 1
-            ts["completed"] = len(ts["rewarded"])
-            ts["unlocked"] = max(int(ts["unlocked"]), chapter + 1)
-            ts["score"] += bonus_pts
-            self.data["hint"] = int(self.data.get("hint", 0)) + bonus_hints
-            stats["points"] = int(stats.get("points", 0)) + bonus_pts
-            stats["chapters_done"] = sum(
-                int(t_st.get("completed", 0))
-                for t_st in self.data["word"]["topics"].values()
-            )
-            # Sonraki bölümü önceden hazırla
-            self.ensure_chapter(topic_id, chapter + 1)
-            result_info["chapter_completed"] = True
-            result_info["chapter_bonus_pts"] = bonus_pts
-            result_info["chapter_bonus_hints"] = bonus_hints
-            result_info["next_chapter"] = chapter + 1
+        if self.chapter_solved_count(topic_id, chapter) >= PUZZLES_PER_CHAPTER:
+            ts["ch_lives"][ch_key] = CHAPTER_MAX_LIVES
+            if not ts["rewarded"].get(ch_key):
+                bonus_pts = 500 + chapter * 100
+                ts["rewarded"][ch_key] = 1
+                ts["completed"] = len(ts["rewarded"])
+                ts["unlocked"] = max(int(ts["unlocked"]), chapter + 1)
+                ts["score"] += bonus_pts
+                stats["points"] = int(stats.get("points", 0)) + bonus_pts
+                stats["chapters_done"] = sum(
+                    int(t_st.get("completed", 0))
+                    for t_st in self.data["word"]["topics"].values()
+                )
+                # Sonraki bölümü önceden hazırla
+                self.ensure_chapter(topic_id, chapter + 1)
+                result_info["chapter_completed"] = True
+                result_info["chapter_bonus_pts"] = bonus_pts
+                result_info["chapter_bonus_hints"] = 0
+                result_info["next_chapter"] = chapter + 1
 
         stats["total_stars"] = self.word_stars()
         messages = self.collect_rewards()
@@ -797,26 +889,33 @@ def build_grid_level(c: int, i: int) -> dict:
 
 
 def build_word_puzzle(topic_id: str, chapter: int, slot: int, entry: dict) -> dict:
-    """Kelime bulmacası için deterministik harf tuş dizilimi oluşturur."""
+    """
+    Kolay/Orta (d <= 2) sorularda karışık harf tuşları,
+    İleri/Uzman (d >= 3) sorularda düz Türkçe klavye ile serbest yazım modu kurar.
+    """
     word = entry["w"]
-    seed = (_deterministic_hash(f"{topic_id}:{chapter}:{slot}:{word}") % 2147483640) + 7
+    is_free = int(entry["d"]) >= 3
+    letters: list[str] = []
+    if not is_free:
+        seed = (_deterministic_hash(f"{topic_id}:{chapter}:{slot}:{word}") % 2147483640) + 7
 
-    def rnd(m: int) -> int:
-        nonlocal seed
-        seed = (seed * 48271) % 2147483647
-        return seed % m
+        def rnd(m: int) -> int:
+            nonlocal seed
+            seed = (seed * 48271) % 2147483647
+            return seed % m
 
-    pool = "AEİKLMNRSTUYÇĞÖŞ"
-    extra_count = 4 if len(word) <= 6 else (3 if len(word) <= 10 else 2)
-    letters = list(word)
-    for _ in range(extra_count):
-        letters.append(pool[rnd(len(pool))])
-    for a in range(len(letters) - 1, 0, -1):
-        b = rnd(a + 1)
-        letters[a], letters[b] = letters[b], letters[a]
+        pool = "AEİKLMNRSTUYÇĞÖŞ"
+        extra_count = 4 if len(word) <= 6 else (3 if len(word) <= 10 else 2)
+        letters = list(word)
+        for _ in range(extra_count):
+            letters.append(pool[rnd(len(pool))])
+        for a in range(len(letters) - 1, 0, -1):
+            b = rnd(a + 1)
+            letters[a], letters[b] = letters[b], letters[a]
 
     return {
         "c": 5,
+        "mode": "free" if is_free else "tiles",
         "topic_id": topic_id,
         "chapter": chapter,
         "slot": slot,
@@ -825,6 +924,8 @@ def build_word_puzzle(topic_id: str, chapter: int, slot: int, entry: dict) -> di
         "clue": entry["c"],
         "diff": entry["d"],
         "L": letters,
+        "typed": [""] * len(word),
+        "locked": {},
         "pos": 0,
         "miss": 0,
         "used": 0,
@@ -2005,14 +2106,27 @@ class IsilApp:
     def _on_key(self, e: tk.Event) -> None:
         if not self.game or self.game.get("over"):
             return
-        ch = e.char
-        if not ch:
-            return
         if self.game.get("c") == 5:
+            if self.game.get("mode") == "free":
+                if e.keysym == "BackSpace":
+                    self._free_backspace()
+                    return
+                if e.keysym in ("Return", "KP_Enter"):
+                    self._free_submit()
+                    return
+            ch = e.char
+            if not ch:
+                return
             up = tr_upper(ch)
             if up in TR_ALPHABET:
-                self._tap_word_char(up)
+                if self.game.get("mode") == "free":
+                    self._free_type_char(up)
+                else:
+                    self._tap_word_char(up)
         else:
+            ch = e.char
+            if not ch:
+                return
             low = ch.lower()
             if low == "h":
                 self._hint_grid()
@@ -2684,7 +2798,10 @@ class IsilApp:
         ).pack(fill="x")
         tk.Label(
             summary_card,
-            text=f"{sol} bulmaca çözüldü  •  Doğruluk %{acc}  •  İpucu: {self.state.data['hint']}",
+            text=(
+                f"{sol} bulmaca çözüldü  •  Doğruluk %{acc}  •  "
+                f"Günlük Harf Açma: {self.state.word_hints_left()}/{DAILY_WORD_HINTS}"
+            ),
             bg=THEME["card"],
             fg=THEME["mut"],
             font=(FONT_FAMILY, 9),
@@ -2819,9 +2936,16 @@ class IsilApp:
 
         meta_r = tk.Frame(info_card, bg=THEME["card"])
         meta_r.pack(fill="x", pady=(5, 0))
+        ch_lives = self.state.get_chapter_lives(topic_id, chapter)
         self._pill(meta_r, f"Zorluk: {tier_label}", fg=tier_color, bg=THEME["bg"])
         self._pill(meta_r, f"{min_l}–{max_l} harf", fg=THEME["ink"], bg=THEME["bg"])
-        self._pill(meta_r, "Ödül: +3 ipucu", fg=THEME["teal"], bg=THEME["bg"])
+        self._pill(
+            meta_r,
+            f"♥ {ch_lives}/{CHAPTER_MAX_LIVES} Hak",
+            fg=THEME["bad"] if ch_lives <= 1 else THEME["teal"],
+            bg=THEME["bg"],
+        )
+        self._pill(meta_r, f"+{500 + chapter * 100}p", fg=THEME["lit"], bg=THEME["bg"])
 
         # 10 Bulmaca + Bölüm Kapısı Yol Haritası
         word_milestones = {
@@ -2878,7 +3002,7 @@ class IsilApp:
                 "stars": 0,
                 "sub": f"Bölüm {chapter + 1}'e Geç →" if ch_done else f"Bölüm {chapter + 1} Kapısı",
                 "tag": "AÇILDI!" if ch_done else "",
-                "milestone": f"🏆 Bölüm {chapter} Ödülü (+3 İpucu)",
+                "milestone": f"🏆 Bölüm {chapter} Ödülü (+{500 + chapter * 100} Puan)",
                 "on_click": (lambda: self.show_word_chapter(topic_id, chapter + 1)),
             }
         )
@@ -2912,8 +3036,9 @@ class IsilApp:
                 font_size=14,
             ).pack(fill="x")
 
-    # -- Ekran W3: Kelime Bulmacası Oynanışı --
+    # -- Ekran W3: Kelime Bulmacası Oynanışı (Kolay/Orta: Karışık Harfler • Zor/Uzman: Düz Klavye) --
     def play_word_puzzle(self, topic_id: str, chapter: int, slot: int) -> None:
+        self.state.ensure_daily_word_hints()
         topic = WORD_TOPICS_BY_ID[topic_id]
         words = self.state.ensure_chapter(topic_id, chapter)
         entry = topic["by_word"][words[slot]]
@@ -2921,24 +3046,26 @@ class IsilApp:
 
         self._clear_screen(back_action=lambda: self.show_word_chapter(topic_id, chapter))
         self.game = g
+        is_free = g["mode"] == "free"
 
         self._header(
             f"{topic['name']} • Böl.{chapter} ({slot + 1}/10)",
             lambda: self.show_word_chapter(topic_id, chapter),
         )
 
-        # Rozetler: Zorluk, Harf Sayısı, Aktif Seri
+        # Rozetler: Zorluk, Harf Sayısı, Giriş Modu, Seri
         badge_row = tk.Frame(self.container, bg=THEME["bg"])
         badge_row.pack(fill="x", pady=(0, 8))
         d_name, d_col = DIFF_LABELS[entry["d"]]
         self._pill(badge_row, f"Zorluk: {d_name}", fg=d_col, bg=THEME["card"])
-        len_lbl = "10+ harf" if entry["len"] >= 10 else f"{entry['len']} harf"
-        self._pill(badge_row, f"{entry['len']} harf ({len_lbl})", fg=THEME["ink"], bg=THEME["card"])
+        self._pill(badge_row, f"{entry['len']} harf", fg=THEME["ink"], bg=THEME["card"])
+        if is_free:
+            self._pill(badge_row, "⌨ Düz Klavye", fg=THEME["lit"], bg=THEME["card"])
         cur_streak = int(self.state.data["word"]["stats"].get("streak", 0))
         if cur_streak >= 2:
             self._pill(
                 badge_row,
-                f"🔥 {cur_streak} Seri (+{min(cur_streak + 1, 10) * 25}p)",
+                f"🔥 {cur_streak} Seri",
                 fg=THEME["lit"],
                 bg=THEME["card"],
             )
@@ -2956,14 +3083,19 @@ class IsilApp:
             anchor="w",
         ).pack(fill="x")
 
+        help_txt = (
+            "Zor mod: İpucu harf yok! Düz klavyeden cevabı sıfırdan yaz ve onayla."
+            if is_free
+            else "Harfleri sırayla seç veya klavyeden yaz. 3 hak tüm bölüm için geçerlidir."
+        )
         tk.Label(
             self.container,
-            text="Harfleri sırayla seç veya klavyeden yaz. İpucusuz ve hatasız: ★★★",
+            text=help_txt,
             bg=THEME["bg"],
             fg=THEME["mut"],
             font=(FONT_FAMILY, 9),
             anchor="w",
-        ).pack(fill="x", pady=(0, 8))
+        ).pack(fill="x", pady=(0, 6))
 
         # Cevap kutuları (5'ten 12 harfe kadar uyumlu)
         ans_wrap = tk.Frame(self.container, bg=THEME["bg"])
@@ -2974,6 +3106,7 @@ class IsilApp:
         wlen = len(g["w"])
         slot_w = 36 if wlen <= 7 else (31 if wlen <= 9 else (27 if wlen <= 11 else 25))
         slot_fs = 17 if wlen <= 7 else (15 if wlen <= 9 else 13)
+        self.ans_boxes: list[tk.Frame] = []
         self.ans_labels: list[tk.Label] = []
         for _ in g["w"]:
             box = tk.Frame(ans_inner, bg=topic["accent"], width=slot_w, height=46)
@@ -2987,6 +3120,7 @@ class IsilApp:
                 font=(FONT_FAMILY, slot_fs, "bold"),
             )
             lbl.pack(fill="both", expand=True, pady=(0, 3))
+            self.ans_boxes.append(box)
             self.ans_labels.append(lbl)
 
         self.lives_lbl = tk.Label(
@@ -2996,32 +3130,81 @@ class IsilApp:
             fg=THEME["mut"],
             font=(FONT_FAMILY, 11, "bold"),
         )
-        self.lives_lbl.pack(pady=(4, 10))
-
-        # Harf tuşları (5 sütunlu ızgara)
-        keys_frame = tk.Frame(self.container, bg=THEME["bg"])
-        keys_frame.pack(fill="x", pady=(0, 12))
-        for col in range(5):
-            keys_frame.columnconfigure(col, weight=1, uniform="kcol")
+        self.lives_lbl.pack(pady=(4, 8))
 
         self.word_btns: list[RoundedButton] = []
-        self.word_used: list[bool] = [False] * len(g["L"])
-        for j, ch in enumerate(g["L"]):
-            btn = RoundedButton(
-                keys_frame,
-                ch,
-                command=(lambda idx=j: self._tap_word_btn(idx)),
-                height=52,
-                radius=13,
-                font_size=15,
-            )
-            btn.grid(row=j // 5, column=j % 5, sticky="nsew", padx=4, pady=4)
-            self.word_btns.append(btn)
+        self.word_used: list[bool] = []
+        self.free_submit_btn: Optional[RoundedButton] = None
 
-        # Kontroller
+        if is_free:
+            # Düz 29 harfli Türkçe klavye (karışık ipucu harfleri yok!)
+            kb_wrap = tk.Frame(self.container, bg=THEME["bg"])
+            kb_wrap.pack(fill="x", pady=(0, 8))
+            for r_idx, row_chars in enumerate(TR_QWERTY_ROWS):
+                r_frame = tk.Frame(kb_wrap, bg=THEME["bg"])
+                r_frame.pack(fill="x", pady=2)
+                for col_i in range(len(row_chars)):
+                    r_frame.columnconfigure(col_i, weight=1, uniform=f"qk{r_idx}")
+                for col_i, ch in enumerate(row_chars):
+                    btn = RoundedButton(
+                        r_frame,
+                        ch,
+                        command=(lambda letter=ch: self._free_type_char(letter)),
+                        height=42,
+                        radius=10,
+                        font_size=12,
+                    )
+                    btn.grid(row=0, column=col_i, sticky="nsew", padx=2)
+
+            act_row = tk.Frame(self.container, bg=THEME["bg"])
+            act_row.pack(fill="x", pady=(4, 8))
+            act_row.columnconfigure(0, weight=1, uniform="fa")
+            act_row.columnconfigure(1, weight=2, uniform="fa")
+
+            RoundedButton(
+                act_row,
+                "⌫ Sil",
+                self._free_backspace,
+                height=44,
+                radius=12,
+                font_size=11,
+            ).grid(row=0, column=0, sticky="ew", padx=(0, 5))
+
+            self.free_submit_btn = RoundedButton(
+                act_row,
+                "✓ Kontrol Et",
+                self._free_submit,
+                primary=True,
+                disabled=True,
+                height=44,
+                radius=12,
+                font_size=12,
+            )
+            self.free_submit_btn.grid(row=0, column=1, sticky="ew", padx=(5, 0))
+        else:
+            # Kolay & Orta: Karışık harf tuşları (5 sütunlu ızgara)
+            keys_frame = tk.Frame(self.container, bg=THEME["bg"])
+            keys_frame.pack(fill="x", pady=(0, 10))
+            for col in range(5):
+                keys_frame.columnconfigure(col, weight=1, uniform="kcol")
+
+            self.word_used = [False] * len(g["L"])
+            for j, ch in enumerate(g["L"]):
+                btn = RoundedButton(
+                    keys_frame,
+                    ch,
+                    command=(lambda idx=j: self._tap_word_btn(idx)),
+                    height=50,
+                    radius=13,
+                    font_size=15,
+                )
+                btn.grid(row=j // 5, column=j % 5, sticky="nsew", padx=4, pady=4)
+                self.word_btns.append(btn)
+
+        # Kontroller (Günlük sabit 5 harf açma hakkı + Temizle/Yenile)
         ctrl_row = tk.Frame(self.container, bg=THEME["bg"])
         ctrl_row.pack(fill="x")
-        ctrl_row.columnconfigure(0, weight=1, uniform="wc")
+        ctrl_row.columnconfigure(0, weight=2, uniform="wc")
         ctrl_row.columnconfigure(1, weight=1, uniform="wc")
 
         self.word_hint_btn = RoundedButton(
@@ -3029,50 +3212,129 @@ class IsilApp:
             self._word_hint_label(),
             self._hint_word,
             disabled=not self._can_use_word_hint(),
-            height=48,
+            height=46,
             font_size=11,
         )
         self.word_hint_btn.grid(row=0, column=0, sticky="ew", padx=(0, 5))
 
         RoundedButton(
             ctrl_row,
-            "Yenile",
-            lambda: self.play_word_puzzle(topic_id, chapter, slot),
-            height=48,
+            "Temizle" if is_free else "Yenile",
+            (self._free_clear if is_free else (lambda: self.play_word_puzzle(topic_id, chapter, slot))),
+            height=46,
             font_size=11,
         ).grid(row=0, column=1, sticky="ew", padx=(5, 0))
 
         self._draw_word()
 
     def _can_use_word_hint(self) -> bool:
-        if int(self.state.data.get("hint", 0)) > 0:
-            return True
-        return int(self.state.data["word"]["stats"].get("points", 0)) >= HINT_POINT_COST
+        return self.state.word_hints_left() > 0
 
     def _word_hint_label(self) -> str:
-        h = int(self.state.data.get("hint", 0))
-        if h > 0:
-            return f"Harf aç ({h} ipucu)"
-        pts = int(self.state.data["word"]["stats"].get("points", 0))
-        if pts >= HINT_POINT_COST:
-            return f"Harf aç ({HINT_POINT_COST}p)"
-        return f"İpucu yok ({HINT_POINT_COST}p)"
+        rem = self.state.word_hints_left()
+        if rem > 0:
+            return f"Harf aç ({rem}/{DAILY_WORD_HINTS} günlük)"
+        return "Harf aç bitti (Yarın 5 hak)"
 
-    def _draw_word(self) -> None:
+    def _draw_word(self, flash_bad: bool = False) -> None:
         if not self.game:
             return
         g = self.game
-        for idx, lbl in enumerate(self.ans_labels):
-            lbl.configure(text=g["w"][idx] if idx < g["pos"] else "")
-        rem = max(0, 3 - g["miss"])
-        hearts = "♥ " * rem + "♡ " * (3 - rem)
+        accent = WORD_TOPICS_BY_ID[g["topic_id"]]["accent"]
+        if g["mode"] == "free":
+            first_empty = next(
+                (i for i in range(len(g["w"])) if not g["typed"][i] and i not in g["locked"]),
+                -1,
+            )
+            for idx, lbl in enumerate(self.ans_labels):
+                if idx in g["locked"]:
+                    lbl.configure(text=g["locked"][idx], fg=THEME["lit"])
+                    self.ans_boxes[idx].configure(bg=THEME["lit"])
+                else:
+                    ch = g["typed"][idx]
+                    lbl.configure(text=ch, fg=THEME["bad"] if flash_bad else THEME["ink"])
+                    self.ans_boxes[idx].configure(
+                        bg=THEME["bad"] if flash_bad else (THEME["white"] if idx == first_empty else accent)
+                    )
+            if self.free_submit_btn is not None:
+                all_filled = all(
+                    (i in g["locked"]) or bool(g["typed"][i]) for i in range(len(g["w"]))
+                )
+                self.free_submit_btn.set_disabled(not all_filled or g["over"])
+        else:
+            for idx, lbl in enumerate(self.ans_labels):
+                lbl.configure(text=g["w"][idx] if idx < g["pos"] else "", fg=THEME["ink"])
+
+        rem = self.state.get_chapter_lives(g["topic_id"], g["chapter"])
+        hearts = "♥ " * rem + "♡ " * (CHAPTER_MAX_LIVES - rem)
         self.lives_lbl.configure(
-            text=f"{hearts.strip()}   •   Kalan hata hakkı: {rem}",
-            fg=THEME["bad"] if rem == 0 else THEME["mut"],
+            text=f"{hearts.strip()}   •   Bölüm hakkı: {rem}/{CHAPTER_MAX_LIVES}",
+            fg=THEME["bad"] if rem <= 1 else THEME["mut"],
         )
 
+    def _free_type_char(self, ch: str) -> None:
+        if not self.game or self.game["over"] or self.game["mode"] != "free":
+            return
+        g = self.game
+        idx = next(
+            (i for i in range(len(g["w"])) if i not in g["locked"] and not g["typed"][i]),
+            -1,
+        )
+        if idx < 0:
+            return
+        g["typed"][idx] = ch
+        self._beep(420 + idx * 30, 0.05)
+        self._draw_word()
+
+    def _free_backspace(self) -> None:
+        if not self.game or self.game["over"] or self.game["mode"] != "free":
+            return
+        g = self.game
+        for i in range(len(g["w"]) - 1, -1, -1):
+            if i not in g["locked"] and g["typed"][i]:
+                g["typed"][i] = ""
+                self._beep(240, 0.05)
+                self._draw_word()
+                return
+
+    def _free_clear(self) -> None:
+        if not self.game or self.game["over"] or self.game["mode"] != "free":
+            return
+        g = self.game
+        for i in range(len(g["w"])):
+            if i not in g["locked"]:
+                g["typed"][i] = ""
+        self._draw_word()
+
+    def _free_submit(self) -> None:
+        if not self.game or self.game["over"] or self.game["mode"] != "free":
+            return
+        g = self.game
+        chars = [g["locked"].get(i) or g["typed"][i] for i in range(len(g["w"]))]
+        if any(not c for c in chars):
+            return
+        guess = "".join(chars)
+        if guess == g["w"]:
+            self._end_word_puzzle(True)
+        else:
+            g["miss"] += 1
+            rem = self.state.lose_chapter_life(g["topic_id"], g["chapter"])
+            self._beep(160, 0.14)
+            self._draw_word(flash_bad=True)
+            if rem <= 0:
+                self._fail_word_chapter()
+            else:
+                my_tok = self.token
+                def _reset_after_flash() -> None:
+                    if my_tok == self.token and self.game and not self.game["over"]:
+                        for i in range(len(self.game["w"])):
+                            if i not in self.game["locked"]:
+                                self.game["typed"][i] = ""
+                        self._draw_word(flash_bad=False)
+                self.root.after(360, _reset_after_flash)
+
     def _tap_word_char(self, ch: str) -> None:
-        if not self.game or self.game["over"]:
+        if not self.game or self.game["over"] or self.game["mode"] != "tiles":
             return
         g = self.game
         for j, letter in enumerate(g["L"]):
@@ -3094,32 +3356,65 @@ class IsilApp:
                 self._end_word_puzzle(True)
         else:
             g["miss"] += 1
-            self._beep(160, 0.1)
+            rem = self.state.lose_chapter_life(g["topic_id"], g["chapter"])
+            self._beep(160, 0.12)
             self.word_btns[j].flash_bad()
             self._draw_word()
-            if g["miss"] > 3:
-                self._end_word_puzzle(False)
+            if rem <= 0:
+                self._fail_word_chapter()
 
     def _hint_word(self) -> None:
         if not self.game or self.game["over"] or not self._can_use_word_hint():
             return
         g = self.game
-        target = g["w"][g["pos"]]
-        j = next(
-            (k for k, ch in enumerate(g["L"]) if not self.word_used[k] and ch == target),
-            -1,
-        )
-        if j < 0:
-            return
-        if int(self.state.data.get("hint", 0)) > 0:
-            self.state.data["hint"] -= 1
+        if g["mode"] == "free":
+            # Kilitli olmayan ilk boş veya hatalı harf konumunu aç ve kilitle
+            target_idx = next(
+                (i for i in range(len(g["w"])) if i not in g["locked"] and g["typed"][i] != g["w"][i]),
+                next((i for i in range(len(g["w"])) if i not in g["locked"]), -1),
+            )
+            if target_idx < 0:
+                return
+            if not self.state.consume_word_hint():
+                return
+            g["used"] += 1
+            g["locked"][target_idx] = g["w"][target_idx]
+            g["typed"][target_idx] = g["w"][target_idx]
+            self._beep(760, 0.08)
+            self.word_hint_btn.set_text(self._word_hint_label())
+            self.word_hint_btn.set_disabled(not self._can_use_word_hint())
+            self._draw_word()
+            chars = [g["locked"].get(i) or g["typed"][i] for i in range(len(g["w"]))]
+            if "".join(chars) == g["w"]:
+                self._end_word_puzzle(True)
         else:
-            self.state.data["word"]["stats"]["points"] -= HINT_POINT_COST
-        g["used"] += 1
-        self.state.save()
-        self.word_hint_btn.set_text(self._word_hint_label())
-        self.word_hint_btn.set_disabled(not self._can_use_word_hint())
-        self._tap_word_btn(j)
+            target = g["w"][g["pos"]]
+            j = next(
+                (k for k, ch in enumerate(g["L"]) if not self.word_used[k] and ch == target),
+                -1,
+            )
+            if j < 0:
+                return
+            if not self.state.consume_word_hint():
+                return
+            g["used"] += 1
+            self.word_hint_btn.set_text(self._word_hint_label())
+            self.word_hint_btn.set_disabled(not self._can_use_word_hint())
+            self._tap_word_btn(j)
+
+    def _fail_word_chapter(self) -> None:
+        """Bölümün 3 hakkı doldu: bölümü taze sorularla yenile ve 1. soruya döndür."""
+        assert self.game is not None
+        g = self.game
+        g["over"] = True
+        my_token = self.token
+        self.state.fail_and_reroll_chapter(g["topic_id"], g["chapter"])
+        self._beep(160, 0.28)
+        snapshot = dict(g)
+        self.root.after(
+            480,
+            lambda: self._show_word_result(my_token, snapshot, False, {"chapter_reset": True}),
+        )
 
     def _end_word_puzzle(self, won: bool) -> None:
         assert self.game is not None
@@ -3164,14 +3459,14 @@ class IsilApp:
 
         tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
 
-        if won and res["chapter_completed"]:
+        if won and res.get("chapter_completed"):
             heading = f"🏆 Bölüm {ch} Tamamlandı!"
             head_col = THEME["lit"]
         elif won:
             heading = "Bulmaca Tamam!"
             head_col = THEME["ink"]
         else:
-            heading = "Hakların Bitti"
+            heading = "Bölüm Hakların Bitti!"
             head_col = THEME["bad"]
 
         tk.Label(
@@ -3240,7 +3535,6 @@ class IsilApp:
                     rew_card,
                     text=(
                         f"Bölüm yıldızı: ★ {ch_stars}/30\n"
-                        f"+{res['chapter_bonus_hints']} İpucu   •   "
                         f"+{res['chapter_bonus_pts']} Bonus Puan\n"
                         f"🔓 Bölüm {res['next_chapter']} kilidi açıldı!"
                     ),
@@ -3266,18 +3560,22 @@ class IsilApp:
         else:
             tk.Label(
                 self.container,
-                text="İpucu cümlesini dikkatle tekrar oku ve yeniden dene.\n(Yanlış denemede kelime serisi sıfırlanır.)",
+                text=(
+                    f"Bölüm {ch} için verilen 3 yanlış hakkın doldu.\n"
+                    "Bölüm 1. sorudan başlayacak şekilde tamamen YENİ sorularla yenilendi;\n"
+                    "önceki sorular tekrar karşına çıkmayacak!"
+                ),
                 bg=THEME["bg"],
                 fg=THEME["mut"],
                 font=(FONT_FAMILY, 10),
-                wraplength=360,
+                wraplength=370,
                 justify="center",
             ).pack(pady=(6, 12))
 
         tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
 
         if won:
-            if res["chapter_completed"] and res["next_chapter"]:
+            if res.get("chapter_completed") and res.get("next_chapter"):
                 next_ch = res["next_chapter"]
                 RoundedButton(
                     self.container,
@@ -3320,13 +3618,21 @@ class IsilApp:
                     font_size=14,
                 ).pack(fill="x", pady=(0, 8))
 
-        RoundedButton(
-            self.container,
-            "Tekrar oyna",
-            command=(lambda: self.play_word_puzzle(tid, ch, slot)),
-            primary=not won,
-            height=48,
-        ).pack(fill="x", pady=(0, 8))
+            RoundedButton(
+                self.container,
+                "Tekrar oyna",
+                command=(lambda: self.play_word_puzzle(tid, ch, slot)),
+                height=48,
+            ).pack(fill="x", pady=(0, 8))
+        else:
+            RoundedButton(
+                self.container,
+                "Yeni Sorularla Başla (1/10)",
+                command=(lambda: self.play_word_puzzle(tid, ch, 0)),
+                primary=True,
+                height=54,
+                font_size=14,
+            ).pack(fill="x", pady=(0, 8))
 
         RoundedButton(
             self.container,

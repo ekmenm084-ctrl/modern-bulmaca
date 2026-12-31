@@ -1,13 +1,20 @@
 # Modern Bulmaca — Işıl
 
-6 kategori, 180 bölüm, kelime modu, günlük görevler ve başarımlardan oluşan bulmaca oyunu.
+5 kare bulmaca kategorisi (*Artı, Çapraz, Hat, Üç renk, Karma*) ve 8 konulu, sonsuz bölümlü yeni **Kelime Bulmacası** sisteminden oluşan bulmaca oyunu.
 
-## Masaüstü Python Sürümü (Kurulumsuz)
+## Özellikler
 
-Harici paket gerektirmez; standart Python 3 ile doğrudan çalışır:
+- **Kare Bulmacalar:** 5 kategori, toplam 150 bölüm, yıldız/puan sistemi, süre ve hamle sınırları, günlük görevler ve başarımlar.
+- **Kelime Bulmacası (8 Konu • Sonsuz Bölüm):** Matematik, Biyoloji, Genel Kültür, Hayvanlar, Kimya, Coğrafya, Tarih ve Teknoloji.
+  - Her konuda 10 bulmacalık sonsuz ana bölümler, kademeli zorluk ve harf sayısı eğrisi (5'ten 10+ harfe).
+  - Akıllı kelime seçimi, 3 yıldız sistemi, seri bonusu, bölüm tamamlama ödülleri, puan/ipucu harf açma ve detaylı istatistikler.
+  - Genişletilebilir veri tabanlı kelime havuzu: `word_bank.json` (360 doğrulanmış Türkçe kelime).
 
-```bash
-python isil_bulmaca.py
-```
+## Çalıştırma
 
-İlerleme otomatik olarak kullanıcı dizinindeki `.isil_bulmaca_save.json` dosyasına kaydedilir.
+- **Web / Mobil Tarayıcı:** `isil-bulmaca.html` dosyasını tarayıcıda aç.
+- **Masaüstü Python (Kurulumsuz):**
+  ```bash
+  python isil_bulmaca.py
+  ```
+  İlerleme otomatik olarak kullanıcı dizinindeki `.isil_bulmaca_save.json` dosyasına kaydedilir.

@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111a33"><title>Işıl</title>
+<style>
+
+:root{--bg:#18233f;--card:#243154;--ink:#eef2ff;--mut:#9aa8d0;--lit:#ffd166;--c:#7ee0c3}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;touch-action:manipulation}
+#app{max-width:440px;margin:auto;min-height:100vh;min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.in{animation:in .28s ease}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h1{font-size:64px;letter-spacing:-3px;color:var(--lit);margin-top:8vh}h2{font-size:24px}p{color:var(--mut)}
+button{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:16px;padding:14px;cursor:pointer;transition:transform .1s,background .18s}
+button:active{transform:scale(.94)}button:disabled{opacity:.38;cursor:not-allowed}button small{display:block;color:var(--mut);font-weight:500;font-size:13px;margin-top:2px}
+.pri{background:var(--lit);color:#18233f;font-weight:700}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.back{flex:0 0 48px;padding:11px 0;font-size:20px}.left{text-align:left}.push{margin-top:auto}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.lv button{padding:9px 0}.lv small{color:var(--lit);font-size:11px;height:16px}
+#board{display:grid;gap:8px;margin:auto 0;perspective:700px}
+.t{aspect-ratio:1;font-size:28px;padding:0;background:var(--card);color:var(--mut);transition:background .22s,transform .1s,box-shadow .22s}
+.t.s1{background:var(--lit);color:#18233f;box-shadow:0 0 18px #ffd16666}.t.s2{background:var(--c);color:#18233f;box-shadow:0 0 18px #7ee0c366}
+.t.flip{animation:flip .26s}@keyframes flip{50%{transform:rotateX(70deg) scale(.9)}}
+.t.hint{outline:4px solid #fff;outline-offset:-4px}
+.stars{font-size:54px;color:var(--lit);text-align:center}.stars span{display:inline-block;animation:pop .45s backwards}@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+.item{background:var(--card);border-radius:14px;padding:12px}.done{box-shadow:inset 4px 0 var(--c)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ans{display:flex;gap:4px;justify-content:center;margin:auto 0;width:100%}.ans b{flex:1;max-width:42px;min-width:22px;height:46px;border-bottom:3px solid var(--lit);display:grid;place-items:center;font-size:clamp(15px,5vw,23px);transition:transform .16s}
+.ans b.filled{animation:pop .2s ease}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.keys button{font-size:20px;padding:13px 0}.keys .bad{animation:bad .3s}@keyframes bad{25%{transform:translateX(-6px);background:#c2536b}75%{transform:translateX(6px)}}
+
+/* ---- Tema: gece feneri. Renkleri buradan değiştir. ---- */
+:root{--bg:#111a33;--card:#202c52;--edge:#141d3a;--ink:#f3f5ff;--mut:#a3b0da;--lit:#ffc857;--c:#5fd9c2;--r:18px}
+body{background:radial-gradient(120% 60% at 50% 0,#27386b,var(--bg) 70%) fixed var(--bg)}
+h1{margin:0;text-align:center;font-weight:800}h2{font-weight:750;letter-spacing:-.4px}
+button{border-radius:var(--r);box-shadow:0 4px 0 var(--edge);font-weight:600}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.pri{background:var(--lit);box-shadow:0 4px 0 #b9852a;font-size:18px}
+.t{box-shadow:0 6px 0 var(--edge),inset 0 1px 0 #ffffff1f}
+.t.s1{background:linear-gradient(#ffe09a,var(--lit));box-shadow:0 6px 0 #b9852a,0 0 26px #ffc85766}
+.t.s2{background:linear-gradient(#a2f0e0,var(--c));box-shadow:0 6px 0 #2f917f,0 0 26px #5fd9c266}
+#board{gap:11px}.item{border:1px solid #ffffff14}
+.mark{display:grid;grid-template-columns:repeat(3,26px);gap:7px;justify-content:center;margin-top:5vh}
+.mark i{height:26px;border-radius:8px;background:var(--card)}
+.mark i:nth-child(even),.mark i:nth-child(5){background:var(--lit);box-shadow:0 0 16px #ffc85788}
+h1~p{text-align:center}
+.left{--a:var(--lit);background:linear-gradient(90deg,var(--a) var(--p),#ffffff14 0) bottom/100% 4px no-repeat var(--card)}
+.left:nth-of-type(2){--a:var(--c)}.left:nth-of-type(3){--a:#ff8fa3}.left:nth-of-type(4){--a:#b9a1ff}.left:nth-of-type(5){--a:#7cc4ff}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+
+/* ---- Kelime Bulmacası: 8 Konu & Sonsuz Bölüm Arayüzü ---- */
+.smbtn{flex:0 0 auto;padding:9px 13px;font-size:13px;border-radius:13px}
+.teal-btn{outline:2px solid #2f917f;outline-offset:-2px}
+.summary{display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--lit)}
+.summary b{font-size:14px;color:var(--ink)}.summary small{font-size:12px;color:var(--mut)}
+.topics{display:flex;flex-direction:column;gap:10px}
+.tcard{position:relative;text-align:left;padding:13px 15px 16px;background:linear-gradient(90deg,var(--a) var(--p),#ffffff14 0) bottom/100% 4px no-repeat var(--card)}
+.tcard-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tcard-name{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700}
+.ticon{width:28px;height:28px;border-radius:9px;background:#111a33;color:var(--a);display:grid;place-items:center;font-size:15px;font-weight:800;flex-shrink:0}
+.tpct{font-size:13px;font-weight:700;color:var(--a);background:#111a33aa;padding:3px 8px;border-radius:999px}
+.tcard small{margin-top:6px;font-size:12.5px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:9px 13px;font-size:13px;border-radius:12px;white-space:nowrap}
+.tab.act{background:var(--lit);color:#18233f;box-shadow:0 4px 0 #b9852a}
+.tab.chdone{outline:2px solid var(--a,var(--c));outline-offset:-2px}
+.chcard{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--a,var(--lit))}
+.chtop{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:#111a33;color:var(--ink);font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px}
+.bar{height:7px;border-radius:999px;background:#2e3b63;overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:var(--a,var(--lit));transition:width .35s ease}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wslot{padding:11px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.wslot strong{font-size:16px}.wslot small{font-size:11px;margin:0}
+.wslot.next{outline:2px solid var(--a,var(--lit));outline-offset:-2px;animation:pulseGlow 1.8s infinite}
+@keyframes pulseGlow{0%,100%{box-shadow:0 4px 0 var(--edge),0 0 0 #ffc85700}50%{box-shadow:0 4px 0 var(--edge),0 0 18px #ffc85755}}
+.wclue{border-left:4px solid var(--a,var(--lit));font-size:15.5px;line-height:1.5;color:var(--ink)}
+.lives{text-align:center;font-weight:700;font-size:14px}.lives.danger{color:#ff8fa3}
+.celebrate{border:1px solid #ffc85766;border-left:4px solid var(--lit);background:linear-gradient(135deg,#2b3969,#202c52);animation:pop .35s ease}
+.celebrate h3{color:var(--lit);font-size:17px;margin-bottom:4px}.celebrate p{color:var(--ink);font-size:13.5px}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.kbox{background:var(--card);border:1px solid #ffffff14;border-radius:14px;padding:12px}
+.kbox strong{display:block;font-size:21px;line-height:1.2}.kbox small{color:var(--mut);font-size:12px}
+.slide{animation:slideIn .3s ease}@keyframes slideIn{from{opacity:0;transform:translateX(14px)}}
+</style>
+</head><body><main id="app"></main>
+<script>
+const CATS=[
+  ["Artı","Dokunduğun kare ve 4 komşusu değişir",2],
+  ["Çapraz","Kare ve çapraz komşuları değişir",2],
+  ["Hat","Tüm satır ve sütun değişir",2],
+  ["Üç renk","Artı şekli; sönük, sarı, yeşil sırayla döner",3],
+  ["Karma","Her karenin işareti kendi etkisini gösterir",2],
+  ["Kelime","8 konu, sonsuz bölüm; ipucunu oku, kelimeyi bul",0]
+];
+
+/* 8 konuluk doğrulanmış kelime havuzu (word_bank.json ile senkron) */
+const RAW_WORD_BANK={"version":2,"topics":[{"id":"matematik","name":"Matematik","icon":"π","accent":"#7cc4ff","desc":"Sayılar, geometri, analiz ve soyut yapılar","words":[{"w":"NOKTA","d":1,"c":"Boyutsuz kabul edilen en temel geometrik konum."},{"w":"DOĞRU","d":1,"c":"İki yönde de sonsuza uzanan, eğriliği olmayan geometrik çizgi."},{"w":"KESİR","d":1,"c":"Bir bütünün eş parçalarından kaçının alındığını pay ve payda ile gösterir."},{"w":"RAKAM","d":1,"c":"Sayıları yazmak için kullanılan sıfırdan dokuza kadarki işaretlerin her biri."},{"w":"ÜÇGEN","d":1,"c":"İç açılarının toplamı her zaman 180 derece olan en az kenarlı çokgen."},{"w":"DAİRE","d":1,"c":"Merkeze eşit uzaklıktaki noktaların sınırladığı içi dolu düzlemsel alan."},{"w":"ÇEVRE","d":1,"c":"Kapalı bir geometrik şeklin dış sınırlarının toplam uzunluğu."},{"w":"HACİM","d":1,"c":"Üç boyutlu bir cismin uzayda kapladığı yerin ölçüsü."},{"w":"TOPLAM","d":1,"c":"Birden fazla niceliğin bir araya getirilmesiyle elde edilen sonuç."},{"w":"ÇEMBER","d":1,"c":"Sabit bir merkeze aynı mesafede bulunan noktaların oluşturduğu kapalı eğri."},{"w":"ORANTI","d":1,"c":"İki veya daha fazla oranın birbirine eşit olduğunu gösteren bağıntı."},{"w":"EKSEN","d":2,"c":"Bir şeklin simetrisini ya da koordinat düzleminin yönünü belirleyen çizgi."},{"w":"YÜZDE","d":2,"c":"Bir büyüklüğün yüz eş parçaya göre ifade edilen payı."},{"w":"ÇARPIM","d":2,"c":"İki ya da daha çok sayının katlanarak birleştirilmesiyle bulunan değer."},{"w":"DÜZLEM","d":2,"c":"Eni ve boyu sınırsız, kalınlığı olmayan iki boyutlu yüzey."},{"w":"GRAFİK","d":2,"c":"Sayısal verilerin veya bağıntıların çizgilerle görsel olarak temsil edilmesi."},{"w":"ÇOKGEN","d":2,"c":"En az üç doğru parçasının uç uca eklenmesiyle oluşan kapalı şekil."},{"w":"BEŞGEN","d":2,"c":"İç açıları toplamı 540 derece olan kapalı geometrik figür."},{"w":"YARIÇAP","d":2,"c":"Bir çemberin merkezini üzerindeki herhangi bir noktaya bağlayan uzunluk."},{"w":"KÖŞEGEN","d":2,"c":"Bir çokgende ardışık olmayan iki köşeyi birleştiren doğru parçası."},{"w":"DENKLEM","d":2,"c":"İçinde bilinmeyen barındıran ve ancak belirli değerler için sağlanan eşitlik."},{"w":"KAREKÖK","d":2,"c":"Kendisiyle çarpıldığında verilen sayıyı üreten pozitif değer."},{"w":"TÜREV","d":3,"c":"Bir fonksiyonun anlık değişim hızını ve teğetinin eğimini veren işlem."},{"w":"ELİPS","d":3,"c":"İki odak noktasına uzaklıklarının toplamı sabit kalan noktaların oluşturduğu eğri."},{"w":"TEĞET","d":3,"c":"Bir eğriye yalnızca tek bir noktada dokunup kesmeden geçen doğru."},{"w":"VEKTÖR","d":3,"c":"Yalnızca büyüklüğüyle değil, doğrultusu ve yönüyle de tanımlanan nicelik."},{"w":"MATRİS","d":3,"c":"Sayıların satır ve sütunlar hâlinde düzenlendiği dikdörtgen tablo."},{"w":"TEOREM","d":3,"c":"Aksiyomlardan yola çıkılarak mantıksal kanıtla doğruluğu gösterilen önerme."},{"w":"PARABOL","d":3,"c":"İkinci dereceden bir fonksiyonun koordinat düzleminde çizdiği simetrik eğri."},{"w":"POLİNOM","d":3,"c":"Değişkenin doğal sayı kuvvetleri ve sabit katsayılarının toplamından oluşan ifade."},{"w":"İNTEGRAL","d":3,"c":"Bir eğrinin altında kalan alanı ve birikimli değişimi hesaplayan analiz işlemi."},{"w":"OLASILIK","d":3,"c":"Rastgele bir olayın gerçekleşme şansını sıfır ile bir arasında ölçen dal."},{"w":"FONKSİYON","d":3,"c":"Tanım kümesindeki her elemanı değer kümesinde tek bir elemana eşleyen kural."},{"w":"ASİMPTOT","d":4,"c":"Bir eğrinin sonsuza giderken giderek yaklaştığı ancak hiç kesmediği doğru."},{"w":"HİPERBOL","d":4,"c":"İki odağa olan uzaklıklarının farkı sabit kalan noktaların iki kollu eğrisi."},{"w":"LOGARİTMA","d":4,"c":"Belirli bir tabanın hangi kuvvete yükseltildiğinde verilen sayıyı üreteceğini bulur."},{"w":"HİPOTENÜS","d":4,"c":"Dik bir üçgende doksan derecelik açının tam karşısında yer alan en uzun kenar."},{"w":"KOORDİNAT","d":4,"c":"Bir noktanın uzaydaki yerini sıralı sayılarla kesin biçimde tarif eden değerler."},{"w":"EKSTREMUM","d":4,"c":"Bir fonksiyonun yerel en büyük ya da en küçük değerine ulaştığı kritik nokta."},{"w":"ARİTMETİK","d":4,"c":"Sayıların temel özelliklerini ve dört işlem kurallarını inceleyen klasik dal."},{"w":"EŞİTSİZLİK","d":4,"c":"İki ifadenin büyüklük ya da küçüklük bakımından karşılaştırıldığı bağıntı."},{"w":"PERMÜTASYON","d":4,"c":"Elemanların sıralamasının önemli olduğu farklı diziliş sayısını hesaplar."},{"w":"KOMBİNASYON","d":4,"c":"Sıralamaya bakılmaksızın bir kümeden yapılabilecek farklı seçimleri sayar."},{"w":"DETERMİNANT","d":4,"c":"Bir kare matrisin tersinin alınıp alınamayacağını belirleyen özel skaler değer."},{"w":"TRİGONOMETRİ","d":4,"c":"Üçgenlerin açıları ile kenar uzunlukları arasındaki sinüs ve kosinüs bağıntılarını inceler."}]},{"id":"biyoloji","name":"Biyoloji","icon":"◈","accent":"#5fd9c2","desc":"Canlılar, hücre yapısı, genetik ve doğa sistemleri","words":[{"w":"HÜCRE","d":1,"c":"Tüm canlı organizmaların yapısal ve işlevsel en küçük birimi."},{"w":"ORGAN","d":1,"c":"Belirli bir görevi yerine getirmek için bir araya gelen dokular topluluğu."},{"w":"DAMAR","d":1,"c":"Kanın vücut içinde dolaşmasını sağlayan boru şeklindeki yapılar."},{"w":"BEYİN","d":1,"c":"Düşünme, hafıza ve sinir sistemini yöneten kafatası içindeki merkez."},{"w":"KEMİK","d":1,"c":"Vücuda destek ve biçim veren kalsiyumca zengin sert doku."},{"w":"TOHUM","d":1,"c":"Uygun nem ve sıcaklık bulduğunda yeni bir bitkiyi filizlendiren yapı."},{"w":"ÇİÇEK","d":1,"c":"Bitkilerde tozlaşma ve üreme görevini üstlenen renkli organ."},{"w":"SİNİR","d":1,"c":"Uyarıları elektriksel sinyallerle vücut boyunca ileten lif demeti."},{"w":"GÖVDE","d":1,"c":"Bitkide su ve besini köklerden yapraklara taşıyan ana eksen."},{"w":"BÖBREK","d":1,"c":"Kanı süzerek zararlı atıkları idrar yoluyla uzaklaştıran çift organ."},{"w":"YAPRAK","d":1,"c":"Bitkilerde güneş ışığını yakalayıp besin üretiminin yoğunlaştığı yeşil bölüm."},{"w":"MİTOZ","d":2,"c":"Kromozom sayısını sabit tutarak vücut hücrelerinin çoğalmasını sağlayan bölünme."},{"w":"MAYOZ","d":2,"c":"Üreme hücrelerini oluştururken genetik çeşitlilik kazandıran bölünme türü."},{"w":"ENZİM","d":2,"c":"Canlı içindeki biyokimyasal tepkimeleri harcanmadan hızlandıran protein."},{"w":"VİRÜS","d":2,"c":"Kendi başına çoğalamayan, yalnızca canlı bir konak içinde aktifleşen mikroskopik etken."},{"w":"MANTAR","d":2,"c":"Klorofili olmadığı için kendi besinini üretemeyen, sporla çoğalan canlı grubu."},{"w":"HORMON","d":2,"c":"İç salgı bezlerinden kana karışarak hedef dokulara mesaj taşıyan kimyasal düzenleyici."},{"w":"BAKTERİ","d":2,"c":"Çekirdek zarı bulunmayan, dünyanın her ortamında yaşayabilen tek hücreli canlı."},{"w":"İSKELET","d":2,"c":"İç organları koruyan ve kaslarla birlikte hareketi sağlayan destek sistemi."},{"w":"SOLUNUM","d":2,"c":"Besinlerdeki kimyasal bağ enerjisini canlıların kullanabileceği hâle getiren süreç."},{"w":"DOLAŞIM","d":2,"c":"Oksijen ve besin maddelerinin kan aracılığıyla dokulara dağıtılma sistemi."},{"w":"SİNDİRİM","d":2,"c":"Büyük besin moleküllerinin kana geçebilecek küçük parçalara ayrılması."},{"w":"GENETİK","d":3,"c":"Kalıtsal özelliklerin kuşaktan kuşağa nasıl aktarıldığını inceleyen bilim dalı."},{"w":"RİBOZOM","d":3,"c":"Tüm canlı hücrelerde amino asitleri birleştirerek protein sentezleyen organel."},{"w":"ANTİKOR","d":3,"c":"Vücuda giren yabancı molekülleri tanıyıp etkisizleştiren savunma proteini."},{"w":"PROTEİN","d":3,"c":"Amino asit zincirlerinden oluşan, hücrenin yapı ve onarımında görevli büyük molekül."},{"w":"PİGMENT","d":3,"c":"Işığın belirli dalga boylarını soğurup dokulara renk kazandıran biyolojik madde."},{"w":"MUTASYON","d":3,"c":"Kalıtım materyalinin diziliminde kendiliğinden veya dış etkenle oluşan kalıcı değişim."},{"w":"KROMOZOM","d":3,"c":"DNA zincirinin özel proteinler etrafında sıkıca sarılmasıyla oluşan kalıtım paketi."},{"w":"ÇEKİRDEK","d":3,"c":"Ökaryot hücrelerde kalıtım bilgisini koruyan ve yönetimi sağlayan merkez yapı."},{"w":"KLOROFİL","d":3,"c":"Bitkilere yeşil rengini veren ve güneş ışığını soğuran temel molekül."},{"w":"EKOSİSTEM","d":3,"c":"Belirli bir alandaki canlı toplulukları ile cansız çevrenin oluşturduğu bütün."},{"w":"FOTOSENTEZ","d":3,"c":"Işık enerjisi yardımıyla karbondioksit ve sudan organik besin sentezleme olayı."},{"w":"BİYOSFER","d":4,"c":"Yeryüzünde canlı yaşamının sürdüğü kara, su ve hava katmanlarının tamamı."},{"w":"DİFÜZYON","d":4,"c":"Maddelerin enerji harcanmadan çok yoğun ortamdan az yoğun ortama yayılması."},{"w":"SİMBİYOZ","d":4,"c":"Farklı iki türün uzun süre yakın ve karşılıklı etkileşim içinde yaşaması."},{"w":"NÜKLEOTİT","d":4,"c":"Azotlu baz, beş karbonlu şeker ve fosfattan oluşan DNA yapı taşı."},{"w":"EPİDERMİS","d":4,"c":"Hem bitkilerin hem omurgalıların dış yüzeyini örten koruyucu üst doku tabakası."},{"w":"BAĞIŞIKLIK","d":4,"c":"Organizmanın hastalık etkenlerini tanıyıp onlara karşı direnç geliştirme yeteneği."},{"w":"MİTOKONDRİ","d":4,"c":"Oksijenli enerji üretiminin gerçekleştiği, çift zarlı hücre enerji santrali."},{"w":"SİTOPLAZMA","d":4,"c":"Hücre zarı ile çekirdek arasını dolduran, organellerin içinde yüzdüğü yarı akışkan ortam."},{"w":"KLOROPLAST","d":4,"c":"Bitki hücrelerinde ışık tepkimelerini yürüten ve kendi DNA'sına sahip organel."},{"w":"HEMOGLOBİN","d":4,"c":"Alyuvarlarda bulunan ve demir atomu sayesinde oksijen taşıyan solunum proteini."},{"w":"ADAPTASYON","d":4,"c":"Bir canlının yaşadığı çevre koşullarında hayatta kalma şansını artıran kalıtsal uyum."},{"w":"METABOLİZMA","d":4,"c":"Bir canlıda gerçekleşen tüm yapım ve yıkım tepkimelerinin bütünü."}]},{"id":"genel_kultur","name":"Genel Kültür","icon":"★","accent":"#ffc857","desc":"Sanat, edebiyat, felsefe, müzik ve dünya mirası","words":[{"w":"MÜZİK","d":1,"c":"Seslerin ritim ve armoni içinde düzenlenmesiyle oluşan evrensel sanat."},{"w":"RESİM","d":1,"c":"Çizgi ve boyalarla yüzey üzerinde görsel anlatım kurma sanatı."},{"w":"ROMAN","d":1,"c":"Geniş zaman ve karakter kadrosuyla kurgulanmış uzun anlatı türü."},{"w":"MASAL","d":1,"c":"Olağanüstü kahramanların yer aldığı, kuşaktan kuşağa aktarılan sözlü anlatı."},{"w":"SAHNE","d":1,"c":"Oyuncuların seyirci karşısında performans sergilediği yükseltilmiş alan."},{"w":"SERGİ","d":1,"c":"Sanat eserlerinin belirli bir düzenle izleyicilere sunulduğu etkinlik."},{"w":"MİRAS","d":1,"c":"Geçmiş kuşakların gelecek nesillere bıraktığı maddi veya kültürel değerler."},{"w":"KÜLTÜR","d":1,"c":"Bir toplumun tarih boyunca ürettiği inanç, sanat, gelenek ve bilgi birikimi."},{"w":"HEYKEL","d":1,"c":"Taş, ahşap veya metalin yontulup biçimlendirilmesiyle üretilen üç boyutlu eser."},{"w":"SİNEMA","d":1,"c":"Hareketli görüntü ve sesin birleşimiyle hikâye anlatan yedinci sanat."},{"w":"DESTAN","d":1,"c":"Toplumları derinden etkileyen büyük olayları kahramanlık ekseninde anlatan uzun eser."},{"w":"OPERA","d":2,"c":"Metninin tamamı ya da büyük bölümü şarkı ve orkestra eşliğinde sahnelenen oyun."},{"w":"BESTE","d":2,"c":"Bir müzisyenin notalarla özgün biçimde oluşturduğu müzik eseri."},{"w":"GURME","d":2,"c":"Yemek sanatının inceliklerinden anlayan, tat konusunda seçici uzman."},{"w":"KONSER","d":2,"c":"Müzisyenlerin bir topluluk önünde canlı performans sunduğu dinleti."},{"w":"MİMARİ","d":2,"c":"İşlev ile estetiği birleştirerek yapı ve mekân tasarlama sanatı."},{"w":"MOZAİK","d":2,"c":"Küçük renkli taş veya cam parçalarının yan yana dizilmesiyle yapılan süsleme."},{"w":"TİYATRO","d":2,"c":"İnsan yaşamını canlı oyunculukla izleyici önünde yeniden canlandıran sanat dalı."},{"w":"FELSEFE","d":2,"c":"Varlık, bilgi ve değer üzerine akıl yürütmeye dayalı sistemli düşünme geleneği."},{"w":"SENFONİ","d":2,"c":"Genellikle dört bölümden oluşan, büyük orkestra için yazılmış kapsamlı eser."},{"w":"FOLKLOR","d":2,"c":"Bir halkın gelenek, türkü, dans ve inanışlarını inceleyen bilim ve kültür alanı."},{"w":"EDEBİYAT","d":2,"c":"Duygu ve düşünceleri dilin estetik olanaklarıyla kalıcı eserlere dönüştüren sanat."},{"w":"BAROK","d":3,"c":"17. yüzyıl Avrupa'sında gösterişli süsleme ve güçlü ışık-gölgeyle öne çıkan akım."},{"w":"KÜBİZM","d":3,"c":"Nesneleri geometrik parçalara ayırıp birden çok açıdan aynı anda gösteren resim akımı."},{"w":"ESTETİK","d":3,"c":"Güzelliğin doğasını ve sanatsal beğeninin ilkelerini sorgulayan felsefe dalı."},{"w":"KÜRATÖR","d":3,"c":"Bir müze koleksiyonunu ya da sergiyi kavramsal bütünlük içinde düzenleyen uzman."},{"w":"METAFOR","d":3,"c":"Bir kavramı ortak bir özelliği üzerinden başka bir kavramla anlatan güçlü söz sanatı."},{"w":"ORKESTRA","d":3,"c":"Yaylı, üflemeli ve vurmalı çalgıların bir şef yönetiminde birleştiği büyük topluluk."},{"w":"MİTOLOJİ","d":3,"c":"Eski toplumların evrenin yaratılışı ve tanrılar hakkındaki söylenceler bütünü."},{"w":"RÖNESANS","d":3,"c":"15. yüzyılda İtalya'da başlayarak sanat ve bilimde yeniden doğuş getiren dönem."},{"w":"ANTOLOJİ","d":3,"c":"Çeşitli yazarların seçkin eserlerinin tek bir ciltte toplanmasıyla oluşan seçki."},{"w":"ARKEOLOJİ","d":3,"c":"Geçmiş uygarlıkları toprak ve su altından çıkarılan kalıntılarla araştıran bilim."},{"w":"BİYOGRAFİ","d":3,"c":"Tanınmış bir kişinin yaşam öyküsünü belgelere dayanarak aktaran yazı türü."},{"w":"MİNYATÜR","d":4,"c":"Işık-gölge ve perspektiften çok ince işçilikle el yazmalarını süsleyen geleneksel resim."},{"w":"FİLOLOJİ","d":4,"c":"Yazılı metinler üzerinden dillerin tarihsel gelişimini ve yapısını inceleyen disiplin."},{"w":"KÜLLİYAT","d":4,"c":"Bir yazarın ya da düşünürün yayımlanmış bütün eserlerinin eksiksiz toplamı."},{"w":"KALİGRAFİ","d":4,"c":"Harfleri belirli oranlar ve estetik akışla sanatsal biçimde yazma ustalığı."},{"w":"ETİMOLOJİ","d":4,"c":"Sözcüklerin kökenini ve yüzyıllar içindeki anlam değişimlerini araştıran dal."},{"w":"SOSYOLOJİ","d":4,"c":"İnsan topluluklarının yapısını, kurumlarını ve değişim dinamiklerini inceleyen bilim."},{"w":"DİPLOMASİ","d":4,"c":"Devletler arası ilişkileri çatışma yerine müzakereyle yürütme sanatı ve yöntemi."},{"w":"KOREOGRAFİ","d":4,"c":"Dans hareketlerinin müzik ve sahne düzenine göre adım adım tasarlanması."},{"w":"NUMİZMATİK","d":4,"c":"Eski madeni paraları ve madalyonları tarihsel açıdan inceleyen uzmanlık alanı."},{"w":"DRAMATURJİ","d":4,"c":"Bir sahne metninin kurgusunu, çatışmasını ve temsil biçimini çözümleyen sanat kuramı."},{"w":"ANSİKLOPEDİ","d":4,"c":"İnsan bilgisini alfabetik ya da konusal düzenle özetleyen kapsamlı başvuru eseri."},{"w":"ANTROPOLOJİ","d":4,"c":"İnsanın biyolojik evrimini ve farklı toplumların kültürel çeşitliliğini inceleyen bilim."}]},{"id":"hayvanlar","name":"Hayvanlar","icon":"✦","accent":"#ff9f68","desc":"Memeliler, kuşlar, deniz canlıları ve nadir türler","words":[{"w":"ASLAN","d":1,"c":"Savanlarda sürü hâlinde yaşayan, erkekleri gür yeleli büyük kedigil."},{"w":"KÖPEK","d":1,"c":"Keskin koku alma duyusu ve sadakatiyle bilinen evcil memeli."},{"w":"KOYUN","d":1,"c":"Yünü ve sütü için beslenen, sürü güdüsü güçlü geviş getiren hayvan."},{"w":"HOROZ","d":1,"c":"Gün ağarırken ötüşüyle tanınan, ibikli kümes kuşu."},{"w":"TAVUK","d":1,"c":"Kısa mesafeler dışında uçamayan, yumurtasıyla bilinen evcil kuş."},{"w":"TİLKİ","d":1,"c":"Kabarık kuyruğu ve kurnazlığıyla masallara konu olan yabani köpekgil."},{"w":"ZEBRA","d":1,"c":"Her bireyde parmak izi gibi benzersiz siyah-beyaz çizgilere sahip Afrika atı."},{"w":"PANDA","d":1,"c":"Beslenmesinin neredeyse tamamını bambu filizlerinin oluşturduğu siyah-beyaz ayı."},{"w":"YUNUS","d":1,"c":"Ses dalgalarıyla yön bulan, zekâsı ve sosyal yaşamıyla ünlü deniz memelisi."},{"w":"KAPLAN","d":1,"c":"Asya ormanlarında tek başına avlanan, turuncu üzerine koyu çizgili en iri kedigil."},{"w":"KARTAL","d":1,"c":"Yüksek kayalıklara yuva kuran, keskin görüşlü büyük yırtıcı kuş."},{"w":"KİRPİ","d":2,"c":"Tehlike anında top gibi kıvrılarak sırtındaki dikenlerle kendini koruyan memeli."},{"w":"ZÜRAFA","d":2,"c":"Yedi boyun omuru insanla aynı sayıda olmasına rağmen dünyanın en uzun kara hayvanı."},{"w":"TİMSAH","d":2,"c":"Suyun yüzeyinde yalnızca gözleri ve burnu görünerek pusu kuran zırhlı sürüngen."},{"w":"MAYMUN","d":2,"c":"Ağaç dalları arasında çevikçe hareket edebilen, sosyal yapılı primat."},{"w":"BALİNA","d":2,"c":"Akciğerle soluk alıp veren, yeryüzünde yaşamış en dev memeli grubu."},{"w":"LEYLEK","d":2,"c":"Uzun kırmızı bacaklı, baharda sıcak bölgelerden göç ederek gelen kuş."},{"w":"BAYKUŞ","d":2,"c":"Başını neredeyse tam tur döndürebilen ve sessizce uçan gece yırtıcısı."},{"w":"CEYLAN","d":2,"c":"İnce bacakları ve yüksek sıçrayışlarıyla avcılardan kaçan zarif toynaklı."},{"w":"SİNCAP","d":2,"c":"Kış için kabuklu yemişleri toprağa saklayan, gür kuyruklu ağaç kemirgeni."},{"w":"PENGUEN","d":2,"c":"Kanatları yüzgece dönüşmüş, Güney Yarımküre'ye özgü uçamayan deniz kuşu."},{"w":"KANGURU","d":2,"c":"Yavrusunu karnındaki kesede büyüten, güçlü arka bacaklarıyla zıplayan keseli."},{"w":"LEOPAR","d":3,"c":"Avını diğer yırtıcılardan korumak için ağaç dallarına çıkarabilen benekli kedigil."},{"w":"İGUANA","d":3,"c":"Tropikal Amerika'da yaşayan, sırtında tarak benzeri çıkıntıları olan iri kertenkele."},{"w":"PİRANA","d":3,"c":"Güney Amerika nehirlerinde sürü hâlinde dolaşan, jilet keskinliğinde dişli balık."},{"w":"AHTAPOT","d":3,"c":"Üç kalbi, mavi kanı ve renk değiştirme yeteneği bulunan sekiz kollu kafadanbacaklı."},{"w":"PELİKAN","d":3,"c":"Alt gagasının altındaki esnek kese ile su içinden balık kepçeleyen iri kuş."},{"w":"FLAMİNGO","d":3,"c":"Pembe rengini beslendiği karides ve alglerdeki maddelerden alan uzun boyunlu kuş."},{"w":"GERGEDAN","d":3,"c":"Burnunun üzerinde kemik değil sıkışmış keratinden oluşan boynuz taşıyan kalın derili."},{"w":"ŞEMPANZE","d":3,"c":"Doğada dal ve taş gibi basit aletler kullanabilen, insana genetik olarak en yakın primat."},{"w":"ALBATROS","d":3,"c":"Açık okyanus rüzgârlarında kanat çırpmadan saatlerce süzülebilen dev deniz kuşu."},{"w":"BUKALEMUN","d":3,"c":"İki gözünü birbirinden bağımsız hareket ettirebilen ve derisinin tonunu değiştiren sürüngen."},{"w":"KAPLUMBAĞA","d":3,"c":"Kaburgalarıyla bütünleşmiş kemiksi zırhını ömür boyu sırtında taşıyan sürüngen."},{"w":"LEMUR","d":4,"c":"Doğal olarak yalnızca Madagaskar Adası'nda yaşayan, uzun halkalı kuyruklu primat."},{"w":"TAPİR","d":4,"c":"Kısa ve esnek hortumuyla tropikal ormanlarda yaprak toplayan utangaç memeli."},{"w":"MİRKET","d":4,"c":"Çöl kolonilerinde nöbetçi bırakıp arka ayakları üzerinde dikilerek etrafı gözetleyen memeli."},{"w":"NARVAL","d":4,"c":"Kuzey Kutbu sularında yaşayan ve spiral şeklinde tek uzun dişi boynuza benzeyen balina."},{"w":"SEMENDER","d":4,"c":"Kopan uzuvlarını yenileyebilen, nemli ortamlara bağlı kuyruklu amfibi."},{"w":"PANGOLİN","d":4,"c":"Vücudu üst üste binmiş sert pullarla kaplı, tehlike anında top olan tek pullu memeli."},{"w":"AKSOLOTL","d":4,"c":"Başkalaşım geçirmeden yaşamı boyunca larva özellikleriyle suda kalan Meksika amfibisi."},{"w":"DENİZATI","d":4,"c":"Yumurtaları dişiden alıp karnındaki kesede kuluçkaya yatıran erkekleriyle ünlü balık."},{"w":"ARMADİLLO","d":4,"c":"Sırtını koruyan kemiksi plakaları bulunan, toprağı kazarak böcek arayan Amerikan memelisi."},{"w":"ORANGUTAN","d":4,"c":"Kızıl tüylü, yaşamının neredeyse tamamını Borneo ve Sumatra ağaçlarında geçiren büyük maymun."},{"w":"ORNİTORENK","d":4,"c":"Ördek gagasına benzeyen ağzıyla yumurtlayarak üreyen, Avustralya'ya özgü zehirli memeli."},{"w":"KARINCAYİYEN","d":4,"c":"Dişsiz uzun burnu ve yapışkan diliyle yuvalardan günde binlerce böcek toplayan memeli."}]},{"id":"kimya","name":"Kimya","icon":"⚗","accent":"#b9a1ff","desc":"Elementler, moleküller, bağlar ve kimyasal tepkimeler","words":[{"w":"DEMİR","d":1,"c":"Çeliğin ana bileşeni olan ve nemli havada paslanan manyetik metal."},{"w":"ALTIN","d":1,"c":"Oksitlenmeyen, yumuşak ve yüksek iletkenliğe sahip sarı soy metal."},{"w":"GÜMÜŞ","d":1,"c":"Elektrik ve ısı iletkenliği bütün metaller arasında en yüksek olan değerli element."},{"w":"BAKIR","d":1,"c":"Kızıl rengi ve kolay tel yapılabilmesi sayesinde elektrik kablolarında yaygın metal."},{"w":"ÇİNKO","d":1,"c":"Çeliği paslanmaya karşı galvanizlemede ve pillerde kullanılan mavimsi metal."},{"w":"NİKEL","d":1,"c":"Paslanmaz çelik ve madeni para alaşımlarında dayanıklılık sağlayan metal."},{"w":"KALAY","d":1,"c":"Bakırla birleştiğinde tunç alaşımını oluşturan, lehim yapımında kullanılan metal."},{"w":"BUHAR","d":1,"c":"Sıvının ısı alarak gaz fazına geçmesiyle oluşan fiziksel hâl."},{"w":"KARBON","d":1,"c":"Hem elması hem grafiti oluşturan, bütün organik bileşiklerin temel elementi."},{"w":"KÜKÜRT","d":1,"c":"Yanardağ ağızlarında doğal olarak biriken, parlak sarı renkli ametal."},{"w":"KURŞUN","d":1,"c":"Yüksek yoğunluğu nedeniyle radyasyon kalkanlarında kullanılan ağır ve yumuşak metal."},{"w":"HELYUM","d":2,"c":"Yanıcı olmadığı için zeplin ve balonları kaldırmada tercih edilen soy gaz."},{"w":"SODYUM","d":2,"c":"Suyla temas ettiğinde şiddetli tepkime veren, sofra tuzundaki alkali metal."},{"w":"PROTON","d":2,"c":"Atom çekirdeğinde bulunan ve elementin atom numarasını belirleyen artı yüklü parçacık."},{"w":"NÖTRON","d":2,"c":"Çekirdekte protonlarla birlikte yer alan, elektrik yükü sıfır olan parçacık."},{"w":"OKSİJEN","d":2,"c":"Yanma olayının gerçekleşmesi için gerekli, atmosferin yaklaşık beşte biri olan gaz."},{"w":"ELEMENT","d":2,"c":"Aynı proton sayısına sahip atomlardan oluşan, kimyasal yolla parçalanamayan saf madde."},{"w":"MOLEKÜL","d":2,"c":"İki veya daha fazla atomun kovalent bağlarla bir araya gelerek kurduğu en küçük birim."},{"w":"BİLEŞİK","d":2,"c":"Farklı elementlerin belirli oranlarda kimyasal bağ kurarak oluşturduğu yeni özellikli madde."},{"w":"KARIŞIM","d":2,"c":"Birden fazla maddenin kendi kimliğini kaybetmeden fiziksel olarak bir arada bulunması."},{"w":"ÇÖZELTİ","d":2,"c":"Bir maddenin başka bir madde içinde gözle ayrılmayacak biçimde homojen dağılması."},{"w":"HİDROJEN","d":2,"c":"Evrende en bol bulunan, çekirdeğinde yalnızca bir proton barındıran en hafif element."},{"w":"İZOTOP","d":3,"c":"Proton sayıları aynı, nötron sayıları farklı olduğu için kütleleri değişen atomlar."},{"w":"FOSFOR","d":3,"c":"Kibrit üretiminde ve hücrenin enerji taşıyıcısı ATP molekülünde bulunan ametal."},{"w":"HALOJEN","d":3,"c":"Periyodik tablonun 7A grubunda yer alan, metallerle kolayca tuz oluşturan tepkimeci grup."},{"w":"POLİMER","d":3,"c":"Çok sayıda küçük monomer biriminin zincir gibi tekrarlanmasıyla oluşan dev molekül."},{"w":"DAMITMA","d":3,"c":"Sıvı karışımları kaynama noktası farkından yararlanarak ayırma yöntemi."},{"w":"KRİSTAL","d":3,"c":"Atom veya iyonların üç boyutlu düzenli ve tekrarlı geometrik kafes kurduğu katı."},{"w":"ELEKTRON","d":3,"c":"Çekirdek etrafındaki enerji katmanlarında bulunan ve kimyasal bağları kuran eksi parçacık."},{"w":"KALSİYUM","d":3,"c":"Kireç taşının ve canlı iskeletinin temelini oluşturan toprak alkali metali."},{"w":"POTASYUM","d":3,"c":"Sinir iletimi için hayati olan, bıçakla kesilebilecek kadar yumuşak alkali metal."},{"w":"KOVALENT","d":3,"c":"Ametal atomlarının elektronlarını ortaklaşa kullanmasıyla oluşan güçlü kimyasal bağ."},{"w":"KATALİZÖR","d":3,"c":"Aktivasyon enerjisini düşürerek tepkimeyi hızlandıran ancak sonunda değişmeden çıkan madde."},{"w":"AMFOTER","d":4,"c":"Karşısındaki maddeye göre hem asit hem de baz gibi davranabilen özel yapı."},{"w":"ALLOTROP","d":4,"c":"Aynı elementin atomlarının uzayda farklı dizilmesiyle ortaya çıkan değişik biçimleri."},{"w":"MAGNEZYUM","d":4,"c":"Klorofil molekülünün merkezinde yer alan ve yakıldığında parlak beyaz ışık saçan metal."},{"w":"ALÜMİNYUM","d":4,"c":"Yer kabuğunda en bol bulunan, hafifliği nedeniyle havacılıkta vazgeçilmez metal."},{"w":"TİTRASYON","d":4,"c":"Derişimi bilinen bir çözelti damlatarak bilinmeyen çözeltinin derişimini ölçme analizi."},{"w":"REAKSİYON","d":4,"c":"Kimyasal bağların kopup yenilerinin kurulmasıyla maddelerin dönüşüm süreci."},{"w":"ELEKTROLİZ","d":4,"c":"Doğru akım enerjisiyle bir bileşiği anot ve katot uçlarında bileşenlerine ayırma işlemi."},{"w":"OKSİDASYON","d":4,"c":"Bir atomun ya da iyonun elektron vererek yükseltgenme basamağının artması olayı."},{"w":"HİDROKARBON","d":4,"c":"Yalnızca 1 ve 6 atom numaralı elementlerden oluşan, petrol ve yakıtların temelini kuran organik aile."},{"w":"SÜBLİMASYON","d":4,"c":"Bir katının sıvı hâle hiç uğramadan doğrudan gaz fazına geçmesi olayı."},{"w":"TERMODİNAMİK","d":4,"c":"Isı, iş, entropi ve enerji dönüşümlerinin evrensel yasalarını inceleyen bilim dalı."},{"w":"STOKİYOMETRİ","d":4,"c":"Kimyasal tepkimelerde girenler ile ürünler arasındaki nicel kütle ve mol hesaplamaları."}]},{"id":"cografya","name":"Coğrafya","icon":"◎","accent":"#6be585","desc":"Yeryüzü şekilleri, iklim, haritalar ve doğa olayları","words":[{"w":"DENİZ","d":1,"c":"Kıtaların kenarlarında yer alan, okyanuslardan küçük tuzlu su kütlesi."},{"w":"NEHİR","d":1,"c":"Yüksek yerlerden doğup yatak boyunca akarak deniz veya göle dökülen büyük akarsu."},{"w":"ORMAN","d":1,"c":"Ağaçların ve alt bitki örtüsünün geniş alanlarda yoğunlaşarak oluşturduğu örtü."},{"w":"BOĞAZ","d":1,"c":"İki deniz parçasını birbirine bağlayan doğal ve dar su geçidi."},{"w":"İKLİM","d":1,"c":"Bir bölgede uzun yıllar boyunca gözlenen hava olaylarının ortalama karakteri."},{"w":"KUZEY","d":1,"c":"Pusula ibresinin yöneldiği ve haritalarda genellikle üst tarafı gösteren ana yön."},{"w":"GÜNEY","d":1,"c":"Antarktika kıtasının bulunduğu, öğle güneşinin Türkiye'de yöneldiği ana yön."},{"w":"BULUT","d":1,"c":"Yükselen su buharının soğuyup yoğunlaşmasıyla gökyüzünde asılı kalan damlacık kümesi."},{"w":"KÖRFEZ","d":1,"c":"Denizin karanın içine doğru genişçe sokulduğu, koydaki girintiden büyük su alanı."},{"w":"TOPRAK","d":1,"c":"Kayaçların ayrışması ve organik kalıntılarla oluşan, bitkileri besleyen ince üst katman."},{"w":"ŞELALE","d":1,"c":"Akarsuyun yatağındaki dik bir basamaktan yüksekten dökülmesiyle oluşan çağlayan."},{"w":"YAYLA","d":2,"c":"Dağlık bölgelerde yüksekte bulunan, yazın serinliğiyle bilinen düz otlak alanı."},{"w":"PLATO","d":2,"c":"Akarsularla derin biçimde yarılmış, çevresine göre yüksekte kalan geniş düzlük."},{"w":"DELTA","d":2,"c":"Akarsuyun taşıdığı alüvyonları denize döküldüğü ağızda biriktirerek oluşturduğu verimli ova."},{"w":"BUZUL","d":2,"c":"Kutup ve yüksek zirvelerde karların sıkışıp ağır ağır hareket eden dev buz kütlesi."},{"w":"MUSON","d":2,"c":"Güney ve Doğu Asya'da mevsimsel yön değiştirerek yazın bol yağış getiren rüzgâr."},{"w":"HARİTA","d":2,"c":"Yeryüzünün tümünün ya da bir bölümünün ölçekli biçimde düzleme aktarılması."},{"w":"DEPREM","d":2,"c":"Yer kabuğundaki fay hatlarında biriken enerjinin ani kırılmayla sarsıntı üretmesi."},{"w":"OKYANUS","d":2,"c":"Kıtaları birbirinden ayıran, gezegen yüzeyinin büyük bölümünü örten dev tuzlu su havzası."},{"w":"EKVATOR","d":2,"c":"Dünya'yı Kuzey ve Güney yarımküre olarak iki eşit parçaya bölen hayali çember."},{"w":"YANARDAĞ","d":2,"c":"Yer altındaki magmanın yüzeye lav, kül ve gaz olarak püskürdüğü dağ yapısı."},{"w":"YARIMADA","d":2,"c":"Üç tarafı sularla çevrili olup bir kenarıyla ana karaya bağlı kara parçası."},{"w":"ENLEM","d":3,"c":"Bir noktanın Ekvator'a olan açısal uzaklığını derece cinsinden belirten değer."},{"w":"SAVAN","d":3,"c":"Tropikal kuşakta uzun otlar ve seyrek ağaçlarla kaplı geniş iklim bölgesi."},{"w":"LAGÜN","d":3,"c":"Kıyı oku tarafından denizden ayrılarak sığ göle dönüşen kıyı set oluşumu."},{"w":"BOYLAM","d":3,"c":"Bir yerin başlangıç meridyenine olan doğu veya batı yönlü açısal mesafesi."},{"w":"TUNDRA","d":3,"c":"Kutup altına yakın, yılın çoğu donmuş topraklı ve ağaçsız yosunsu bitki bölgesi."},{"w":"FİYORT","d":3,"c":"Eski buzul vadilerinin deniz suları altında kalmasıyla oluşan dik yamaçlı dar körfez."},{"w":"KRATER","d":3,"c":"Volkanik patlama veya gök taşı çarpması sonucu oluşan huni biçimli çukur."},{"w":"PARALEL","d":3,"c":"Ekvator'a eş uzaklıkta uzanan, kutuplara doğru boyları kısalan hayali yatay çember."},{"w":"EROZYON","d":3,"c":"Verimli üst toprağın rüzgâr ve akarsular tarafından yavaşça aşındırılıp taşınması."},{"w":"HEYELAN","d":3,"c":"Eğimli ve suya doymuş yamaçlardaki toprak ve kaya kütlesinin kütlece kayması."},{"w":"MERİDYEN","d":3,"c":"İki kutup noktasını birleştiren ve yerel saat farklarını belirleyen hayali yay."},{"w":"İZOBAR","d":4,"c":"Hava haritalarında aynı atmosfer basıncına sahip noktaları birleştiren eğri."},{"w":"ALÜVYON","d":4,"c":"Akarsuların taşıyıp eğimin azaldığı yerlerde biriktirdiği mineralce zengin tortul malzeme."},{"w":"İZOHİPS","d":4,"c":"Topoğrafya haritalarında deniz seviyesinden aynı yükseklikteki noktaları birleştiren çizgi."},{"w":"KALDERA","d":4,"c":"Şiddetli volkanik patlama sonrası magma odasının çökmesiyle oluşan dev çanak."},{"w":"TSUNAMİ","d":4,"c":"Deniz tabanındaki deprem veya heyelanların tetiklediği yıkıcı uzun dalga dizisi."},{"w":"TAKIMADA","d":4,"c":"Bir deniz ya da okyanus bölgesinde birbirine yakın kümelenmiş adalar grubu."},{"w":"TEKTONİK","d":4,"c":"Yer kabuğunu oluşturan levhaların hareket ve çarpışmalarıyla ilişkili süreç."},{"w":"MENDERES","d":4,"c":"Eğimi çok azalmış akarsuların geniş S biçimli kıvrımlar çizerek akmasıyla oluşan şekil."},{"w":"JEOTERMAL","d":4,"c":"Yerin derinliklerindeki doğal ısı kaynaklarından elde edilen yenilenebilir enerji türü."},{"w":"TROPOSFER","d":4,"c":"Atmosferin yeryüzüne en yakın, yağış ve rüzgâr gibi tüm hava olaylarının yaşandığı katmanı."},{"w":"STRATOSFER","d":4,"c":"Ozon tabakasını barındıran ve ultraviyole ışınları süzerek yaşamı koruyan atmosfer katmanı."},{"w":"KARTOGRAFYA","d":4,"c":"Harita tasarımını, projeksiyon yöntemlerini ve mekânsal gösterimi inceleyen bilim dalı."}]},{"id":"tarih","name":"Tarih","icon":"⚑","accent":"#ff8fa3","desc":"Uygarlıklar, devletler, dönüm noktaları ve tarihsel kavramlar","words":[{"w":"SAVAŞ","d":1,"c":"Devletler veya topluluklar arasında silahlı güç kullanılarak yürütülen çatışma."},{"w":"BARIŞ","d":1,"c":"Çatışmaların sona erdiği, anlaşma ve güven ortamının hâkim olduğu dönem."},{"w":"SARAY","d":1,"c":"Hükümdarların yaşadığı ve devlet işlerinin yönetildiği görkemli yapı kompleksi."},{"w":"HAKAN","d":1,"c":"Eski Türk devletlerinde en yüksek yöneticiye verilen hükümdar unvanı."},{"w":"FETİH","d":1,"c":"Bir bölgenin veya kentin askerî sefer sonucunda yeni bir yönetime katılması."},{"w":"TUĞRA","d":1,"c":"Osmanlı padişahlarının ferman ve belgelerde imza yerine kullandığı hat sanatı simgesi."},{"w":"DEVLET","d":1,"c":"Belirli bir toprak ve halk üzerinde egemenlik kuran örgütlü siyasi yapı."},{"w":"SULTAN","d":1,"c":"İslam ve Türk tarihinde hükümdarlık yetkisi taşıyan yönetici unvanı."},{"w":"KERVAN","d":1,"c":"Tarihî ticaret yollarında güvenlik için birlikte ilerleyen tüccar kafilesi."},{"w":"FERMAN","d":1,"c":"Padişahın emir ve kararlarını bildiren, tuğralı resmî yazılı buyruk."},{"w":"MECLİS","d":1,"c":"Halk temsilcilerinin yasama ve yönetim kararlarını almak üzere toplandığı kurul."},{"w":"VEZİR","d":2,"c":"Türk-İslam devletlerinde hükümdarın en yakın yardımcısı ve yüksek devlet görevlisi."},{"w":"SÜMER","d":2,"c":"Çivi yazısını icat ederek tarihin yazılı dönemini başlatan Mezopotamya uygarlığı."},{"w":"HİTİT","d":2,"c":"Başkenti Hattuşa olan ve Mısır ile Kadeş Antlaşması'nı imzalayan Anadolu devleti."},{"w":"ANTİK","d":2,"c":"İlk Çağ'ın klasik Yunan ve Roma dünyasına ait kültürel ve tarihî dönem."},{"w":"MUMYA","d":2,"c":"Eski Mısır'da ölümden sonraki yaşam inancıyla bozulmaması için ilaçlanan beden."},{"w":"BİZANS","d":2,"c":"Merkezi Konstantinopolis olan ve bin yılı aşkın süren Doğu Roma devleti."},{"w":"OSMANLI","d":2,"c":"Üç kıtaya yayılarak altı yüzyıldan fazla hüküm süren büyük Türk devleti."},{"w":"PADİŞAH","d":2,"c":"Osmanlı yönetim sisteminde devletin mutlak başı olan hükümdar unvanı."},{"w":"PİRAMİT","d":2,"c":"Eski Mısır firavunları için taş bloklarla inşa edilen anıtsal mezar yapısı."},{"w":"KUŞATMA","d":2,"c":"Bir kalenin ya da kentin dış bağlantısını keserek teslim almaya yönelik askerî harekât."},{"w":"DONANMA","d":2,"c":"Bir devletin denizlerdeki güvenliğini ve seferlerini yürüten savaş gemileri filosu."},{"w":"PAPİRÜS","d":3,"c":"Nil kıyısındaki sazlıklardan üretilen, Eski Mısır'ın temel yazı malzemesi."},{"w":"MONARŞİ","d":3,"c":"Egemenliğin kalıtsal olarak tek bir hanedan veya hükümdarda toplandığı yönetim biçimi."},{"w":"SELÇUKLU","d":3,"c":"Malazgirt Zaferi ile Anadolu'nun kapılarını Türklere açan büyük devlet."},{"w":"YENİÇERİ","d":3,"c":"Osmanlı ordusunda doğrudan padişaha bağlı, daimi ve maaşlı yaya asker ocağı."},{"w":"TANZİMAT","d":3,"c":"1839'da ilan edilen fermanla hukuk, yönetim ve toplumda modernleşme başlatan dönem."},{"w":"KURULTAY","d":3,"c":"Eski Türk devletlerinde siyasi, askerî ve ekonomik kararların görüşüldüğü yüksek meclis."},{"w":"DEVŞİRME","d":3,"c":"Osmanlı'da devlet adamı ve asker yetiştirmek için uygulanan eğitim ve seçim sistemi."},{"w":"PARŞÖMEN","d":3,"c":"Bergama'da geliştirilen, işlenmiş hayvan derisinden yapılan dayanıklı yazı sayfası."},{"w":"KRONOLOJİ","d":3,"c":"Tarihsel olayları oluş sırasına göre zaman çizelgesine yerleştiren yardımcı bilim."},{"w":"MEDENİYET","d":3,"c":"Şehirleşme, yazı, hukuk ve sanat kurumlarıyla gelişmiş yüksek toplum düzeni."},{"w":"CUMHURİYET","d":3,"c":"Egemenliğin millete ait olduğu, yöneticilerin seçimle belirlendiği devlet rejimi."},{"w":"ISLAHAT","d":4,"c":"Bozulan devlet kurumlarını çağın gereklerine göre iyileştirmeyi amaçlayan düzenleme."},{"w":"İLTİZAM","d":4,"c":"Osmanlı'da vergi toplama hakkının açık artırmayla peşin bedel karşılığı devredilmesi."},{"w":"MÜTAREKE","d":4,"c":"Savaşan tarafların kesin barış antlaşması öncesinde çatışmaları durdurma sözleşmesi."},{"w":"OLİGARŞİ","d":4,"c":"Siyasi gücün yalnızca ayrıcalıklı küçük bir zümrenin elinde bulunduğu yönetim düzeni."},{"w":"TEOKRASİ","d":4,"c":"Devlet otoritesinin ve yasaların doğrudan dinî kurallara dayandırıldığı rejim."},{"w":"FEODALİTE","d":4,"c":"Orta Çağ Avrupa'sında toprak mülkiyeti ve derebeylik sadakatine dayalı düzen."},{"w":"MEŞRUTİYET","d":4,"c":"Hükümdar yetkilerinin bir anayasa ve seçilmiş meclisle sınırlandırıldığı yönetim şekli."},{"w":"HİYEROGLİF","d":4,"c":"Nesne ve sesleri stilize resim sembolleriyle aktaran Eski Mısır yazı sistemi."},{"w":"VAKAYİNAME","d":4,"c":"Devlet tarihçilerinin yaşanan olayları yıl sırasıyla kaydettiği resmî tarih kitabı."},{"w":"MEZOPOTAMYA","d":4,"c":"Dicle ile Fırat nehirleri arasında ilk şehirlerin ve yazının doğduğu bereketli bölge."},{"w":"KAPİTÜLASYON","d":4,"c":"Bir devletin yabancı uyruklulara tanıdığı tek taraflı ticari ve hukuki ayrıcalıklar."},{"w":"İMPARATORLUK","d":4,"c":"Farklı etnik ve kültürel toplulukları tek bir merkezî egemenlik altında toplayan dev devlet."}]},{"id":"teknoloji","name":"Teknoloji","icon":"⚡","accent":"#64dfdf","desc":"Bilgisayar, yazılım, ağlar, elektronik ve geleceğin bilimi","words":[{"w":"EKRAN","d":1,"c":"Cihazların görsel bilgiyi kullanıcıya yansıttığı görüntüleme yüzeyi."},{"w":"ROBOT","d":1,"c":"Programlanarak belirli görevleri otonom ya da kontrollü biçimde yapan makine."},{"w":"RADYO","d":1,"c":"Elektromanyetik dalgalarla ses yayınlarını uzak mesafelere taşıyan iletişim aracı."},{"w":"LAZER","d":1,"c":"Aynı faz ve dalga boyunda yoğunlaştırılmış, sapmadan ilerleyen güçlü ışık demeti."},{"w":"MODEM","d":1,"c":"Sayısal verileri iletişim hattı sinyallerine çevirip internet bağlantısı kuran aygıt."},{"w":"DOSYA","d":1,"c":"Bilgisayarda belirli bir adla saklanan veri, belge veya program birimi."},{"w":"ŞİFRE","d":1,"c":"Yetkisiz erişimi engellemek için kimlik doğrulamada kullanılan gizli karakter dizisi."},{"w":"KABLO","d":1,"c":"Elektrik enerjisini veya veri sinyallerini ileten yalıtılmış tel demeti."},{"w":"KLAVYE","d":1,"c":"Harf, rakam ve komutları tuşlar aracılığıyla bilgisayara aktaran giriş birimi."},{"w":"BELLEK","d":1,"c":"İşlenen veri ve komutların geçici ya da kalıcı olarak tutulduğu depolama alanı."},{"w":"KAMERA","d":1,"c":"Işığı lens ve algılayıcı yardımıyla fotoğraf veya hareketli görüntüye dönüştüren aygıt."},{"w":"OPTİK","d":2,"c":"Veri aktarımında veya okumada elektrik yerine ışık ışınlarını kullanan teknoloji."},{"w":"SUNUCU","d":2,"c":"Ağ üzerindeki diğer cihazların isteklerine yanıt verip hizmet sağlayan güçlü bilgisayar."},{"w":"PİKSEL","d":2,"c":"Dijital bir görüntüyü oluşturan en küçük renkli nokta birimi."},{"w":"SENSÖR","d":2,"c":"Sıcaklık, ışık veya hareket gibi fiziksel değişimleri elektronik sinyale çeviren algılayıcı."},{"w":"YAZICI","d":2,"c":"Dijital metin ve grafikleri kâğıt ya da üç boyutlu nesne olarak üreten çevre birimi."},{"w":"YAZILIM","d":2,"c":"Donanımın hangi işleri nasıl yapacağını belirleyen kod ve programların bütünü."},{"w":"DONANIM","d":2,"c":"Bir bilişim sisteminin elle tutulabilen tüm fiziksel ve elektronik parçaları."},{"w":"İŞLEMCİ","d":2,"c":"Komutları yorumlayıp aritmetik ve mantıksal hesaplamaları yürüten bilgisayar beyni."},{"w":"BATARYA","d":2,"c":"Kimyasal enerjiyi depolayarak taşınabilir cihazlara elektrik gücü sağlayan birim."},{"w":"İNTERNET","d":2,"c":"Dünya genelindeki bilgisayar ağlarını ortak kurallarla birbirine bağlayan küresel ağ."},{"w":"TARAYICI","d":2,"c":"Web sayfalarını indirip kullanıcıya etkileşimli biçimde gösteren temel uygulama."},{"w":"OTONOM","d":3,"c":"İnsan müdahalesi olmadan çevresini algılayıp kendi kararlarıyla hareket edebilen sistem."},{"w":"ANAKART","d":3,"c":"İşlemci, bellek ve tüm bileşenlerin birbiriyle haberleşmesini sağlayan temel devre levhası."},{"w":"FREKANS","d":3,"c":"Bir sinyalin veya işlemci saatinin saniyedeki titreşim ya da döngü sayısı."},{"w":"KUANTUM","d":3,"c":"Klasik bitler yerine süperpozisyon hâlindeki kübitlerle hesaplama yapan yeni nesil yaklaşım."},{"w":"PROTOKOL","d":3,"c":"Ağ üzerindeki cihazların birbirini doğru anlaması için uyduğu iletişim kuralları bütünü."},{"w":"MİKROÇİP","d":3,"c":"Yarı iletken yonga üzerine milyonlarca devrenin sığdırıldığı minyatür elektronik parça."},{"w":"HOLOGRAM","d":3,"c":"Lazer girişimi sayesinde üç boyutlu derinlik hissi veren gelişmiş ışık görüntüsü."},{"w":"ALGORİTMA","d":3,"c":"Bir problemi çözmek için sonlu ve kesin adımlarla tanımlanan mantıksal yöntem."},{"w":"ŞİFRELEME","d":3,"c":"Verileri yalnızca doğru anahtara sahip kişilerin okuyabileceği gizli biçime dönüştürme."},{"w":"DERLEYİCİ","d":3,"c":"İnsanların yazdığı kaynak kodu bilgisayarın doğrudan çalıştıracağı makine diline çevirir."},{"w":"OTOMASYON","d":3,"c":"Tekrarlayan üretim veya yazılım süreçlerinin insan emeği en aza indirilerek yürütülmesi."},{"w":"YEDEKLEME","d":4,"c":"Veri kaybına karşı dosyaların başka bir depolama ortamında kopyasını saklama süreci."},{"w":"TELEMETRİ","d":4,"c":"Uzaktaki araç veya uydulardan ölçüm verilerinin kablosuz olarak merkeze aktarılması."},{"w":"SİMÜLASYON","d":4,"c":"Gerçek bir sistemin davranışını bilgisayar ortamında matematiksel modelle canlandırma."},{"w":"TRANSİSTÖR","d":4,"c":"Elektrik akımını anahtarlayıp yükselten, modern dijital elektroniğin temel yapı taşı."},{"w":"BİYOMETRİK","d":4,"c":"Parmak izi veya iris gibi kişiye özgü fiziksel izlerle kimlik doğrulayan teknoloji."},{"w":"SİBERNETİK","d":4,"c":"Canlılar ile makinelerdeki geri bildirim, iletişim ve kontrol mekanizmalarını inceleyen bilim."},{"w":"SANALLAŞMA","d":4,"c":"Tek bir fiziksel sunucu üzerinde birbirinden yalıtılmış birden fazla bağımsız işletim sistemi çalıştırma tekniği."},{"w":"BLOKZİNCİR","d":4,"c":"İşlemlerin kriptografik özetlerle birbirine bağlanıp dağıtık defterde tutulduğu yapı."},{"w":"FİBEROPTİK","d":4,"c":"İnce cam lifler içinden ışık darbeleri göndererek çok yüksek hızda veri ileten hat."},{"w":"YARIİLETKEN","d":4,"c":"İletkenliği sıcaklık veya katkı maddesiyle hassas biçimde ayarlanabilen silisyum tabanlı malzeme."},{"w":"KRİPTOGRAFİ","d":4,"c":"Bilgi güvenliğini ve gizliliğini matematiksel yöntemlerle sağlamayı inceleyen uzmanlık alanı."},{"w":"MİKROİŞLEMCİ","d":4,"c":"Merkezî işlem biriminin tüm işlevlerini tek bir tümleşik devre yongasında birleştiren parça."}]}]};
+
+const TR_ALPHA=new Set("ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ");
+const TR_UP_MAP={i:"İ",ı:"I",ö:"Ö",ü:"Ü",ç:"Ç",ş:"Ş",ğ:"Ğ"};
+const trUpper=s=>String(s).replace(/[iıöüçşğ]/g,ch=>TR_UP_MAP[ch]||ch).toUpperCase();
+const DIFF_META={1:["Kolay","#5fd9c2"],2:["Orta","#ffc857"],3:["İleri","#ff9f68"],4:["Uzman","#ff8fa3"]};
+const PUZZLES_PER_CH=10,HINT_COST=150;
+
+function validateWordBank(raw){
+  const out=[],seen=new Set();
+  for(const t of (raw.topics||[])){
+    const words=[],byWord={};
+    for(const item of (t.words||[])){
+      const w=trUpper((item.w||"").trim()),c=(item.c||"").trim(),d=Math.max(1,Math.min(4,Number(item.d)||1));
+      if(w.length<5||!c||seen.has(w)||[...w].some(ch=>!TR_ALPHA.has(ch)))continue;
+      seen.add(w);
+      const entry={w,d,c,len:w.length,bucket:Math.min(w.length,10)};
+      words.push(entry);byWord[w]=entry;
+    }
+    if(words.length)out.push({id:t.id,name:t.name,icon:t.icon||"★",accent:t.accent||"#ffc857",desc:t.desc||"",words,byWord});
+  }
+  return out;
+}
+const WORD_TOPICS=validateWordBank(RAW_WORD_BANK);
+const WORD_TOPICS_BY_ID=Object.fromEntries(WORD_TOPICS.map(t=>[t.id,t]));
+</script>
+<script>
+const KEY="isil-v1",NEED=8,app=document.getElementById("app");
+let S={lv:{},hint:5,snd:1,streak:0,last:"",win:0,best:0,day:null,ach:{},word:null},G,timer,token=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+
+function defaultTopicState(){return{unlocked:1,completed:0,chapters:{},solved:{},rewarded:{},used:[],score:0,stars:0}}
+function ensureWordSchema(){
+  if(!S.word||typeof S.word!=="object")S.word={topics:{},stats:{}};
+  if(!S.word.topics||typeof S.word.topics!=="object")S.word.topics={};
+  for(const t of WORD_TOPICS){
+    const ts=S.word.topics[t.id]||(S.word.topics[t.id]=defaultTopicState());
+    if(!ts.unlocked)ts.unlocked=1;
+    if(typeof ts.completed!=="number")ts.completed=0;
+    if(!ts.chapters)ts.chapters={};
+    if(!ts.solved)ts.solved={};
+    if(!ts.rewarded)ts.rewarded={};
+    if(!Array.isArray(ts.used))ts.used=[];
+    if(typeof ts.score!=="number")ts.score=0;
+    if(typeof ts.stars!=="number")ts.stars=0;
+  }
+  const st=S.word.stats||(S.word.stats={});
+  for(const k of ["solved","attempts","streak","best_streak","points","total_stars","chapters_done"]){
+    if(typeof st[k]!=="number")st[k]=0;
+  }
+}
+ensureWordSchema();
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const date=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toDateString()};
+function daily(){const t=date();if(S.day&&S.day.d===t)return;S.streak=S.last===date(-1)?S.streak+1:1;S.last=t;S.day={d:t,w:0,s:0,c:0,got:{}};S.hint+=Math.min(S.streak,5);save()}
+let ac;function beep(f,d=.09,w=0){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+const gridStars=()=>Object.entries(S.lv).filter(([k])=>!k.startsWith("5-")).reduce((a,[,x])=>a+x.s,0);
+const wordStars=()=>Object.values(S.word.topics).reduce((a,ts)=>a+(ts.stars||0),0);
+const stars=()=>gridStars()+wordStars();
+const gridScore=()=>Object.entries(S.lv).filter(([k])=>!k.startsWith("5-")).reduce((a,[,x])=>a+x.p,0);
+const wordScore=()=>Object.values(S.word.topics).reduce((a,ts)=>a+(ts.score||0),0);
+const score=()=>gridScore()+wordScore();
+const count=c=>c===5?Object.values(S.word.topics).reduce((a,ts)=>a+Object.keys(ts.solved||{}).length,0):Object.keys(S.lv).filter(k=>k.startsWith(c+"-")).length;
+const totalCompleted=()=>Object.keys(S.lv).filter(k=>!k.startsWith("5-")).length+count(5);
+const catOpen=c=>c===0||c===5||count(c-1)>=NEED;
+
+function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+
+function chapterProfile(ch){
+  if(ch<=1)return[[1,1,1,1,1,1,1,1,2,2],[5,5,5,5,5,6,6,6,6,7],"Kolay",1];
+  if(ch===2)return[[1,1,1,2,2,2,2,2,2,3],[5,5,6,6,6,6,7,7,7,8],"Orta",2];
+  if(ch===3)return[[2,2,2,2,3,3,3,3,3,3],[6,6,7,7,7,7,8,8,8,9],"Orta-İleri",3];
+  if(ch===4)return[[2,3,3,3,3,3,4,4,4,4],[7,7,7,8,8,8,9,9,10,10],"İleri",3];
+  return[[3,3,3,4,4,4,4,4,4,4],[7,8,8,8,9,9,10,10,10,10],"Uzman • Sv."+(ch-4),4];
+}
+
+function ensureChapter(tid,ch){
+  ensureWordSchema();
+  const ts=S.word.topics[tid],topic=WORD_TOPICS_BY_ID[tid],key=String(ch);
+  const existing=ts.chapters[key];
+  if(Array.isArray(existing)&&existing.length===PUZZLES_PER_CH&&existing.every(w=>topic.byWord[w]))return existing;
+
+  const[tDiffs,tLens]=chapterProfile(ch);
+  const used=[...ts.used],lastSeen={};
+  used.forEach((w,idx)=>lastSeen[w]=idx);
+  const hLen=used.length,chosen=[],chosenSet=new Set();
+
+  for(let slot=0;slot<PUZZLES_PER_CH;slot++){
+    const td=tDiffs[slot],tl=tLens[slot];
+    let bestW=null,bestScore=Infinity;
+    for(const item of topic.words){
+      if(chosenSet.has(item.w))continue;
+      let rec=0;
+      if(item.w in lastSeen){
+        const age=hLen-lastSeen[item.w];
+        rec=age<=PUZZLES_PER_CH?20000:age<=PUZZLES_PER_CH*2?6000:900-Math.min(age,80)*4;
+      }
+      const sc=rec+Math.abs(item.d-td)*220+Math.abs(item.bucket-tl)*65+(hashStr(`${tid}:${ch}:${slot}:${item.w}`)%23);
+      if(sc<bestScore){bestScore=sc;bestW=item.w}
+    }
+    if(!bestW)bestW=topic.words[slot%topic.words.length].w;
+    chosen.push(bestW);chosenSet.add(bestW);lastSeen[bestW]=hLen+slot;
+  }
+  ts.chapters[key]=chosen;
+  used.push(...chosen);
+  ts.used=used.slice(-300);
+  save();
+  return chosen;
+}
+
+const chSolvedCount=(tid,ch)=>{const sv=S.word.topics[tid].solved;let n=0;for(let s=0;s<PUZZLES_PER_CH;s++)if(sv[`${ch}-${s}`])n++;return n};
+const chStars=(tid,ch)=>{const sv=S.word.topics[tid].solved;let n=0;for(let s=0;s<PUZZLES_PER_CH;s++)if(sv[`${ch}-${s}`])n+=sv[`${ch}-${s}`].s||0;return n};
+const puzzleOpen=(tid,ch,slot)=>{const ts=S.word.topics[tid];if(ch>ts.unlocked)return false;return slot===0||!!ts.solved[`${ch}-${slot-1}`]};
+const topicPct=tid=>Math.round((chSolvedCount(tid,S.word.topics[tid].unlocked)/PUZZLES_PER_CH)*100);
+</script>
+<script>
+/* Kare bulmaca seviye üretici (mevcut sistem korundu) */
+function level(c,i){let seed=(c+1)*7919+i*104729;const rnd=m=>(seed=(seed*48271)%2147483647)%m;
+const n=i<8?3:i<19?4:5,k=CATS[c][2],N=n*n,m=Math.min(2+Math.floor(i/3),N-2),goal=i%4===3?1:0;
+const kind=Array.from({length:N},()=>c===4?[0,1,4][rnd(3)]:c===3?0:c);
+const hit=p=>{const r=p/n|0,q=p%n,t=kind[p],out=[];for(let j=0;j<N;j++){const a=Math.abs((j/n|0)-r),b=Math.abs(j%n-q);if([a+b<=1,a===b&&a<=1,a===0||b===0,0,a===0&&b<=1][t])out.push(j)}return out};
+let st,sol,tries=0;do{st=Array(N).fill(goal);sol=Array(N).fill(0);const ids=[...Array(N).keys()];for(let x=0;x<m;x++){const p=ids.splice(rnd(ids.length),1)[0],v=1+rnd(k-1);sol[p]=(k-v)%k;for(let z=0;z<v;z++)hit(p).forEach(j=>st[j]=(st[j]+1)%k)}}while(st.every(v=>v===goal)&&++tries<20);
+const par=sol.reduce((a,b)=>a+b,0);
+return{c,i,n,k,goal,kind,hit,st,sol,par,limit:par+Math.max(3,Math.ceil(par/2)),time:i%5===4?20+par*6:0}}
+</script>
+<script>
+function view(h,cls="in"){clearInterval(timer);token++;G=null;app.innerHTML=h;app.className="";void app.offsetWidth;app.className=cls;scrollTo(0,0)}
+const head=(t,back,right="")=>`<div class="row"><button class="back" onclick="${back}" aria-label="Geri">‹</button><h2>${t}</h2>${right}</div>`;
+
+function menu(){daily();view(`<div class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h1>Işıl</h1><p>Karelere dokun, kelimeleri çöz, ışığı yak.</p><p>★ ${stars()} yıldız, puan ${score()}<br>${S.streak} günlük seri, ${S.hint} ipucu</p><button class="pri push" onclick="resume()">Oyna</button><button onclick="cats()">Kategoriler</button><button class="teal-btn" onclick="wordTopics()">Kelime Bulmacası (8 Konu)</button><button onclick="tasks()">Görevler ve başarımlar</button><button onclick="S.snd^=1;save();menu()">Ses: ${S.snd?"açık":"kapalı"}</button>`)}
+
+function resume(){for(let c=4;c>=0;c--)if(catOpen(c))for(let i=0;i<30;i++)if(!S.lv[c+"-"+i])return play(c,i);cats()}
+
+function cats(){view(head("Kategoriler","menu()")+CATS.map((x,c)=>{
+  if(c===5){
+    const done=count(5),chd=S.word.stats.chapters_done||0,p=done?((done%10)*10):0;
+    return`<button class="left" style="--p:${p}%;--a:var(--c)" onclick="wordTopics()">${x[0]} (${done} bulmaca)<small>8 konu, sonsuz bölüm • ${chd} bölüm tamamlandı</small></button>`;
+  }
+  return`<button class="left" style="--p:${count(c)/.3}%" ${catOpen(c)?"":"disabled"} onclick="levels(${c})">${x[0]} (${count(c)}/30)<small>${catOpen(c)?x[1]:"Önceki kategoride "+NEED+" bölüm bitir"}</small></button>`;
+}).join(""))}
+
+function levels(c){if(c===5)return wordTopics();view(head(CATS[c][0],"cats()")+`<div class="lv">${Array.from({length:30},(_,i)=>{const r=S.lv[c+"-"+i];return`<button ${i===0||S.lv[c+"-"+(i-1)]?"":"disabled"} onclick="play(${c},${i})">${i+1}<small>${r?"★".repeat(r.s):""}</small></button>`}).join("")}</div>`)}
+</script>
+<script>
+/* Kare bulmaca oynanışı (mevcut sistem korundu) */
+function play(c,i){if(c===5)return wordTopics();const L=level(c,i);
+view(head(`${CATS[c][0]} ${i+1}`,`levels(${c})`)+`<p>Hedef: tüm kareler <b>${L.goal?"sarı":"sönük"}</b>. ${["Kolay","Orta","Zor","Usta"][Math.min(3,i/8|0)]} seviye.<br>3 yıldız: en fazla ${L.par} hamle.</p><div class="row"><b id="mv"></b><b id="tm"></b></div><div id="board" style="grid-template-columns:repeat(${L.n},1fr)">${L.st.map((_,p)=>`<button class="t" aria-label="Kare ${p+1}" onclick="tap(${p})">${c===4?["+","×","","","―"][L.kind[p]]:""}</button>`).join("")}</div><p>${CATS[c][1]}.</p><div class="row"><button onclick="undo()">Geri al</button><button onclick="hint()">İpucu (<span id="hn">${S.hint}</span>)</button><button onclick="play(${c},${i})">Yenile</button></div>`);
+G={...L,moves:0,hist:[],used:0,over:0,left:L.time};
+draw();if(L.time)timer=setInterval(()=>{if(document.hidden||G.over)return;G.left--;draw();if(G.left<=0)end(false)},1000)}
+function draw(flip=[]){[...document.querySelectorAll(".t")].forEach((e,p)=>{e.className="t s"+G.st[p];if(flip.includes(p)){void e.offsetWidth;e.classList.add("flip")}});
+document.getElementById("mv").textContent=`Kalan hamle: ${G.limit-G.moves}`;document.getElementById("tm").textContent=G.time?`Süre: ${G.left} sn`:""}
+function apply(p,v){const a=G.hit(p);a.forEach(j=>G.st[j]=(G.st[j]+v)%G.k);G.sol[p]=(G.sol[p]+G.k-v)%G.k;draw(a)}
+function tap(p){if(!G||G.over)return;G.moves++;G.hist.push(p);apply(p,1);beep(300+p*18);if(navigator.vibrate)navigator.vibrate(8);
+if(G.st.every(v=>v===G.goal))end(true);else if(G.moves>=G.limit)end(false)}
+function undo(){if(!G||G.over||!G.hist.length)return;G.used=1;G.moves--;apply(G.hist.pop(),G.k-1);beep(220)}
+function hint(){if(!G||G.over)return;const p=G.sol.findIndex(v=>v);if(p<0||!S.hint)return;const e=document.querySelectorAll(".t")[p];if(e.classList.contains("hint"))return;S.hint--;G.used=1;save();e.classList.add("hint");document.getElementById("hn").textContent=S.hint;beep(880)}
+</script>
+<script>
+const ACH=[
+  ["İlk ışık","İlk bölümü bitir",()=>totalCompleted()>=1],
+  ["Isınma","10 bölüm bitir",()=>totalCompleted()>=10],
+  ["Yarı yol","75 bölüm bitir",()=>totalCompleted()>=75],
+  ["Aydınlanma","180 bölüm bitir",()=>totalCompleted()>=180],
+  ["Yıldız avcısı","100 yıldız topla",()=>stars()>=100],
+  ["Kusursuz","540 yıldız topla",()=>stars()>=540],
+  ["Durdurulamaz","Üst üste 10 bölüm kazan",()=>Math.max(S.best,S.word.stats.best_streak||0)>=10],
+  ["Sadık oyuncu","7 gün üst üste oyna",()=>S.streak>=7]
+];
+const QUESTS=[["3 bölüm kazan","w",3,2],["7 yıldız topla","s",7,3],["İpucusuz ve geri almadan 2 bölüm kazan","c",2,3]];
+function rewards(){const out=[];QUESTS.forEach((q,j)=>{if(!S.day.got[j]&&S.day[q[1]]>=q[2]){S.day.got[j]=1;S.hint+=q[3];out.push(`Görev tamam: ${q[0]} (+${q[3]} ipucu)`)}});ACH.forEach((a,j)=>{if(!S.ach[j]&&a[2]()){S.ach[j]=1;S.hint+=2;out.push(`Başarım: ${a[0]} (+2 ipucu)`)}});return out}
+
+function end(won){G.over=1;clearInterval(timer);daily();const my=token,snap={...G};let s=0,p=0,msg=[];
+if(won){s=G.moves<=G.par?3:G.moves<=G.par+2?2:1;S.win++;S.best=Math.max(S.best,S.win);p=s*100+(G.limit-G.moves)*10+(G.time?G.left*5:0)+Math.min(S.win,10)*20;const key=G.c+"-"+G.i,o=S.lv[key]||{s:0,p:0};S.lv[key]={s:Math.max(o.s,s),p:Math.max(o.p,p)};S.day.w++;S.day.s+=s;if(!G.used)S.day.c++;msg=rewards();[523,659,784,1047].forEach((f,j)=>beep(f,.2,j*.09))}else{S.win=0;beep(160,.35)}
+save();setTimeout(()=>{if(my===token)result(snap,won,s,p,msg)},600)}
+
+function result(g,won,s,p,msg){const{c,i,moves,left,time}=g,next=i<29?`play(${c},${i+1})`:c<4&&catOpen(c+1)?`play(${c+1},0)`:"cats()";
+view(`<h2 class="push">${won?"Bölüm tamam":time&&left<=0?"Süre doldu":"Hamle bitti"}</h2>${won?`<div class="stars">${[0,1,2].map(j=>`<span style="animation-delay:${j*.18}s">${j<s?"★":"☆"}</span>`).join("")}</div><p>${moves} hamle, ${p} puan<br>Kazanma serisi: ${S.win}</p>${msg.map(m=>`<div class="item done">${m}</div>`).join("")}<button class="pri push" onclick="${next}">Sonraki bölüm</button>`:`<p>Kenar ve köşelerden başlayıp kalan deseni oku.</p><span class="push"></span>`}<button class="${won?"":"pri"}" onclick="play(${c},${i})">Tekrar oyna</button><button onclick="levels(${c})">Bölümler</button>`)}
+
+function tasks(){daily();rewards();save();view(head("Görevler","menu()")+QUESTS.map((q,j)=>`<div class="item ${S.day.got[j]?"done":""}">${q[0]}<p>${Math.min(S.day[q[1]],q[2])}/${q[2]}, ödül ${q[3]} ipucu</p></div>`).join("")+`<h2>Başarımlar</h2>`+ACH.map((a,j)=>`<div class="item ${S.ach[j]?"done":""}">${a[0]} ${S.ach[j]?"✓":""}<p>${a[1]}</p></div>`).join(""))}
+</script>
+<script>
+/* =========================================================================
+   YENİ KELİME BULMACASI SİSTEMİ: 8 KONU • SONSUZ BÖLÜM • DİNAMİK ZORLUK
+   ========================================================================= */
+
+function wordTopics(){
+  daily();ensureWordSchema();
+  const ws=S.word.stats,acc=ws.attempts?Math.round((ws.solved/ws.attempts)*100):100;
+  const cards=WORD_TOPICS.map(t=>{
+    const ts=S.word.topics[t.id],ch=ts.unlocked,doneCh=ts.completed,inCh=chSolvedCount(t.id,ch),pct=topicPct(t.id);
+    return`<button class="tcard" style="--a:${t.accent};--p:${pct}%" onclick="wordChapter('${t.id}',${ch})"><div class="tcard-top"><span class="tcard-name"><i class="ticon">${t.icon}</i>${t.name}</span><span class="tpct">%${pct}</span></div><small>Bölüm ${ch} (${inCh}/10) • ${doneCh} bölüm bitti • ★ ${ts.stars} • ${ts.score} p</small></button>`;
+  }).join("");
+  view(
+    head("Kelime Konuları","cats()",`<button class="smbtn" onclick="wordStats()">İstatistik</button>`)+
+    `<div class="item summary"><b>★ ${wordStars()} Yıldız • ${ws.points} Puan • Seri: ${ws.streak}</b><small>${ws.solved} bulmaca çözüldü • Doğruluk %${acc} • İpucu: ${S.hint}</small></div>`+
+    `<div class="topics">${cards}</div>`
+  );
+}
+
+function wordChapter(tid,ch){
+  ensureWordSchema();
+  const topic=WORD_TOPICS_BY_ID[tid],ts=S.word.topics[tid],unlocked=ts.unlocked;
+  ch=Math.max(1,Math.min(unlocked,ch||unlocked));
+  const words=ensureChapter(tid,ch);
+  const[,,tierLabel,tierLvl]=chapterProfile(ch);
+  const tierColor=DIFF_META[tierLvl][1];
+  const solvedCnt=chSolvedCount(tid,ch),starsCnt=chStars(tid,ch);
+  const lens=words.map(w=>topic.byWord[w].len),minL=Math.min(...lens),maxL=Math.max(...lens);
+
+  let tabs="";
+  for(let n=1;n<=unlocked;n++){
+    const isDone=!!ts.rewarded[String(n)];
+    tabs+=`<button class="tab ${n===ch?"act":""} ${isDone?"chdone":""}" style="--a:${topic.accent}" onclick="wordChapter('${tid}',${n})">Bölüm ${n}${isDone?" ✓":""}</button>`;
+  }
+  tabs+=`<button class="tab" disabled title="Önce Bölüm ${unlocked} tamamlanmalı">🔒 Bölüm ${unlocked+1}</button>`;
+
+  let nextSlot=-1;
+  const slots=words.map((w,slot)=>{
+    const rec=ts.solved[`${ch}-${slot}`],open=puzzleOpen(tid,ch,slot),len=topic.byWord[w].len;
+    if(open&&!rec&&nextSlot<0)nextSlot=slot;
+    const isNext=slot===nextSlot;
+    const sub=rec?"★".repeat(rec.s):open?`${len} harf`:"Kilitli";
+    const subCol=rec?"var(--lit)":open?topic.accent:"var(--mut)";
+    return`<button class="wslot ${isNext?"next":""}" style="--a:${topic.accent}" ${open?"":"disabled"} onclick="playWordPuzzle('${tid}',${ch},${slot})"><strong>${open?slot+1:"🔒"}</strong><small style="color:${subCol}">${sub}</small></button>`;
+  }).join("");
+
+  const cta=nextSlot>=0
+    ?`<button class="pri push" onclick="playWordPuzzle('${tid}',${ch},${nextSlot})">Bulmaca ${nextSlot+1}'i Oyna</button>`
+    :unlocked>ch
+      ?`<button class="pri push" onclick="wordChapter('${tid}',${ch+1})">Bölüm ${ch+1}'e Geç →</button>`
+      :"";
+
+  view(
+    head(`${topic.icon} ${topic.name}`,"wordTopics()",`<button class="smbtn" onclick="wordStats()">İstatistik</button>`)+
+    `<div class="tabs">${tabs}</div>`+
+    `<div class="item chcard" style="--a:${topic.accent}"><div class="chtop"><span>Bölüm ${ch} • ${solvedCnt}/10 Bulmaca</span><span style="color:var(--lit)">★ ${starsCnt}/30</span></div><div class="pills"><span class="pill" style="color:${tierColor}">Zorluk: ${tierLabel}</span><span class="pill">${minL}–${maxL} harf</span><span class="pill" style="color:var(--c)">Ödül: +3 ipucu</span></div><div class="bar"><i style="width:${solvedCnt*10}%"></i></div></div>`+
+    `<div class="wgrid">${slots}</div>`+
+    cta+
+    `<p style="font-size:12.5px;text-align:center">Her 10 bulmaca tamamlandığında yeni bölüm otomatik açılır.</p>`,
+    "slide"
+  );
+}
+
+function canWordHint(){return S.hint>0||(S.word.stats.points||0)>=HINT_COST}
+function wordHintLabel(){return S.hint>0?`Harf aç (${S.hint} ipucu)`:(S.word.stats.points||0)>=HINT_COST?`Harf aç (${HINT_COST}p)`:`İpucu yok (${HINT_COST}p)`}
+
+function playWordPuzzle(tid,ch,slot){
+  const topic=WORD_TOPICS_BY_ID[tid],words=ensureChapter(tid,ch),entry=topic.byWord[words[slot]],w=entry.w;
+  let seed=(hashStr(`${tid}:${ch}:${slot}:${w}`)%2147483640)+7;
+  const rnd=m=>(seed=(seed*48271)%2147483647)%m;
+  const pool="AEİKLMNRSTUYÇĞÖŞ",extra=w.length<=6?4:w.length<=10?3:2,L=[...w];
+  for(let k=0;k<extra;k++)L.push(pool[rnd(pool.length)]);
+  for(let a=L.length-1;a>0;a--){const b=rnd(a+1);[L[a],L[b]]=[L[b],L[a]]}
+
+  const[dName,dCol]=DIFF_META[entry.d],lenTag=w.length>=10?"10+ harf":`${w.length} harf`;
+  const streak=S.word.stats.streak||0;
+
+  view(
+    head(`${topic.name} • Böl.${ch} (${slot+1}/10)`,`wordChapter('${tid}',${ch})`)+
+    `<div class="pills"><span class="pill" style="color:${dCol}">Zorluk: ${dName}</span><span class="pill">${w.length} harf (${lenTag})</span>${streak>=2?`<span class="pill" style="color:var(--lit)">🔥 ${streak} Seri</span>`:""}</div>`+
+    `<div class="item wclue" style="--a:${topic.accent}">${entry.c}</div>`+
+    `<p style="font-size:13px">Harfleri sırayla seç veya klavyeden yaz. İpucusuz ve hatasız: ★★★</p>`+
+    `<div id="ans" class="ans"></div>`+
+    `<p id="lives" class="lives"></p>`+
+    `<div class="keys">${L.map((x,j)=>`<button onclick="wordLetter(${j},this)">${x}</button>`).join("")}</div>`+
+    `<div class="row"><button id="whb" ${canWordHint()?"":"disabled"} onclick="wordHint()">${wordHintLabel()}</button><button onclick="playWordPuzzle('${tid}',${ch},${slot})">Yenile</button></div>`
+  );
+  G={c:5,tid,ch,slot,entry,w,L,pos:0,miss:0,used:0,over:0};
+  wordDraw();
+}
+
+function wordDraw(){
+  if(!G||G.c!==5)return;
+  const accent=WORD_TOPICS_BY_ID[G.tid].accent;
+  document.getElementById("ans").innerHTML=[...G.w].map((x,j)=>`<b class="${j<G.pos?"filled":""}" style="border-color:${accent}">${j<G.pos?x:""}</b>`).join("");
+  const rem=Math.max(0,3-G.miss),el=document.getElementById("lives");
+  el.textContent=`${"♥ ".repeat(rem)}${"♡ ".repeat(3-rem)} • Kalan hata hakkı: ${rem}`;
+  el.className="lives"+(rem===0?" danger":"");
+}
+
+function wordLetter(j,e){
+  if(!G||G.c!==5||G.over||e.disabled)return;
+  if(G.L[j]===G.w[G.pos]){
+    e.disabled=true;G.pos++;beep(400+G.pos*45);wordDraw();
+    if(G.pos===G.w.length)endWordPuzzle(true);
+  }else{
+    G.miss++;beep(160,.1);if(navigator.vibrate)navigator.vibrate(40);
+    e.classList.remove("bad");void e.offsetWidth;e.classList.add("bad");wordDraw();
+    if(G.miss>3)endWordPuzzle(false);
+  }
+}
+
+function wordHint(){
+  if(!G||G.c!==5||G.over||!canWordHint())return;
+  const btns=[...document.querySelectorAll(".keys button")];
+  const j=btns.findIndex((e,k)=>!e.disabled&&G.L[k]===G.w[G.pos]);
+  if(j<0)return;
+  if(S.hint>0)S.hint--;else S.word.stats.points-=HINT_COST;
+  G.used++;save();
+  const hb=document.getElementById("whb");
+  if(hb){hb.textContent=wordHintLabel();hb.disabled=!canWordHint()}
+  wordLetter(j,btns[j]);
+}
+
+function recordWordResult(g,won){
+  daily();ensureWordSchema();
+  const ts=S.word.topics[g.tid],ws=S.word.stats;
+  ws.attempts++;
+  const info={stars:0,points:0,streakBonus:0,streak:0,chDone:false,chBonusPts:0,chBonusHints:0,nextCh:null,msgs:[]};
+  if(!won){ws.streak=0;S.win=0;save();return info}
+
+  const pen=g.miss+g.used;
+  const st=g.miss===0&&g.used===0?3:pen<=2?2:1;
+  ws.solved++;ws.streak++;ws.best_streak=Math.max(ws.best_streak,ws.streak);
+  S.win++;S.best=Math.max(S.best,S.win);
+
+  const sBonus=Math.min(ws.streak,10)*25;
+  const totalPts=st*100+g.entry.len*15+g.entry.d*25+sBonus;
+  const pk=`${g.ch}-${g.slot}`,old=ts.solved[pk];
+  if(!old){
+    ts.solved[pk]={s:st,p:totalPts,m:g.miss,u:g.used};
+    ws.points+=totalPts;
+  }else{
+    const ns=Math.max(old.s,st),np=Math.max(old.p,totalPts);
+    ws.points+=Math.max(0,np-old.p)+25;
+    ts.solved[pk]={s:ns,p:np,m:Math.min(old.m,g.miss),u:Math.min(old.u,g.used)};
+  }
+
+  ts.stars=Object.values(ts.solved).reduce((a,x)=>a+x.s,0);
+  const chBonusSum=Object.keys(ts.rewarded).reduce((a,k)=>a+500+Number(k)*100,0);
+  ts.score=Object.values(ts.solved).reduce((a,x)=>a+x.p,0)+chBonusSum;
+
+  S.day.w++;S.day.s+=st;if(!g.used)S.day.c++;
+
+  const chKey=String(g.ch);
+  if(chSolvedCount(g.tid,g.ch)>=PUZZLES_PER_CH&&!ts.rewarded[chKey]){
+    const bPts=500+g.ch*100,bHints=3;
+    ts.rewarded[chKey]=1;
+    ts.completed=Object.keys(ts.rewarded).length;
+    ts.unlocked=Math.max(ts.unlocked,g.ch+1);
+    ts.score+=bPts;
+    S.hint+=bHints;ws.points+=bPts;
+    ws.chapters_done=Object.values(S.word.topics).reduce((a,x)=>a+x.completed,0);
+    ensureChapter(g.tid,g.ch+1);
+    info.chDone=true;info.chBonusPts=bPts;info.chBonusHints=bHints;info.nextCh=g.ch+1;
+  }
+  ws.total_stars=wordStars();
+  info.stars=st;info.points=totalPts;info.streakBonus=sBonus;info.streak=ws.streak;info.msgs=rewards();
+  save();return info;
+}
+
+function endWordPuzzle(won){
+  G.over=1;const my=token,snap={...G};
+  const info=recordWordResult(snap,won);
+  if(won){(info.chDone?[523,659,784,1047,1319]:[523,659,784,1047]).forEach((f,j)=>beep(f,.18,j*.085))}else{beep(160,.3)}
+  setTimeout(()=>{if(my===token)wordResult(snap,won,info)},500);
+}
+
+function wordResult(g,won,info){
+  const topic=WORD_TOPICS_BY_ID[g.tid];
+  const heading=won&&info.chDone?`🏆 Bölüm ${g.ch} Tamamlandı!`:won?"Bulmaca Tamam!":"Hakların Bitti";
+  const nextAction=info.chDone
+    ?`<button class="pri push" onclick="playWordPuzzle('${g.tid}',${info.nextCh},0)">Bölüm ${info.nextCh}'e Geç →</button>`
+    :g.slot<PUZZLES_PER_CH-1
+      ?`<button class="pri push" onclick="playWordPuzzle('${g.tid}',${g.ch},${g.slot+1})">Sonraki Bulmaca (${g.slot+2}/10)</button>`
+      :`<button class="pri push" onclick="wordChapter('${g.tid}',${g.ch+1})">Bölüm ${g.ch+1}'e Geç →</button>`;
+
+  const chRewardHtml=info.chDone
+    ?`<div class="item celebrate"><h3>✨ ${topic.name} — Bölüm ${g.ch} Ödülü!</h3><p>Bölüm yıldızı: ★ ${chStars(g.tid,g.ch)}/30<br>+${info.chBonusHints} İpucu • +${info.chBonusPts} Bonus Puan<br>🔓 Bölüm ${info.nextCh} kilidi açıldı!</p></div>`
+    :"";
+
+  view(
+    `<h2 class="push" style="text-align:center;color:${won&&info.chDone?"var(--lit)":won?"var(--ink)":"#ff8fa3"}">${heading}</h2>`+
+    (won
+      ?`<div class="stars">${[0,1,2].map(j=>`<span style="animation-delay:${j*.16}s">${j<info.stars?"★":"☆"}</span>`).join("")}</div>`+
+       `<p style="text-align:center;font-size:22px;font-weight:800;color:${topic.accent}">${g.w}</p>`+
+       `<p style="text-align:center">${g.miss} hata • +${info.points} puan${info.streak>=2?` (Seri bonusu: +${info.streakBonus})`:""}<br>Aktif kelime serisi: ${info.streak}</p>`+
+       chRewardHtml+
+       info.msgs.map(m=>`<div class="item done">${m}</div>`).join("")+
+       nextAction
+      :`<p style="text-align:center">İpucu cümlesini dikkatle tekrar oku ve yeniden dene.<br>(Yanlış denemede kelime serisi sıfırlanır.)</p><span class="push"></span>`
+    )+
+    `<button class="${won?"":"pri"}" onclick="playWordPuzzle('${g.tid}',${g.ch},${g.slot})">Tekrar oyna</button>`+
+    `<button onclick="wordChapter('${g.tid}',${g.ch})">Bölüm ${g.ch} Listesi</button>`
+  );
+}
+
+function wordStats(){
+  ensureWordSchema();
+  const ws=S.word.stats,acc=ws.attempts?Math.round((ws.solved/ws.attempts)*100):100;
+  const kpis=[
+    ["Çözülen Kelime",ws.solved,"var(--c)"],
+    ["Kazanılan Yıldız","★ "+wordStars(),"var(--lit)"],
+    ["Doğru Cevap Oranı","%"+acc,"#7cc4ff"],
+    ["En Uzun Seri","🔥 "+ws.best_streak,"#ff9f68"],
+    ["Kelime Puanı",ws.points,"#b9a1ff"],
+    ["Biten Bölüm",ws.chapters_done,"#ff8fa3"]
+  ].map(([l,v,c])=>`<div class="kbox"><strong style="color:${c}">${v}</strong><small>${l}</small></div>`).join("");
+
+  const perTopic=WORD_TOPICS.map(t=>{
+    const ts=S.word.topics[t.id],pct=topicPct(t.id),sol=Object.keys(ts.solved).length;
+    return`<div class="item chcard" style="--a:${t.accent}"><div class="chtop"><span>${t.icon} ${t.name}</span><span style="color:${t.accent}">Bölüm ${ts.unlocked} (%${pct})</span></div><p style="font-size:12.5px">${sol} bulmaca • ${ts.completed} bölüm bitti • ★ ${ts.stars} • ${ts.score} puan</p><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("");
+
+  view(
+    head("Kelime İstatistikleri","wordTopics()")+
+    `<div class="kpi">${kpis}</div>`+
+    `<h2 style="font-size:18px;margin-top:4px">Kategori Bazlı İlerleme</h2>`+
+    perTopic
+  );
+}
+
+/* Masaüstü ve harici klavye için Türkçe karakter uyumlu giriş */
+document.addEventListener("keydown",e=>{
+  if(!G||G.c!==5||G.over||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key.length!==1)return;
+  const ch=trUpper(e.key);
+  if(!TR_ALPHA.has(ch))return;
+  const btns=[...document.querySelectorAll(".keys button")];
+  const j=btns.findIndex((b,k)=>!b.disabled&&G.L[k]===ch);
+  if(j>=0){e.preventDefault();wordLetter(j,btns[j])}
+});
+
+menu();
+</script>
+</body></html>

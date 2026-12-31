@@ -60,13 +60,21 @@ CAT_ACCENTS = [
     "#ffc857",  # Kelime
 ]
 
+DIFF_LABELS = {
+    1: ("Kolay", "#5fd9c2"),
+    2: ("Orta", "#ffc857"),
+    3: ("İleri", "#ff9f68"),
+    4: ("Uzman", "#ff8fa3"),
+}
+
 
 # ---------------------------------------------------------------------------
-# Oyun Verileri (isil-bulmaca.html ile birebir uyumlu)
+# Oyun Verileri
 # ---------------------------------------------------------------------------
 NEED = 8
 LEVELS_PER_CAT = 30
-TOTAL_STARS = 540
+PUZZLES_PER_CHAPTER = 10
+HINT_POINT_COST = 150
 
 CATS = [
     ("Artı", "Dokunduğun kare ve 4 komşusu değişir", 2),
@@ -74,40 +82,7 @@ CATS = [
     ("Hat", "Tüm satır ve sütun değişir", 2),
     ("Üç renk", "Artı şekli; sönük, sarı, yeşil sırayla döner", 3),
     ("Karma", "Her karenin işareti kendi etkisini gösterir", 2),
-    ("Kelime", "İpucunu oku, kelimeyi harf harf bul", 0),
-]
-
-WORDS = [
-    ("ARI", "Bal yapan çalışkan böcek."),
-    ("KAR", "Kışın gökten lapa lapa yağar."),
-    ("GÖZ", "Dünyayı görmemizi sağlayan organ."),
-    ("KEDİ", "Miyavlayan evcil dost."),
-    ("ELMA", "Newton'un başına düştüğü anlatılan meyve."),
-    ("SAAT", "Zamanın kaç olduğunu gösterir."),
-    ("AYNA", "Baktığında sana seni gösterir."),
-    ("BALIK", "Suda yaşar, solungaçla nefes alır."),
-    ("GÜNEŞ", "Gündüzü aydınlatan yıldız."),
-    ("KİTAP", "Sayfalarında dünyalar saklar."),
-    ("DENİZ", "Dalgalı, tuzlu ve masmavi."),
-    ("KALEM", "Kâğıtta iz bırakan yazı aracı."),
-    ("ORMAN", "Ağaçların kalabalık evi."),
-    ("ÇİLEK", "Çekirdekleri dışında olan kırmızı meyve."),
-    ("KÖPRÜ", "İki yakayı birbirine bağlar."),
-    ("BULUT", "Gökte süzülen yağmur taşıyıcısı."),
-    ("FENER", "Karanlıkta elde taşınan ışık."),
-    ("ZÜRAFA", "Uzun boynuyla yüksek yapraklara ulaşır."),
-    ("PUSULA", "İbresi kuzeyi gösterir."),
-    ("ŞEMSİYE", "Yağmurda başının üstünde açılır."),
-    ("KELEBEK", "Tırtılken başlar, renkli kanatlarla uçar."),
-    ("PENGUEN", "Uçamayan ama usta yüzen kuş."),
-    ("ANAHTAR", "Kilidi açan küçük metal."),
-    ("KARINCA", "Kendinden ağır yük taşıyan minik işçi."),
-    ("YANARDAĞ", "Patlayınca lav püskürten dağ."),
-    ("TELESKOP", "Uzaktaki yıldızları yakınlaştırır."),
-    ("ASTRONOT", "Uzaya giden insan."),
-    ("GÖKKUŞAĞI", "Yağmurdan sonra beliren yedi renkli yay."),
-    ("KÜTÜPHANE", "Raflar dolusu kitabın sessiz evi."),
-    ("KAPLUMBAĞA", "Evini sırtında taşıyan yavaş yürüyücü."),
+    ("Kelime", "8 konu, sonsuz bölüm; ipucunu oku, kelimeyi bul", 0),
 ]
 
 QUESTS = [
@@ -116,11 +91,138 @@ QUESTS = [
     ("İpucusuz ve geri almadan 2 bölüm kazan", "c", 2, 3),
 ]
 
+TR_ALPHABET = set("ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ")
 TURKISH_UPPER_MAP = str.maketrans("iıöüçşğ", "İIÖÜÇŞĞ")
+TURKISH_LOWER_MAP = str.maketrans(
+    "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ", "abcçdefgğhıijklmnoöprsştuüvyz"
+)
 
 
 def tr_upper(text: str) -> str:
     return text.translate(TURKISH_UPPER_MAP).upper()
+
+
+def tr_lower(text: str) -> str:
+    return text.translate(TURKISH_LOWER_MAP).lower()
+
+
+# Gömülü varsayılan 8 konuluk kelime havuzu (word_bank.json yoksa da tek dosya çalışır)
+EMBEDDED_WORD_BANK_JSON = r"""{"version":2,"topics":[{"id":"matematik","name":"Matematik","icon":"π","accent":"#7cc4ff","desc":"Sayılar, geometri, analiz ve soyut yapılar","words":[{"w":"NOKTA","d":1,"c":"Boyutsuz kabul edilen en temel geometrik konum."},{"w":"DOĞRU","d":1,"c":"İki yönde de sonsuza uzanan, eğriliği olmayan geometrik çizgi."},{"w":"KESİR","d":1,"c":"Bir bütünün eş parçalarından kaçının alındığını pay ve payda ile gösterir."},{"w":"RAKAM","d":1,"c":"Sayıları yazmak için kullanılan sıfırdan dokuza kadarki işaretlerin her biri."},{"w":"ÜÇGEN","d":1,"c":"İç açılarının toplamı her zaman 180 derece olan en az kenarlı çokgen."},{"w":"DAİRE","d":1,"c":"Merkeze eşit uzaklıktaki noktaların sınırladığı içi dolu düzlemsel alan."},{"w":"ÇEVRE","d":1,"c":"Kapalı bir geometrik şeklin dış sınırlarının toplam uzunluğu."},{"w":"HACİM","d":1,"c":"Üç boyutlu bir cismin uzayda kapladığı yerin ölçüsü."},{"w":"TOPLAM","d":1,"c":"Birden fazla niceliğin bir araya getirilmesiyle elde edilen sonuç."},{"w":"ÇEMBER","d":1,"c":"Sabit bir merkeze aynı mesafede bulunan noktaların oluşturduğu kapalı eğri."},{"w":"ORANTI","d":1,"c":"İki veya daha fazla oranın birbirine eşit olduğunu gösteren bağıntı."},{"w":"EKSEN","d":2,"c":"Bir şeklin simetrisini ya da koordinat düzleminin yönünü belirleyen çizgi."},{"w":"YÜZDE","d":2,"c":"Bir büyüklüğün yüz eş parçaya göre ifade edilen payı."},{"w":"ÇARPIM","d":2,"c":"İki ya da daha çok sayının katlanarak birleştirilmesiyle bulunan değer."},{"w":"DÜZLEM","d":2,"c":"Eni ve boyu sınırsız, kalınlığı olmayan iki boyutlu yüzey."},{"w":"GRAFİK","d":2,"c":"Sayısal verilerin veya bağıntıların çizgilerle görsel olarak temsil edilmesi."},{"w":"ÇOKGEN","d":2,"c":"En az üç doğru parçasının uç uca eklenmesiyle oluşan kapalı şekil."},{"w":"BEŞGEN","d":2,"c":"İç açıları toplamı 540 derece olan kapalı geometrik figür."},{"w":"YARIÇAP","d":2,"c":"Bir çemberin merkezini üzerindeki herhangi bir noktaya bağlayan uzunluk."},{"w":"KÖŞEGEN","d":2,"c":"Bir çokgende ardışık olmayan iki köşeyi birleştiren doğru parçası."},{"w":"DENKLEM","d":2,"c":"İçinde bilinmeyen barındıran ve ancak belirli değerler için sağlanan eşitlik."},{"w":"KAREKÖK","d":2,"c":"Kendisiyle çarpıldığında verilen sayıyı üreten pozitif değer."},{"w":"TÜREV","d":3,"c":"Bir fonksiyonun anlık değişim hızını ve teğetinin eğimini veren işlem."},{"w":"ELİPS","d":3,"c":"İki odak noktasına uzaklıklarının toplamı sabit kalan noktaların oluşturduğu eğri."},{"w":"TEĞET","d":3,"c":"Bir eğriye yalnızca tek bir noktada dokunup kesmeden geçen doğru."},{"w":"VEKTÖR","d":3,"c":"Yalnızca büyüklüğüyle değil, doğrultusu ve yönüyle de tanımlanan nicelik."},{"w":"MATRİS","d":3,"c":"Sayıların satır ve sütunlar hâlinde düzenlendiği dikdörtgen tablo."},{"w":"TEOREM","d":3,"c":"Aksiyomlardan yola çıkılarak mantıksal kanıtla doğruluğu gösterilen önerme."},{"w":"PARABOL","d":3,"c":"İkinci dereceden bir fonksiyonun koordinat düzleminde çizdiği simetrik eğri."},{"w":"POLİNOM","d":3,"c":"Değişkenin doğal sayı kuvvetleri ve sabit katsayılarının toplamından oluşan ifade."},{"w":"İNTEGRAL","d":3,"c":"Bir eğrinin altında kalan alanı ve birikimli değişimi hesaplayan analiz işlemi."},{"w":"OLASILIK","d":3,"c":"Rastgele bir olayın gerçekleşme şansını sıfır ile bir arasında ölçen dal."},{"w":"FONKSİYON","d":3,"c":"Tanım kümesindeki her elemanı değer kümesinde tek bir elemana eşleyen kural."},{"w":"ASİMPTOT","d":4,"c":"Bir eğrinin sonsuza giderken giderek yaklaştığı ancak hiç kesmediği doğru."},{"w":"HİPERBOL","d":4,"c":"İki odağa olan uzaklıklarının farkı sabit kalan noktaların iki kollu eğrisi."},{"w":"LOGARİTMA","d":4,"c":"Belirli bir tabanın hangi kuvvete yükseltildiğinde verilen sayıyı üreteceğini bulur."},{"w":"HİPOTENÜS","d":4,"c":"Dik bir üçgende doksan derecelik açının tam karşısında yer alan en uzun kenar."},{"w":"KOORDİNAT","d":4,"c":"Bir noktanın uzaydaki yerini sıralı sayılarla kesin biçimde tarif eden değerler."},{"w":"EKSTREMUM","d":4,"c":"Bir fonksiyonun yerel en büyük ya da en küçük değerine ulaştığı kritik nokta."},{"w":"ARİTMETİK","d":4,"c":"Sayıların temel özelliklerini ve dört işlem kurallarını inceleyen klasik dal."},{"w":"EŞİTSİZLİK","d":4,"c":"İki ifadenin büyüklük ya da küçüklük bakımından karşılaştırıldığı bağıntı."},{"w":"PERMÜTASYON","d":4,"c":"Elemanların sıralamasının önemli olduğu farklı diziliş sayısını hesaplar."},{"w":"KOMBİNASYON","d":4,"c":"Sıralamaya bakılmaksızın bir kümeden yapılabilecek farklı seçimleri sayar."},{"w":"DETERMİNANT","d":4,"c":"Bir kare matrisin tersinin alınıp alınamayacağını belirleyen özel skaler değer."},{"w":"TRİGONOMETRİ","d":4,"c":"Üçgenlerin açıları ile kenar uzunlukları arasındaki sinüs ve kosinüs bağıntılarını inceler."}]},{"id":"biyoloji","name":"Biyoloji","icon":"◈","accent":"#5fd9c2","desc":"Canlılar, hücre yapısı, genetik ve doğa sistemleri","words":[{"w":"HÜCRE","d":1,"c":"Tüm canlı organizmaların yapısal ve işlevsel en küçük birimi."},{"w":"ORGAN","d":1,"c":"Belirli bir görevi yerine getirmek için bir araya gelen dokular topluluğu."},{"w":"DAMAR","d":1,"c":"Kanın vücut içinde dolaşmasını sağlayan boru şeklindeki yapılar."},{"w":"BEYİN","d":1,"c":"Düşünme, hafıza ve sinir sistemini yöneten kafatası içindeki merkez."},{"w":"KEMİK","d":1,"c":"Vücuda destek ve biçim veren kalsiyumca zengin sert doku."},{"w":"TOHUM","d":1,"c":"Uygun nem ve sıcaklık bulduğunda yeni bir bitkiyi filizlendiren yapı."},{"w":"ÇİÇEK","d":1,"c":"Bitkilerde tozlaşma ve üreme görevini üstlenen renkli organ."},{"w":"SİNİR","d":1,"c":"Uyarıları elektriksel sinyallerle vücut boyunca ileten lif demeti."},{"w":"GÖVDE","d":1,"c":"Bitkide su ve besini köklerden yapraklara taşıyan ana eksen."},{"w":"BÖBREK","d":1,"c":"Kanı süzerek zararlı atıkları idrar yoluyla uzaklaştıran çift organ."},{"w":"YAPRAK","d":1,"c":"Bitkilerde güneş ışığını yakalayıp besin üretiminin yoğunlaştığı yeşil bölüm."},{"w":"MİTOZ","d":2,"c":"Kromozom sayısını sabit tutarak vücut hücrelerinin çoğalmasını sağlayan bölünme."},{"w":"MAYOZ","d":2,"c":"Üreme hücrelerini oluştururken genetik çeşitlilik kazandıran bölünme türü."},{"w":"ENZİM","d":2,"c":"Canlı içindeki biyokimyasal tepkimeleri harcanmadan hızlandıran protein."},{"w":"VİRÜS","d":2,"c":"Kendi başına çoğalamayan, yalnızca canlı bir konak içinde aktifleşen mikroskopik etken."},{"w":"MANTAR","d":2,"c":"Klorofili olmadığı için kendi besinini üretemeyen, sporla çoğalan canlı grubu."},{"w":"HORMON","d":2,"c":"İç salgı bezlerinden kana karışarak hedef dokulara mesaj taşıyan kimyasal düzenleyici."},{"w":"BAKTERİ","d":2,"c":"Çekirdek zarı bulunmayan, dünyanın her ortamında yaşayabilen tek hücreli canlı."},{"w":"İSKELET","d":2,"c":"İç organları koruyan ve kaslarla birlikte hareketi sağlayan destek sistemi."},{"w":"SOLUNUM","d":2,"c":"Besinlerdeki kimyasal bağ enerjisini canlıların kullanabileceği hâle getiren süreç."},{"w":"DOLAŞIM","d":2,"c":"Oksijen ve besin maddelerinin kan aracılığıyla dokulara dağıtılma sistemi."},{"w":"SİNDİRİM","d":2,"c":"Büyük besin moleküllerinin kana geçebilecek küçük parçalara ayrılması."},{"w":"GENETİK","d":3,"c":"Kalıtsal özelliklerin kuşaktan kuşağa nasıl aktarıldığını inceleyen bilim dalı."},{"w":"RİBOZOM","d":3,"c":"Tüm canlı hücrelerde amino asitleri birleştirerek protein sentezleyen organel."},{"w":"ANTİKOR","d":3,"c":"Vücuda giren yabancı molekülleri tanıyıp etkisizleştiren savunma proteini."},{"w":"PROTEİN","d":3,"c":"Amino asit zincirlerinden oluşan, hücrenin yapı ve onarımında görevli büyük molekül."},{"w":"PİGMENT","d":3,"c":"Işığın belirli dalga boylarını soğurup dokulara renk kazandıran biyolojik madde."},{"w":"MUTASYON","d":3,"c":"Kalıtım materyalinin diziliminde kendiliğinden veya dış etkenle oluşan kalıcı değişim."},{"w":"KROMOZOM","d":3,"c":"DNA zincirinin özel proteinler etrafında sıkıca sarılmasıyla oluşan kalıtım paketi."},{"w":"ÇEKİRDEK","d":3,"c":"Ökaryot hücrelerde kalıtım bilgisini koruyan ve yönetimi sağlayan merkez yapı."},{"w":"KLOROFİL","d":3,"c":"Bitkilere yeşil rengini veren ve güneş ışığını soğuran temel molekül."},{"w":"EKOSİSTEM","d":3,"c":"Belirli bir alandaki canlı toplulukları ile cansız çevrenin oluşturduğu bütün."},{"w":"FOTOSENTEZ","d":3,"c":"Işık enerjisi yardımıyla karbondioksit ve sudan organik besin sentezleme olayı."},{"w":"BİYOSFER","d":4,"c":"Yeryüzünde canlı yaşamının sürdüğü kara, su ve hava katmanlarının tamamı."},{"w":"DİFÜZYON","d":4,"c":"Maddelerin enerji harcanmadan çok yoğun ortamdan az yoğun ortama yayılması."},{"w":"SİMBİYOZ","d":4,"c":"Farklı iki türün uzun süre yakın ve karşılıklı etkileşim içinde yaşaması."},{"w":"NÜKLEOTİT","d":4,"c":"Azotlu baz, beş karbonlu şeker ve fosfattan oluşan DNA yapı taşı."},{"w":"EPİDERMİS","d":4,"c":"Hem bitkilerin hem omurgalıların dış yüzeyini örten koruyucu üst doku tabakası."},{"w":"BAĞIŞIKLIK","d":4,"c":"Organizmanın hastalık etkenlerini tanıyıp onlara karşı direnç geliştirme yeteneği."},{"w":"MİTOKONDRİ","d":4,"c":"Oksijenli enerji üretiminin gerçekleştiği, çift zarlı hücre enerji santrali."},{"w":"SİTOPLAZMA","d":4,"c":"Hücre zarı ile çekirdek arasını dolduran, organellerin içinde yüzdüğü yarı akışkan ortam."},{"w":"KLOROPLAST","d":4,"c":"Bitki hücrelerinde ışık tepkimelerini yürüten ve kendi DNA'sına sahip organel."},{"w":"HEMOGLOBİN","d":4,"c":"Alyuvarlarda bulunan ve demir atomu sayesinde oksijen taşıyan solunum proteini."},{"w":"ADAPTASYON","d":4,"c":"Bir canlının yaşadığı çevre koşullarında hayatta kalma şansını artıran kalıtsal uyum."},{"w":"METABOLİZMA","d":4,"c":"Bir canlıda gerçekleşen tüm yapım ve yıkım tepkimelerinin bütünü."}]},{"id":"genel_kultur","name":"Genel Kültür","icon":"★","accent":"#ffc857","desc":"Sanat, edebiyat, felsefe, müzik ve dünya mirası","words":[{"w":"MÜZİK","d":1,"c":"Seslerin ritim ve armoni içinde düzenlenmesiyle oluşan evrensel sanat."},{"w":"RESİM","d":1,"c":"Çizgi ve boyalarla yüzey üzerinde görsel anlatım kurma sanatı."},{"w":"ROMAN","d":1,"c":"Geniş zaman ve karakter kadrosuyla kurgulanmış uzun anlatı türü."},{"w":"MASAL","d":1,"c":"Olağanüstü kahramanların yer aldığı, kuşaktan kuşağa aktarılan sözlü anlatı."},{"w":"SAHNE","d":1,"c":"Oyuncuların seyirci karşısında performans sergilediği yükseltilmiş alan."},{"w":"SERGİ","d":1,"c":"Sanat eserlerinin belirli bir düzenle izleyicilere sunulduğu etkinlik."},{"w":"MİRAS","d":1,"c":"Geçmiş kuşakların gelecek nesillere bıraktığı maddi veya kültürel değerler."},{"w":"KÜLTÜR","d":1,"c":"Bir toplumun tarih boyunca ürettiği inanç, sanat, gelenek ve bilgi birikimi."},{"w":"HEYKEL","d":1,"c":"Taş, ahşap veya metalin yontulup biçimlendirilmesiyle üretilen üç boyutlu eser."},{"w":"SİNEMA","d":1,"c":"Hareketli görüntü ve sesin birleşimiyle hikâye anlatan yedinci sanat."},{"w":"DESTAN","d":1,"c":"Toplumları derinden etkileyen büyük olayları kahramanlık ekseninde anlatan uzun eser."},{"w":"OPERA","d":2,"c":"Metninin tamamı ya da büyük bölümü şarkı ve orkestra eşliğinde sahnelenen oyun."},{"w":"BESTE","d":2,"c":"Bir müzisyenin notalarla özgün biçimde oluşturduğu müzik eseri."},{"w":"GURME","d":2,"c":"Yemek sanatının inceliklerinden anlayan, tat konusunda seçici uzman."},{"w":"KONSER","d":2,"c":"Müzisyenlerin bir topluluk önünde canlı performans sunduğu dinleti."},{"w":"MİMARİ","d":2,"c":"İşlev ile estetiği birleştirerek yapı ve mekân tasarlama sanatı."},{"w":"MOZAİK","d":2,"c":"Küçük renkli taş veya cam parçalarının yan yana dizilmesiyle yapılan süsleme."},{"w":"TİYATRO","d":2,"c":"İnsan yaşamını canlı oyunculukla izleyici önünde yeniden canlandıran sanat dalı."},{"w":"FELSEFE","d":2,"c":"Varlık, bilgi ve değer üzerine akıl yürütmeye dayalı sistemli düşünme geleneği."},{"w":"SENFONİ","d":2,"c":"Genellikle dört bölümden oluşan, büyük orkestra için yazılmış kapsamlı eser."},{"w":"FOLKLOR","d":2,"c":"Bir halkın gelenek, türkü, dans ve inanışlarını inceleyen bilim ve kültür alanı."},{"w":"EDEBİYAT","d":2,"c":"Duygu ve düşünceleri dilin estetik olanaklarıyla kalıcı eserlere dönüştüren sanat."},{"w":"BAROK","d":3,"c":"17. yüzyıl Avrupa'sında gösterişli süsleme ve güçlü ışık-gölgeyle öne çıkan akım."},{"w":"KÜBİZM","d":3,"c":"Nesneleri geometrik parçalara ayırıp birden çok açıdan aynı anda gösteren resim akımı."},{"w":"ESTETİK","d":3,"c":"Güzelliğin doğasını ve sanatsal beğeninin ilkelerini sorgulayan felsefe dalı."},{"w":"KÜRATÖR","d":3,"c":"Bir müze koleksiyonunu ya da sergiyi kavramsal bütünlük içinde düzenleyen uzman."},{"w":"METAFOR","d":3,"c":"Bir kavramı ortak bir özelliği üzerinden başka bir kavramla anlatan güçlü söz sanatı."},{"w":"ORKESTRA","d":3,"c":"Yaylı, üflemeli ve vurmalı çalgıların bir şef yönetiminde birleştiği büyük topluluk."},{"w":"MİTOLOJİ","d":3,"c":"Eski toplumların evrenin yaratılışı ve tanrılar hakkındaki söylenceler bütünü."},{"w":"RÖNESANS","d":3,"c":"15. yüzyılda İtalya'da başlayarak sanat ve bilimde yeniden doğuş getiren dönem."},{"w":"ANTOLOJİ","d":3,"c":"Çeşitli yazarların seçkin eserlerinin tek bir ciltte toplanmasıyla oluşan seçki."},{"w":"ARKEOLOJİ","d":3,"c":"Geçmiş uygarlıkları toprak ve su altından çıkarılan kalıntılarla araştıran bilim."},{"w":"BİYOGRAFİ","d":3,"c":"Tanınmış bir kişinin yaşam öyküsünü belgelere dayanarak aktaran yazı türü."},{"w":"MİNYATÜR","d":4,"c":"Işık-gölge ve perspektiften çok ince işçilikle el yazmalarını süsleyen geleneksel resim."},{"w":"FİLOLOJİ","d":4,"c":"Yazılı metinler üzerinden dillerin tarihsel gelişimini ve yapısını inceleyen disiplin."},{"w":"KÜLLİYAT","d":4,"c":"Bir yazarın ya da düşünürün yayımlanmış bütün eserlerinin eksiksiz toplamı."},{"w":"KALİGRAFİ","d":4,"c":"Harfleri belirli oranlar ve estetik akışla sanatsal biçimde yazma ustalığı."},{"w":"ETİMOLOJİ","d":4,"c":"Sözcüklerin kökenini ve yüzyıllar içindeki anlam değişimlerini araştıran dal."},{"w":"SOSYOLOJİ","d":4,"c":"İnsan topluluklarının yapısını, kurumlarını ve değişim dinamiklerini inceleyen bilim."},{"w":"DİPLOMASİ","d":4,"c":"Devletler arası ilişkileri çatışma yerine müzakereyle yürütme sanatı ve yöntemi."},{"w":"KOREOGRAFİ","d":4,"c":"Dans hareketlerinin müzik ve sahne düzenine göre adım adım tasarlanması."},{"w":"NUMİZMATİK","d":4,"c":"Eski madeni paraları ve madalyonları tarihsel açıdan inceleyen uzmanlık alanı."},{"w":"DRAMATURJİ","d":4,"c":"Bir sahne metninin kurgusunu, çatışmasını ve temsil biçimini çözümleyen sanat kuramı."},{"w":"ANSİKLOPEDİ","d":4,"c":"İnsan bilgisini alfabetik ya da konusal düzenle özetleyen kapsamlı başvuru eseri."},{"w":"ANTROPOLOJİ","d":4,"c":"İnsanın biyolojik evrimini ve farklı toplumların kültürel çeşitliliğini inceleyen bilim."}]},{"id":"hayvanlar","name":"Hayvanlar","icon":"✦","accent":"#ff9f68","desc":"Memeliler, kuşlar, deniz canlıları ve nadir türler","words":[{"w":"ASLAN","d":1,"c":"Savanlarda sürü hâlinde yaşayan, erkekleri gür yeleli büyük kedigil."},{"w":"KÖPEK","d":1,"c":"Keskin koku alma duyusu ve sadakatiyle bilinen evcil memeli."},{"w":"KOYUN","d":1,"c":"Yünü ve sütü için beslenen, sürü güdüsü güçlü geviş getiren hayvan."},{"w":"HOROZ","d":1,"c":"Gün ağarırken ötüşüyle tanınan, ibikli kümes kuşu."},{"w":"TAVUK","d":1,"c":"Kısa mesafeler dışında uçamayan, yumurtasıyla bilinen evcil kuş."},{"w":"TİLKİ","d":1,"c":"Kabarık kuyruğu ve kurnazlığıyla masallara konu olan yabani köpekgil."},{"w":"ZEBRA","d":1,"c":"Her bireyde parmak izi gibi benzersiz siyah-beyaz çizgilere sahip Afrika atı."},{"w":"PANDA","d":1,"c":"Beslenmesinin neredeyse tamamını bambu filizlerinin oluşturduğu siyah-beyaz ayı."},{"w":"YUNUS","d":1,"c":"Ses dalgalarıyla yön bulan, zekâsı ve sosyal yaşamıyla ünlü deniz memelisi."},{"w":"KAPLAN","d":1,"c":"Asya ormanlarında tek başına avlanan, turuncu üzerine koyu çizgili en iri kedigil."},{"w":"KARTAL","d":1,"c":"Yüksek kayalıklara yuva kuran, keskin görüşlü büyük yırtıcı kuş."},{"w":"KİRPİ","d":2,"c":"Tehlike anında top gibi kıvrılarak sırtındaki dikenlerle kendini koruyan memeli."},{"w":"ZÜRAFA","d":2,"c":"Yedi boyun omuru insanla aynı sayıda olmasına rağmen dünyanın en uzun kara hayvanı."},{"w":"TİMSAH","d":2,"c":"Suyun yüzeyinde yalnızca gözleri ve burnu görünerek pusu kuran zırhlı sürüngen."},{"w":"MAYMUN","d":2,"c":"Ağaç dalları arasında çevikçe hareket edebilen, sosyal yapılı primat."},{"w":"BALİNA","d":2,"c":"Akciğerle soluk alıp veren, yeryüzünde yaşamış en dev memeli grubu."},{"w":"LEYLEK","d":2,"c":"Uzun kırmızı bacaklı, baharda sıcak bölgelerden göç ederek gelen kuş."},{"w":"BAYKUŞ","d":2,"c":"Başını neredeyse tam tur döndürebilen ve sessizce uçan gece yırtıcısı."},{"w":"CEYLAN","d":2,"c":"İnce bacakları ve yüksek sıçrayışlarıyla avcılardan kaçan zarif toynaklı."},{"w":"SİNCAP","d":2,"c":"Kış için kabuklu yemişleri toprağa saklayan, gür kuyruklu ağaç kemirgeni."},{"w":"PENGUEN","d":2,"c":"Kanatları yüzgece dönüşmüş, Güney Yarımküre'ye özgü uçamayan deniz kuşu."},{"w":"KANGURU","d":2,"c":"Yavrusunu karnındaki kesede büyüten, güçlü arka bacaklarıyla zıplayan keseli."},{"w":"LEOPAR","d":3,"c":"Avını diğer yırtıcılardan korumak için ağaç dallarına çıkarabilen benekli kedigil."},{"w":"İGUANA","d":3,"c":"Tropikal Amerika'da yaşayan, sırtında tarak benzeri çıkıntıları olan iri kertenkele."},{"w":"PİRANA","d":3,"c":"Güney Amerika nehirlerinde sürü hâlinde dolaşan, jilet keskinliğinde dişli balık."},{"w":"AHTAPOT","d":3,"c":"Üç kalbi, mavi kanı ve renk değiştirme yeteneği bulunan sekiz kollu kafadanbacaklı."},{"w":"PELİKAN","d":3,"c":"Alt gagasının altındaki esnek kese ile su içinden balık kepçeleyen iri kuş."},{"w":"FLAMİNGO","d":3,"c":"Pembe rengini beslendiği karides ve alglerdeki maddelerden alan uzun boyunlu kuş."},{"w":"GERGEDAN","d":3,"c":"Burnunun üzerinde kemik değil sıkışmış keratinden oluşan boynuz taşıyan kalın derili."},{"w":"ŞEMPANZE","d":3,"c":"Doğada dal ve taş gibi basit aletler kullanabilen, insana genetik olarak en yakın primat."},{"w":"ALBATROS","d":3,"c":"Açık okyanus rüzgârlarında kanat çırpmadan saatlerce süzülebilen dev deniz kuşu."},{"w":"BUKALEMUN","d":3,"c":"İki gözünü birbirinden bağımsız hareket ettirebilen ve derisinin tonunu değiştiren sürüngen."},{"w":"KAPLUMBAĞA","d":3,"c":"Kaburgalarıyla bütünleşmiş kemiksi zırhını ömür boyu sırtında taşıyan sürüngen."},{"w":"LEMUR","d":4,"c":"Doğal olarak yalnızca Madagaskar Adası'nda yaşayan, uzun halkalı kuyruklu primat."},{"w":"TAPİR","d":4,"c":"Kısa ve esnek hortumuyla tropikal ormanlarda yaprak toplayan utangaç memeli."},{"w":"MİRKET","d":4,"c":"Çöl kolonilerinde nöbetçi bırakıp arka ayakları üzerinde dikilerek etrafı gözetleyen memeli."},{"w":"NARVAL","d":4,"c":"Kuzey Kutbu sularında yaşayan ve spiral şeklinde tek uzun dişi boynuza benzeyen balina."},{"w":"SEMENDER","d":4,"c":"Kopan uzuvlarını yenileyebilen, nemli ortamlara bağlı kuyruklu amfibi."},{"w":"PANGOLİN","d":4,"c":"Vücudu üst üste binmiş sert pullarla kaplı, tehlike anında top olan tek pullu memeli."},{"w":"AKSOLOTL","d":4,"c":"Başkalaşım geçirmeden yaşamı boyunca larva özellikleriyle suda kalan Meksika amfibisi."},{"w":"DENİZATI","d":4,"c":"Yumurtaları dişiden alıp karnındaki kesede kuluçkaya yatıran erkekleriyle ünlü balık."},{"w":"ARMADİLLO","d":4,"c":"Sırtını koruyan kemiksi plakaları bulunan, toprağı kazarak böcek arayan Amerikan memelisi."},{"w":"ORANGUTAN","d":4,"c":"Kızıl tüylü, yaşamının neredeyse tamamını Borneo ve Sumatra ağaçlarında geçiren büyük maymun."},{"w":"ORNİTORENK","d":4,"c":"Ördek gagasına benzeyen ağzıyla yumurtlayarak üreyen, Avustralya'ya özgü zehirli memeli."},{"w":"KARINCAYİYEN","d":4,"c":"Dişsiz uzun burnu ve yapışkan diliyle yuvalardan günde binlerce böcek toplayan memeli."}]},{"id":"kimya","name":"Kimya","icon":"⚗","accent":"#b9a1ff","desc":"Elementler, moleküller, bağlar ve kimyasal tepkimeler","words":[{"w":"DEMİR","d":1,"c":"Çeliğin ana bileşeni olan ve nemli havada paslanan manyetik metal."},{"w":"ALTIN","d":1,"c":"Oksitlenmeyen, yumuşak ve yüksek iletkenliğe sahip sarı soy metal."},{"w":"GÜMÜŞ","d":1,"c":"Elektrik ve ısı iletkenliği bütün metaller arasında en yüksek olan değerli element."},{"w":"BAKIR","d":1,"c":"Kızıl rengi ve kolay tel yapılabilmesi sayesinde elektrik kablolarında yaygın metal."},{"w":"ÇİNKO","d":1,"c":"Çeliği paslanmaya karşı galvanizlemede ve pillerde kullanılan mavimsi metal."},{"w":"NİKEL","d":1,"c":"Paslanmaz çelik ve madeni para alaşımlarında dayanıklılık sağlayan metal."},{"w":"KALAY","d":1,"c":"Bakırla birleştiğinde tunç alaşımını oluşturan, lehim yapımında kullanılan metal."},{"w":"BUHAR","d":1,"c":"Sıvının ısı alarak gaz fazına geçmesiyle oluşan fiziksel hâl."},{"w":"KARBON","d":1,"c":"Hem elması hem grafiti oluşturan, bütün organik bileşiklerin temel elementi."},{"w":"KÜKÜRT","d":1,"c":"Yanardağ ağızlarında doğal olarak biriken, parlak sarı renkli ametal."},{"w":"KURŞUN","d":1,"c":"Yüksek yoğunluğu nedeniyle radyasyon kalkanlarında kullanılan ağır ve yumuşak metal."},{"w":"HELYUM","d":2,"c":"Yanıcı olmadığı için zeplin ve balonları kaldırmada tercih edilen soy gaz."},{"w":"SODYUM","d":2,"c":"Suyla temas ettiğinde şiddetli tepkime veren, sofra tuzundaki alkali metal."},{"w":"PROTON","d":2,"c":"Atom çekirdeğinde bulunan ve elementin atom numarasını belirleyen artı yüklü parçacık."},{"w":"NÖTRON","d":2,"c":"Çekirdekte protonlarla birlikte yer alan, elektrik yükü sıfır olan parçacık."},{"w":"OKSİJEN","d":2,"c":"Yanma olayının gerçekleşmesi için gerekli, atmosferin yaklaşık beşte biri olan gaz."},{"w":"ELEMENT","d":2,"c":"Aynı proton sayısına sahip atomlardan oluşan, kimyasal yolla parçalanamayan saf madde."},{"w":"MOLEKÜL","d":2,"c":"İki veya daha fazla atomun kovalent bağlarla bir araya gelerek kurduğu en küçük birim."},{"w":"BİLEŞİK","d":2,"c":"Farklı elementlerin belirli oranlarda kimyasal bağ kurarak oluşturduğu yeni özellikli madde."},{"w":"KARIŞIM","d":2,"c":"Birden fazla maddenin kendi kimliğini kaybetmeden fiziksel olarak bir arada bulunması."},{"w":"ÇÖZELTİ","d":2,"c":"Bir maddenin başka bir madde içinde gözle ayrılmayacak biçimde homojen dağılması."},{"w":"HİDROJEN","d":2,"c":"Evrende en bol bulunan, çekirdeğinde yalnızca bir proton barındıran en hafif element."},{"w":"İZOTOP","d":3,"c":"Proton sayıları aynı, nötron sayıları farklı olduğu için kütleleri değişen atomlar."},{"w":"FOSFOR","d":3,"c":"Kibrit üretiminde ve hücrenin enerji taşıyıcısı ATP molekülünde bulunan ametal."},{"w":"HALOJEN","d":3,"c":"Periyodik tablonun 7A grubunda yer alan, metallerle kolayca tuz oluşturan tepkimeci grup."},{"w":"POLİMER","d":3,"c":"Çok sayıda küçük monomer biriminin zincir gibi tekrarlanmasıyla oluşan dev molekül."},{"w":"DAMITMA","d":3,"c":"Sıvı karışımları kaynama noktası farkından yararlanarak ayırma yöntemi."},{"w":"KRİSTAL","d":3,"c":"Atom veya iyonların üç boyutlu düzenli ve tekrarlı geometrik kafes kurduğu katı."},{"w":"ELEKTRON","d":3,"c":"Çekirdek etrafındaki enerji katmanlarında bulunan ve kimyasal bağları kuran eksi parçacık."},{"w":"KALSİYUM","d":3,"c":"Kireç taşının ve canlı iskeletinin temelini oluşturan toprak alkali metali."},{"w":"POTASYUM","d":3,"c":"Sinir iletimi için hayati olan, bıçakla kesilebilecek kadar yumuşak alkali metal."},{"w":"KOVALENT","d":3,"c":"Ametal atomlarının elektronlarını ortaklaşa kullanmasıyla oluşan güçlü kimyasal bağ."},{"w":"KATALİZÖR","d":3,"c":"Aktivasyon enerjisini düşürerek tepkimeyi hızlandıran ancak sonunda değişmeden çıkan madde."},{"w":"AMFOTER","d":4,"c":"Karşısındaki maddeye göre hem asit hem de baz gibi davranabilen özel yapı."},{"w":"ALLOTROP","d":4,"c":"Aynı elementin atomlarının uzayda farklı dizilmesiyle ortaya çıkan değişik biçimleri."},{"w":"MAGNEZYUM","d":4,"c":"Klorofil molekülünün merkezinde yer alan ve yakıldığında parlak beyaz ışık saçan metal."},{"w":"ALÜMİNYUM","d":4,"c":"Yer kabuğunda en bol bulunan, hafifliği nedeniyle havacılıkta vazgeçilmez metal."},{"w":"TİTRASYON","d":4,"c":"Derişimi bilinen bir çözelti damlatarak bilinmeyen çözeltinin derişimini ölçme analizi."},{"w":"REAKSİYON","d":4,"c":"Kimyasal bağların kopup yenilerinin kurulmasıyla maddelerin dönüşüm süreci."},{"w":"ELEKTROLİZ","d":4,"c":"Doğru akım enerjisiyle bir bileşiği anot ve katot uçlarında bileşenlerine ayırma işlemi."},{"w":"OKSİDASYON","d":4,"c":"Bir atomun ya da iyonun elektron vererek yükseltgenme basamağının artması olayı."},{"w":"HİDROKARBON","d":4,"c":"Yalnızca 1 ve 6 atom numaralı elementlerden oluşan, petrol ve yakıtların temelini kuran organik aile."},{"w":"SÜBLİMASYON","d":4,"c":"Bir katının sıvı hâle hiç uğramadan doğrudan gaz fazına geçmesi olayı."},{"w":"TERMODİNAMİK","d":4,"c":"Isı, iş, entropi ve enerji dönüşümlerinin evrensel yasalarını inceleyen bilim dalı."},{"w":"STOKİYOMETRİ","d":4,"c":"Kimyasal tepkimelerde girenler ile ürünler arasındaki nicel kütle ve mol hesaplamaları."}]},{"id":"cografya","name":"Coğrafya","icon":"◎","accent":"#6be585","desc":"Yeryüzü şekilleri, iklim, haritalar ve doğa olayları","words":[{"w":"DENİZ","d":1,"c":"Kıtaların kenarlarında yer alan, okyanuslardan küçük tuzlu su kütlesi."},{"w":"NEHİR","d":1,"c":"Yüksek yerlerden doğup yatak boyunca akarak deniz veya göle dökülen büyük akarsu."},{"w":"ORMAN","d":1,"c":"Ağaçların ve alt bitki örtüsünün geniş alanlarda yoğunlaşarak oluşturduğu örtü."},{"w":"BOĞAZ","d":1,"c":"İki deniz parçasını birbirine bağlayan doğal ve dar su geçidi."},{"w":"İKLİM","d":1,"c":"Bir bölgede uzun yıllar boyunca gözlenen hava olaylarının ortalama karakteri."},{"w":"KUZEY","d":1,"c":"Pusula ibresinin yöneldiği ve haritalarda genellikle üst tarafı gösteren ana yön."},{"w":"GÜNEY","d":1,"c":"Antarktika kıtasının bulunduğu, öğle güneşinin Türkiye'de yöneldiği ana yön."},{"w":"BULUT","d":1,"c":"Yükselen su buharının soğuyup yoğunlaşmasıyla gökyüzünde asılı kalan damlacık kümesi."},{"w":"KÖRFEZ","d":1,"c":"Denizin karanın içine doğru genişçe sokulduğu, koydaki girintiden büyük su alanı."},{"w":"TOPRAK","d":1,"c":"Kayaçların ayrışması ve organik kalıntılarla oluşan, bitkileri besleyen ince üst katman."},{"w":"ŞELALE","d":1,"c":"Akarsuyun yatağındaki dik bir basamaktan yüksekten dökülmesiyle oluşan çağlayan."},{"w":"YAYLA","d":2,"c":"Dağlık bölgelerde yüksekte bulunan, yazın serinliğiyle bilinen düz otlak alanı."},{"w":"PLATO","d":2,"c":"Akarsularla derin biçimde yarılmış, çevresine göre yüksekte kalan geniş düzlük."},{"w":"DELTA","d":2,"c":"Akarsuyun taşıdığı alüvyonları denize döküldüğü ağızda biriktirerek oluşturduğu verimli ova."},{"w":"BUZUL","d":2,"c":"Kutup ve yüksek zirvelerde karların sıkışıp ağır ağır hareket eden dev buz kütlesi."},{"w":"MUSON","d":2,"c":"Güney ve Doğu Asya'da mevsimsel yön değiştirerek yazın bol yağış getiren rüzgâr."},{"w":"HARİTA","d":2,"c":"Yeryüzünün tümünün ya da bir bölümünün ölçekli biçimde düzleme aktarılması."},{"w":"DEPREM","d":2,"c":"Yer kabuğundaki fay hatlarında biriken enerjinin ani kırılmayla sarsıntı üretmesi."},{"w":"OKYANUS","d":2,"c":"Kıtaları birbirinden ayıran, gezegen yüzeyinin büyük bölümünü örten dev tuzlu su havzası."},{"w":"EKVATOR","d":2,"c":"Dünya'yı Kuzey ve Güney yarımküre olarak iki eşit parçaya bölen hayali çember."},{"w":"YANARDAĞ","d":2,"c":"Yer altındaki magmanın yüzeye lav, kül ve gaz olarak püskürdüğü dağ yapısı."},{"w":"YARIMADA","d":2,"c":"Üç tarafı sularla çevrili olup bir kenarıyla ana karaya bağlı kara parçası."},{"w":"ENLEM","d":3,"c":"Bir noktanın Ekvator'a olan açısal uzaklığını derece cinsinden belirten değer."},{"w":"SAVAN","d":3,"c":"Tropikal kuşakta uzun otlar ve seyrek ağaçlarla kaplı geniş iklim bölgesi."},{"w":"LAGÜN","d":3,"c":"Kıyı oku tarafından denizden ayrılarak sığ göle dönüşen kıyı set oluşumu."},{"w":"BOYLAM","d":3,"c":"Bir yerin başlangıç meridyenine olan doğu veya batı yönlü açısal mesafesi."},{"w":"TUNDRA","d":3,"c":"Kutup altına yakın, yılın çoğu donmuş topraklı ve ağaçsız yosunsu bitki bölgesi."},{"w":"FİYORT","d":3,"c":"Eski buzul vadilerinin deniz suları altında kalmasıyla oluşan dik yamaçlı dar körfez."},{"w":"KRATER","d":3,"c":"Volkanik patlama veya gök taşı çarpması sonucu oluşan huni biçimli çukur."},{"w":"PARALEL","d":3,"c":"Ekvator'a eş uzaklıkta uzanan, kutuplara doğru boyları kısalan hayali yatay çember."},{"w":"EROZYON","d":3,"c":"Verimli üst toprağın rüzgâr ve akarsular tarafından yavaşça aşındırılıp taşınması."},{"w":"HEYELAN","d":3,"c":"Eğimli ve suya doymuş yamaçlardaki toprak ve kaya kütlesinin kütlece kayması."},{"w":"MERİDYEN","d":3,"c":"İki kutup noktasını birleştiren ve yerel saat farklarını belirleyen hayali yay."},{"w":"İZOBAR","d":4,"c":"Hava haritalarında aynı atmosfer basıncına sahip noktaları birleştiren eğri."},{"w":"ALÜVYON","d":4,"c":"Akarsuların taşıyıp eğimin azaldığı yerlerde biriktirdiği mineralce zengin tortul malzeme."},{"w":"İZOHİPS","d":4,"c":"Topoğrafya haritalarında deniz seviyesinden aynı yükseklikteki noktaları birleştiren çizgi."},{"w":"KALDERA","d":4,"c":"Şiddetli volkanik patlama sonrası magma odasının çökmesiyle oluşan dev çanak."},{"w":"TSUNAMİ","d":4,"c":"Deniz tabanındaki deprem veya heyelanların tetiklediği yıkıcı uzun dalga dizisi."},{"w":"TAKIMADA","d":4,"c":"Bir deniz ya da okyanus bölgesinde birbirine yakın kümelenmiş adalar grubu."},{"w":"TEKTONİK","d":4,"c":"Yer kabuğunu oluşturan levhaların hareket ve çarpışmalarıyla ilişkili süreç."},{"w":"MENDERES","d":4,"c":"Eğimi çok azalmış akarsuların geniş S biçimli kıvrımlar çizerek akmasıyla oluşan şekil."},{"w":"JEOTERMAL","d":4,"c":"Yerin derinliklerindeki doğal ısı kaynaklarından elde edilen yenilenebilir enerji türü."},{"w":"TROPOSFER","d":4,"c":"Atmosferin yeryüzüne en yakın, yağış ve rüzgâr gibi tüm hava olaylarının yaşandığı katmanı."},{"w":"STRATOSFER","d":4,"c":"Ozon tabakasını barındıran ve ultraviyole ışınları süzerek yaşamı koruyan atmosfer katmanı."},{"w":"KARTOGRAFYA","d":4,"c":"Harita tasarımını, projeksiyon yöntemlerini ve mekânsal gösterimi inceleyen bilim dalı."}]},{"id":"tarih","name":"Tarih","icon":"⚑","accent":"#ff8fa3","desc":"Uygarlıklar, devletler, dönüm noktaları ve tarihsel kavramlar","words":[{"w":"SAVAŞ","d":1,"c":"Devletler veya topluluklar arasında silahlı güç kullanılarak yürütülen çatışma."},{"w":"BARIŞ","d":1,"c":"Çatışmaların sona erdiği, anlaşma ve güven ortamının hâkim olduğu dönem."},{"w":"SARAY","d":1,"c":"Hükümdarların yaşadığı ve devlet işlerinin yönetildiği görkemli yapı kompleksi."},{"w":"HAKAN","d":1,"c":"Eski Türk devletlerinde en yüksek yöneticiye verilen hükümdar unvanı."},{"w":"FETİH","d":1,"c":"Bir bölgenin veya kentin askerî sefer sonucunda yeni bir yönetime katılması."},{"w":"TUĞRA","d":1,"c":"Osmanlı padişahlarının ferman ve belgelerde imza yerine kullandığı hat sanatı simgesi."},{"w":"DEVLET","d":1,"c":"Belirli bir toprak ve halk üzerinde egemenlik kuran örgütlü siyasi yapı."},{"w":"SULTAN","d":1,"c":"İslam ve Türk tarihinde hükümdarlık yetkisi taşıyan yönetici unvanı."},{"w":"KERVAN","d":1,"c":"Tarihî ticaret yollarında güvenlik için birlikte ilerleyen tüccar kafilesi."},{"w":"FERMAN","d":1,"c":"Padişahın emir ve kararlarını bildiren, tuğralı resmî yazılı buyruk."},{"w":"MECLİS","d":1,"c":"Halk temsilcilerinin yasama ve yönetim kararlarını almak üzere toplandığı kurul."},{"w":"VEZİR","d":2,"c":"Türk-İslam devletlerinde hükümdarın en yakın yardımcısı ve yüksek devlet görevlisi."},{"w":"SÜMER","d":2,"c":"Çivi yazısını icat ederek tarihin yazılı dönemini başlatan Mezopotamya uygarlığı."},{"w":"HİTİT","d":2,"c":"Başkenti Hattuşa olan ve Mısır ile Kadeş Antlaşması'nı imzalayan Anadolu devleti."},{"w":"ANTİK","d":2,"c":"İlk Çağ'ın klasik Yunan ve Roma dünyasına ait kültürel ve tarihî dönem."},{"w":"MUMYA","d":2,"c":"Eski Mısır'da ölümden sonraki yaşam inancıyla bozulmaması için ilaçlanan beden."},{"w":"BİZANS","d":2,"c":"Merkezi Konstantinopolis olan ve bin yılı aşkın süren Doğu Roma devleti."},{"w":"OSMANLI","d":2,"c":"Üç kıtaya yayılarak altı yüzyıldan fazla hüküm süren büyük Türk devleti."},{"w":"PADİŞAH","d":2,"c":"Osmanlı yönetim sisteminde devletin mutlak başı olan hükümdar unvanı."},{"w":"PİRAMİT","d":2,"c":"Eski Mısır firavunları için taş bloklarla inşa edilen anıtsal mezar yapısı."},{"w":"KUŞATMA","d":2,"c":"Bir kalenin ya da kentin dış bağlantısını keserek teslim almaya yönelik askerî harekât."},{"w":"DONANMA","d":2,"c":"Bir devletin denizlerdeki güvenliğini ve seferlerini yürüten savaş gemileri filosu."},{"w":"PAPİRÜS","d":3,"c":"Nil kıyısındaki sazlıklardan üretilen, Eski Mısır'ın temel yazı malzemesi."},{"w":"MONARŞİ","d":3,"c":"Egemenliğin kalıtsal olarak tek bir hanedan veya hükümdarda toplandığı yönetim biçimi."},{"w":"SELÇUKLU","d":3,"c":"Malazgirt Zaferi ile Anadolu'nun kapılarını Türklere açan büyük devlet."},{"w":"YENİÇERİ","d":3,"c":"Osmanlı ordusunda doğrudan padişaha bağlı, daimi ve maaşlı yaya asker ocağı."},{"w":"TANZİMAT","d":3,"c":"1839'da ilan edilen fermanla hukuk, yönetim ve toplumda modernleşme başlatan dönem."},{"w":"KURULTAY","d":3,"c":"Eski Türk devletlerinde siyasi, askerî ve ekonomik kararların görüşüldüğü yüksek meclis."},{"w":"DEVŞİRME","d":3,"c":"Osmanlı'da devlet adamı ve asker yetiştirmek için uygulanan eğitim ve seçim sistemi."},{"w":"PARŞÖMEN","d":3,"c":"Bergama'da geliştirilen, işlenmiş hayvan derisinden yapılan dayanıklı yazı sayfası."},{"w":"KRONOLOJİ","d":3,"c":"Tarihsel olayları oluş sırasına göre zaman çizelgesine yerleştiren yardımcı bilim."},{"w":"MEDENİYET","d":3,"c":"Şehirleşme, yazı, hukuk ve sanat kurumlarıyla gelişmiş yüksek toplum düzeni."},{"w":"CUMHURİYET","d":3,"c":"Egemenliğin millete ait olduğu, yöneticilerin seçimle belirlendiği devlet rejimi."},{"w":"ISLAHAT","d":4,"c":"Bozulan devlet kurumlarını çağın gereklerine göre iyileştirmeyi amaçlayan düzenleme."},{"w":"İLTİZAM","d":4,"c":"Osmanlı'da vergi toplama hakkının açık artırmayla peşin bedel karşılığı devredilmesi."},{"w":"MÜTAREKE","d":4,"c":"Savaşan tarafların kesin barış antlaşması öncesinde çatışmaları durdurma sözleşmesi."},{"w":"OLİGARŞİ","d":4,"c":"Siyasi gücün yalnızca ayrıcalıklı küçük bir zümrenin elinde bulunduğu yönetim düzeni."},{"w":"TEOKRASİ","d":4,"c":"Devlet otoritesinin ve yasaların doğrudan dinî kurallara dayandırıldığı rejim."},{"w":"FEODALİTE","d":4,"c":"Orta Çağ Avrupa'sında toprak mülkiyeti ve derebeylik sadakatine dayalı düzen."},{"w":"MEŞRUTİYET","d":4,"c":"Hükümdar yetkilerinin bir anayasa ve seçilmiş meclisle sınırlandırıldığı yönetim şekli."},{"w":"HİYEROGLİF","d":4,"c":"Nesne ve sesleri stilize resim sembolleriyle aktaran Eski Mısır yazı sistemi."},{"w":"VAKAYİNAME","d":4,"c":"Devlet tarihçilerinin yaşanan olayları yıl sırasıyla kaydettiği resmî tarih kitabı."},{"w":"MEZOPOTAMYA","d":4,"c":"Dicle ile Fırat nehirleri arasında ilk şehirlerin ve yazının doğduğu bereketli bölge."},{"w":"KAPİTÜLASYON","d":4,"c":"Bir devletin yabancı uyruklulara tanıdığı tek taraflı ticari ve hukuki ayrıcalıklar."},{"w":"İMPARATORLUK","d":4,"c":"Farklı etnik ve kültürel toplulukları tek bir merkezî egemenlik altında toplayan dev devlet."}]},{"id":"teknoloji","name":"Teknoloji","icon":"⚡","accent":"#64dfdf","desc":"Bilgisayar, yazılım, ağlar, elektronik ve geleceğin bilimi","words":[{"w":"EKRAN","d":1,"c":"Cihazların görsel bilgiyi kullanıcıya yansıttığı görüntüleme yüzeyi."},{"w":"ROBOT","d":1,"c":"Programlanarak belirli görevleri otonom ya da kontrollü biçimde yapan makine."},{"w":"RADYO","d":1,"c":"Elektromanyetik dalgalarla ses yayınlarını uzak mesafelere taşıyan iletişim aracı."},{"w":"LAZER","d":1,"c":"Aynı faz ve dalga boyunda yoğunlaştırılmış, sapmadan ilerleyen güçlü ışık demeti."},{"w":"MODEM","d":1,"c":"Sayısal verileri iletişim hattı sinyallerine çevirip internet bağlantısı kuran aygıt."},{"w":"DOSYA","d":1,"c":"Bilgisayarda belirli bir adla saklanan veri, belge veya program birimi."},{"w":"ŞİFRE","d":1,"c":"Yetkisiz erişimi engellemek için kimlik doğrulamada kullanılan gizli karakter dizisi."},{"w":"KABLO","d":1,"c":"Elektrik enerjisini veya veri sinyallerini ileten yalıtılmış tel demeti."},{"w":"KLAVYE","d":1,"c":"Harf, rakam ve komutları tuşlar aracılığıyla bilgisayara aktaran giriş birimi."},{"w":"BELLEK","d":1,"c":"İşlenen veri ve komutların geçici ya da kalıcı olarak tutulduğu depolama alanı."},{"w":"KAMERA","d":1,"c":"Işığı lens ve algılayıcı yardımıyla fotoğraf veya hareketli görüntüye dönüştüren aygıt."},{"w":"OPTİK","d":2,"c":"Veri aktarımında veya okumada elektrik yerine ışık ışınlarını kullanan teknoloji."},{"w":"SUNUCU","d":2,"c":"Ağ üzerindeki diğer cihazların isteklerine yanıt verip hizmet sağlayan güçlü bilgisayar."},{"w":"PİKSEL","d":2,"c":"Dijital bir görüntüyü oluşturan en küçük renkli nokta birimi."},{"w":"SENSÖR","d":2,"c":"Sıcaklık, ışık veya hareket gibi fiziksel değişimleri elektronik sinyale çeviren algılayıcı."},{"w":"YAZICI","d":2,"c":"Dijital metin ve grafikleri kâğıt ya da üç boyutlu nesne olarak üreten çevre birimi."},{"w":"YAZILIM","d":2,"c":"Donanımın hangi işleri nasıl yapacağını belirleyen kod ve programların bütünü."},{"w":"DONANIM","d":2,"c":"Bir bilişim sisteminin elle tutulabilen tüm fiziksel ve elektronik parçaları."},{"w":"İŞLEMCİ","d":2,"c":"Komutları yorumlayıp aritmetik ve mantıksal hesaplamaları yürüten bilgisayar beyni."},{"w":"BATARYA","d":2,"c":"Kimyasal enerjiyi depolayarak taşınabilir cihazlara elektrik gücü sağlayan birim."},{"w":"İNTERNET","d":2,"c":"Dünya genelindeki bilgisayar ağlarını ortak kurallarla birbirine bağlayan küresel ağ."},{"w":"TARAYICI","d":2,"c":"Web sayfalarını indirip kullanıcıya etkileşimli biçimde gösteren temel uygulama."},{"w":"OTONOM","d":3,"c":"İnsan müdahalesi olmadan çevresini algılayıp kendi kararlarıyla hareket edebilen sistem."},{"w":"ANAKART","d":3,"c":"İşlemci, bellek ve tüm bileşenlerin birbiriyle haberleşmesini sağlayan temel devre levhası."},{"w":"FREKANS","d":3,"c":"Bir sinyalin veya işlemci saatinin saniyedeki titreşim ya da döngü sayısı."},{"w":"KUANTUM","d":3,"c":"Klasik bitler yerine süperpozisyon hâlindeki kübitlerle hesaplama yapan yeni nesil yaklaşım."},{"w":"PROTOKOL","d":3,"c":"Ağ üzerindeki cihazların birbirini doğru anlaması için uyduğu iletişim kuralları bütünü."},{"w":"MİKROÇİP","d":3,"c":"Yarı iletken yonga üzerine milyonlarca devrenin sığdırıldığı minyatür elektronik parça."},{"w":"HOLOGRAM","d":3,"c":"Lazer girişimi sayesinde üç boyutlu derinlik hissi veren gelişmiş ışık görüntüsü."},{"w":"ALGORİTMA","d":3,"c":"Bir problemi çözmek için sonlu ve kesin adımlarla tanımlanan mantıksal yöntem."},{"w":"ŞİFRELEME","d":3,"c":"Verileri yalnızca doğru anahtara sahip kişilerin okuyabileceği gizli biçime dönüştürme."},{"w":"DERLEYİCİ","d":3,"c":"İnsanların yazdığı kaynak kodu bilgisayarın doğrudan çalıştıracağı makine diline çevirir."},{"w":"OTOMASYON","d":3,"c":"Tekrarlayan üretim veya yazılım süreçlerinin insan emeği en aza indirilerek yürütülmesi."},{"w":"YEDEKLEME","d":4,"c":"Veri kaybına karşı dosyaların başka bir depolama ortamında kopyasını saklama süreci."},{"w":"TELEMETRİ","d":4,"c":"Uzaktaki araç veya uydulardan ölçüm verilerinin kablosuz olarak merkeze aktarılması."},{"w":"SİMÜLASYON","d":4,"c":"Gerçek bir sistemin davranışını bilgisayar ortamında matematiksel modelle canlandırma."},{"w":"TRANSİSTÖR","d":4,"c":"Elektrik akımını anahtarlayıp yükselten, modern dijital elektroniğin temel yapı taşı."},{"w":"BİYOMETRİK","d":4,"c":"Parmak izi veya iris gibi kişiye özgü fiziksel izlerle kimlik doğrulayan teknoloji."},{"w":"SİBERNETİK","d":4,"c":"Canlılar ile makinelerdeki geri bildirim, iletişim ve kontrol mekanizmalarını inceleyen bilim."},{"w":"SANALLAŞMA","d":4,"c":"Tek bir fiziksel sunucu üzerinde birbirinden yalıtılmış birden fazla bağımsız işletim sistemi çalıştırma tekniği."},{"w":"BLOKZİNCİR","d":4,"c":"İşlemlerin kriptografik özetlerle birbirine bağlanıp dağıtık defterde tutulduğu yapı."},{"w":"FİBEROPTİK","d":4,"c":"İnce cam lifler içinden ışık darbeleri göndererek çok yüksek hızda veri ileten hat."},{"w":"YARIİLETKEN","d":4,"c":"İletkenliği sıcaklık veya katkı maddesiyle hassas biçimde ayarlanabilen silisyum tabanlı malzeme."},{"w":"KRİPTOGRAFİ","d":4,"c":"Bilgi güvenliğini ve gizliliğini matematiksel yöntemlerle sağlamayı inceleyen uzmanlık alanı."},{"w":"MİKROİŞLEMCİ","d":4,"c":"Merkezî işlem biriminin tüm işlevlerini tek bir tümleşik devre yongasında birleştiren parça."}]}]}"""
+
+
+def validate_word_bank(raw: dict) -> list[dict]:
+    """Kelime havuzundaki Türkçe yazım, harf uzunluğu ve ipucu bütünlüğünü doğrular."""
+    topics_out: list[dict] = []
+    seen_words: set[str] = set()
+    for t in raw.get("topics", []):
+        tid = str(t.get("id", "")).strip()
+        name = str(t.get("name", "")).strip()
+        if not tid or not name:
+            continue
+        clean_words: list[dict] = []
+        for item in t.get("words", []):
+            w = tr_upper(str(item.get("w", "")).strip())
+            c = str(item.get("c", "")).strip()
+            d = int(item.get("d", 1))
+            if len(w) < 5 or (set(w) - TR_ALPHABET) or not c:
+                continue
+            if w in seen_words:
+                continue
+            seen_words.add(w)
+            d = max(1, min(4, d))
+            clean_words.append(
+                {
+                    "w": w,
+                    "d": d,
+                    "c": c,
+                    "len": len(w),
+                    "bucket": min(len(w), 10),
+                }
+            )
+        if clean_words:
+            topics_out.append(
+                {
+                    "id": tid,
+                    "name": name,
+                    "icon": str(t.get("icon", "★")),
+                    "accent": str(t.get("accent", THEME["lit"])),
+                    "desc": str(t.get("desc", "")),
+                    "words": clean_words,
+                    "by_word": {x["w"]: x for x in clean_words},
+                }
+            )
+    return topics_out
+
+
+def load_word_bank() -> list[dict]:
+    """Önce yanındaki word_bank.json dosyasını okur, yoksa gömülü havuzu kullanır."""
+    candidates = [
+        Path(__file__).with_name("word_bank.json"),
+        Path.cwd() / "word_bank.json",
+    ]
+    for p in candidates:
+        try:
+            if p.exists():
+                raw = json.loads(p.read_text(encoding="utf-8"))
+                parsed = validate_word_bank(raw)
+                if len(parsed) >= 1:
+                    return parsed
+        except Exception:
+            pass
+    raw = json.loads(EMBEDDED_WORD_BANK_JSON)
+    return validate_word_bank(raw)
+
+
+WORD_TOPICS: list[dict] = load_word_bank()
+WORD_TOPICS_BY_ID: dict[str, dict] = {t["id"]: t for t in WORD_TOPICS}
+
+
+def chapter_profile(chapter: int) -> tuple[list[int], list[int], str, int]:
+    """
+    Bölüm numarasına göre 10 bulmacalık kademeli zorluk ve harf sayısı eğrisi.
+    Dönüş: (target_diffs, target_lens, tier_label, tier_level)
+    """
+    if chapter <= 1:
+        return (
+            [1, 1, 1, 1, 1, 1, 1, 1, 2, 2],
+            [5, 5, 5, 5, 5, 6, 6, 6, 6, 7],
+            "Kolay",
+            1,
+        )
+    if chapter == 2:
+        return (
+            [1, 1, 1, 2, 2, 2, 2, 2, 2, 3],
+            [5, 5, 6, 6, 6, 6, 7, 7, 7, 8],
+            "Orta",
+            2,
+        )
+    if chapter == 3:
+        return (
+            [2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+            [6, 6, 7, 7, 7, 7, 8, 8, 8, 9],
+            "Orta-İleri",
+            3,
+        )
+    if chapter == 4:
+        return (
+            [2, 3, 3, 3, 3, 3, 4, 4, 4, 4],
+            [7, 7, 7, 8, 8, 8, 9, 9, 10, 10],
+            "İleri",
+            3,
+        )
+    return (
+        [3, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+        [7, 8, 8, 8, 9, 9, 10, 10, 10, 10],
+        f"Uzman • Sv.{chapter - 4}",
+        4,
+    )
+
+
+def _deterministic_hash(text: str) -> int:
+    h = 2166136261
+    for ch in text:
+        h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+    return h
 
 
 # ---------------------------------------------------------------------------
@@ -128,7 +230,7 @@ def tr_upper(text: str) -> str:
 # ---------------------------------------------------------------------------
 class SoundPlayer:
     def __init__(self) -> None:
-        self._q: "queue.Queue[tuple[int, int]]" = queue.Queue(maxsize=12)
+        self._q: "queue.Queue[tuple[int, int]]" = queue.Queue(maxsize=16)
         if winsound is not None:
             t = threading.Thread(target=self._worker, daemon=True)
             t.start()
@@ -157,10 +259,37 @@ class SoundPlayer:
 # ---------------------------------------------------------------------------
 def _save_path() -> Path:
     try:
-        p = Path.home() / ".isil_bulmaca_save.json"
-        return p
+        return Path.home() / ".isil_bulmaca_save.json"
     except Exception:
         return Path(__file__).with_name(".isil_bulmaca_save.json")
+
+
+def _default_word_topic_state() -> dict:
+    return {
+        "unlocked": 1,
+        "completed": 0,
+        "chapters": {},
+        "solved": {},
+        "rewarded": {},
+        "used": [],
+        "score": 0,
+        "stars": 0,
+    }
+
+
+def _default_word_state() -> dict:
+    return {
+        "topics": {t["id"]: _default_word_topic_state() for t in WORD_TOPICS},
+        "stats": {
+            "solved": 0,
+            "attempts": 0,
+            "streak": 0,
+            "best_streak": 0,
+            "points": 0,
+            "total_stars": 0,
+            "chapters_done": 0,
+        },
+    }
 
 
 class GameState:
@@ -176,8 +305,10 @@ class GameState:
             "best": 0,
             "day": None,
             "ach": {},
+            "word": _default_word_state(),
         }
         self.load()
+        self._ensure_word_schema()
 
     def load(self) -> None:
         try:
@@ -187,6 +318,34 @@ class GameState:
                     self.data.update(loaded)
         except Exception:
             pass
+
+    def _ensure_word_schema(self) -> None:
+        w = self.data.setdefault("word", _default_word_state())
+        if not isinstance(w, dict):
+            w = _default_word_state()
+            self.data["word"] = w
+        topics = w.setdefault("topics", {})
+        for t in WORD_TOPICS:
+            ts = topics.setdefault(t["id"], _default_word_topic_state())
+            ts.setdefault("unlocked", 1)
+            ts.setdefault("completed", 0)
+            ts.setdefault("chapters", {})
+            ts.setdefault("solved", {})
+            ts.setdefault("rewarded", {})
+            ts.setdefault("used", [])
+            ts.setdefault("score", 0)
+            ts.setdefault("stars", 0)
+        stats = w.setdefault("stats", {})
+        for k in (
+            "solved",
+            "attempts",
+            "streak",
+            "best_streak",
+            "points",
+            "total_stars",
+            "chapters_done",
+        ):
+            stats.setdefault(k, 0)
 
     def save(self) -> None:
         try:
@@ -217,23 +376,62 @@ class GameState:
         self.data["hint"] = int(self.data.get("hint", 0)) + min(self.data["streak"], 5)
         self.save()
 
+    # -- Kare bulmaca + kelime toplam metrikleri --
+    def grid_stars(self) -> int:
+        return sum(
+            int(x.get("s", 0))
+            for k, x in self.data["lv"].items()
+            if not k.startswith("5-")
+        )
+
+    def word_stars(self) -> int:
+        return sum(
+            int(ts.get("stars", 0))
+            for ts in self.data["word"]["topics"].values()
+        )
+
     def stars(self) -> int:
-        return sum(int(x.get("s", 0)) for x in self.data["lv"].values())
+        return self.grid_stars() + self.word_stars()
+
+    def grid_score(self) -> int:
+        return sum(
+            int(x.get("p", 0))
+            for k, x in self.data["lv"].items()
+            if not k.startswith("5-")
+        )
+
+    def word_score(self) -> int:
+        return sum(
+            int(ts.get("score", 0))
+            for ts in self.data["word"]["topics"].values()
+        )
 
     def score(self) -> int:
-        return sum(int(x.get("p", 0)) for x in self.data["lv"].values())
+        return self.grid_score() + self.word_score()
 
     def count(self, c: int) -> int:
+        if c == 5:
+            return sum(
+                len(ts.get("solved", {}))
+                for ts in self.data["word"]["topics"].values()
+            )
         prefix = f"{c}-"
         return sum(1 for k in self.data["lv"] if k.startswith(prefix))
+
+    def total_completed_puzzles(self) -> int:
+        grid_done = sum(1 for k in self.data["lv"] if not k.startswith("5-"))
+        return grid_done + self.count(5)
 
     def cat_open(self, c: int) -> bool:
         return c == 0 or c == 5 or self.count(c - 1) >= NEED
 
     def achievements(self) -> list[tuple[str, str, bool]]:
-        lv_len = len(self.data["lv"])
+        lv_len = self.total_completed_puzzles()
         st = self.stars()
-        best = int(self.data.get("best", 0))
+        best = max(
+            int(self.data.get("best", 0)),
+            int(self.data["word"]["stats"].get("best_streak", 0)),
+        )
         streak = int(self.data.get("streak", 0))
         return [
             ("İlk ışık", "İlk bölümü bitir", lv_len >= 1),
@@ -267,9 +465,238 @@ class GameState:
                 out.append(f"Başarım: {title} (+2 ipucu)")
         return out
 
+    # ------------------------------------------------------------------
+    # Yeni Kelime Bulmacası İlerleme ve Akıllı Kelime Seçimi
+    # ------------------------------------------------------------------
+    def topic_state(self, topic_id: str) -> dict:
+        self._ensure_word_schema()
+        return self.data["word"]["topics"][topic_id]
+
+    def ensure_chapter(self, topic_id: str, chapter: int) -> list[str]:
+        """
+        Belirtilen konu ve ana bölüm için 10 kelimelik benzersiz seri oluşturur
+        veya daha önce oluşturulmuşsa kalıcı kayıttan döndürür.
+        """
+        ts = self.topic_state(topic_id)
+        ch_key = str(chapter)
+        topic = WORD_TOPICS_BY_ID[topic_id]
+        pool = topic["words"]
+        by_word = topic["by_word"]
+
+        existing = ts["chapters"].get(ch_key)
+        if (
+            isinstance(existing, list)
+            and len(existing) == PUZZLES_PER_CHAPTER
+            and all(w in by_word for w in existing)
+        ):
+            return existing
+
+        target_diffs, target_lens, _label, _tier = chapter_profile(chapter)
+        used_history: list[str] = list(ts.get("used", []))
+        last_seen: dict[str, int] = {}
+        for idx, w in enumerate(used_history):
+            last_seen[w] = idx
+        hist_len = len(used_history)
+
+        chosen: list[str] = []
+        chosen_set: set[str] = set()
+
+        for slot in range(PUZZLES_PER_CHAPTER):
+            td = target_diffs[slot]
+            tl = target_lens[slot]
+            best_word = None
+            best_score = None
+
+            for item in pool:
+                w = item["w"]
+                if w in chosen_set:
+                    continue
+                if w in last_seen:
+                    age = hist_len - last_seen[w]
+                    if age <= PUZZLES_PER_CHAPTER:
+                        recency_pen = 20000
+                    elif age <= PUZZLES_PER_CHAPTER * 2:
+                        recency_pen = 6000
+                    else:
+                        recency_pen = 900 - min(age, 80) * 4
+                else:
+                    recency_pen = 0
+                diff_pen = abs(item["d"] - td) * 220
+                len_pen = abs(item["bucket"] - tl) * 65
+                tie = _deterministic_hash(f"{topic_id}:{chapter}:{slot}:{w}") % 23
+                total = recency_pen + diff_pen + len_pen + tie
+                if best_score is None or total < best_score:
+                    best_score = total
+                    best_word = w
+
+            if best_word is None:
+                best_word = pool[slot % len(pool)]["w"]
+
+            chosen.append(best_word)
+            chosen_set.add(best_word)
+            last_seen[best_word] = hist_len + slot
+
+        ts["chapters"][ch_key] = chosen
+        used_history.extend(chosen)
+        ts["used"] = used_history[-300:]
+        self.save()
+        return chosen
+
+    def chapter_solved_count(self, topic_id: str, chapter: int) -> int:
+        ts = self.topic_state(topic_id)
+        solved = ts["solved"]
+        return sum(1 for slot in range(PUZZLES_PER_CHAPTER) if f"{chapter}-{slot}" in solved)
+
+    def chapter_stars(self, topic_id: str, chapter: int) -> int:
+        ts = self.topic_state(topic_id)
+        solved = ts["solved"]
+        return sum(
+            int(solved[f"{chapter}-{slot}"].get("s", 0))
+            for slot in range(PUZZLES_PER_CHAPTER)
+            if f"{chapter}-{slot}" in solved
+        )
+
+    def is_puzzle_unlocked(self, topic_id: str, chapter: int, slot: int) -> bool:
+        ts = self.topic_state(topic_id)
+        if chapter > int(ts["unlocked"]):
+            return False
+        if slot == 0:
+            return True
+        return f"{chapter}-{slot - 1}" in ts["solved"]
+
+    def topic_progress_pct(self, topic_id: str) -> int:
+        ts = self.topic_state(topic_id)
+        cur_ch = int(ts["unlocked"])
+        done_in_cur = self.chapter_solved_count(topic_id, cur_ch)
+        return int(round((done_in_cur / PUZZLES_PER_CHAPTER) * 100))
+
+    def record_word_result(
+        self,
+        topic_id: str,
+        chapter: int,
+        slot: int,
+        word_entry: dict,
+        won: bool,
+        miss: int,
+        used_hints: int,
+    ) -> dict:
+        """Kelime bulmacası sonucunu kaydeder; yıldız, seri bonusu ve bölüm ödülünü hesaplar."""
+        self.ensure_daily()
+        ts = self.topic_state(topic_id)
+        stats = self.data["word"]["stats"]
+        stats["attempts"] = int(stats.get("attempts", 0)) + 1
+
+        result_info = {
+            "stars": 0,
+            "points": 0,
+            "streak_bonus": 0,
+            "streak": 0,
+            "chapter_completed": False,
+            "chapter_bonus_pts": 0,
+            "chapter_bonus_hints": 0,
+            "next_chapter": None,
+            "messages": [],
+        }
+
+        if not won:
+            stats["streak"] = 0
+            self.data["win"] = 0
+            self.save()
+            return result_info
+
+        # 3 yıldız hesaplama
+        penalty = miss + used_hints
+        if miss == 0 and used_hints == 0:
+            stars = 3
+        elif penalty <= 2:
+            stars = 2
+        else:
+            stars = 1
+
+        # Seri ve puan hesaplama
+        stats["solved"] = int(stats.get("solved", 0)) + 1
+        stats["streak"] = int(stats.get("streak", 0)) + 1
+        stats["best_streak"] = max(int(stats.get("best_streak", 0)), stats["streak"])
+        self.data["win"] = int(self.data.get("win", 0)) + 1
+        self.data["best"] = max(int(self.data.get("best", 0)), self.data["win"])
+
+        streak_bonus = min(stats["streak"], 10) * 25
+        base_pts = stars * 100 + word_entry["len"] * 15 + word_entry["d"] * 25
+        total_pts = base_pts + streak_bonus
+
+        pkey = f"{chapter}-{slot}"
+        old = ts["solved"].get(pkey)
+        if old is None:
+            ts["solved"][pkey] = {"s": stars, "p": total_pts, "m": miss, "u": used_hints}
+            stats["points"] = int(stats.get("points", 0)) + total_pts
+        else:
+            new_s = max(int(old.get("s", 0)), stars)
+            new_p = max(int(old.get("p", 0)), total_pts)
+            delta_p = max(0, new_p - int(old.get("p", 0)))
+            ts["solved"][pkey] = {
+                "s": new_s,
+                "p": new_p,
+                "m": min(int(old.get("m", miss)), miss),
+                "u": min(int(old.get("u", used_hints)), used_hints),
+            }
+            stats["points"] = int(stats.get("points", 0)) + delta_p + 25
+
+        # Konu yıldız ve puan toplamını güncelle
+        ts["stars"] = sum(int(v.get("s", 0)) for v in ts["solved"].values())
+        chapter_bonus_sum = sum(
+            500 + int(ch_k) * 100 for ch_k in ts["rewarded"].keys()
+        )
+        ts["score"] = (
+            sum(int(v.get("p", 0)) for v in ts["solved"].values()) + chapter_bonus_sum
+        )
+
+        # Günlük görev ilerlemesi
+        day = self.data["day"]
+        day["w"] += 1
+        day["s"] += stars
+        if used_hints == 0:
+            day["c"] += 1
+
+        # 10/10 Bölüm tamamlama kontrolü
+        ch_key = str(chapter)
+        if (
+            self.chapter_solved_count(topic_id, chapter) >= PUZZLES_PER_CHAPTER
+            and not ts["rewarded"].get(ch_key)
+        ):
+            bonus_pts = 500 + chapter * 100
+            bonus_hints = 3
+            ts["rewarded"][ch_key] = 1
+            ts["completed"] = len(ts["rewarded"])
+            ts["unlocked"] = max(int(ts["unlocked"]), chapter + 1)
+            ts["score"] += bonus_pts
+            self.data["hint"] = int(self.data.get("hint", 0)) + bonus_hints
+            stats["points"] = int(stats.get("points", 0)) + bonus_pts
+            stats["chapters_done"] = sum(
+                int(t_st.get("completed", 0))
+                for t_st in self.data["word"]["topics"].values()
+            )
+            # Sonraki bölümü önceden hazırla
+            self.ensure_chapter(topic_id, chapter + 1)
+            result_info["chapter_completed"] = True
+            result_info["chapter_bonus_pts"] = bonus_pts
+            result_info["chapter_bonus_hints"] = bonus_hints
+            result_info["next_chapter"] = chapter + 1
+
+        stats["total_stars"] = self.word_stars()
+        messages = self.collect_rewards()
+
+        result_info["stars"] = stars
+        result_info["points"] = total_pts
+        result_info["streak_bonus"] = streak_bonus
+        result_info["streak"] = stats["streak"]
+        result_info["messages"] = messages
+
+        self.save()
+        return result_info
+
 
 # ---------------------------------------------------------------------------
-# Seviye Üretici (HTML sürümüyle aynı deterministik PRNG)
+# Seviye Üretici (Kare Bulmacalar — Mevcut Sistem Aynen Korundu)
 # ---------------------------------------------------------------------------
 def build_grid_level(c: int, i: int) -> dict:
     seed = (c + 1) * 7919 + i * 104729
@@ -347,28 +774,34 @@ def build_grid_level(c: int, i: int) -> dict:
     }
 
 
-def build_word_level(i: int) -> dict:
-    word, clue = WORDS[i]
-    seed = i * 7919 + 13
+def build_word_puzzle(topic_id: str, chapter: int, slot: int, entry: dict) -> dict:
+    """Kelime bulmacası için deterministik harf tuş dizilimi oluşturur."""
+    word = entry["w"]
+    seed = (_deterministic_hash(f"{topic_id}:{chapter}:{slot}:{word}") % 2147483640) + 7
 
     def rnd(m: int) -> int:
         nonlocal seed
         seed = (seed * 48271) % 2147483647
         return seed % m
 
-    pool = "AEİKLMNRSTUY"
+    pool = "AEİKLMNRSTUYÇĞÖŞ"
+    extra_count = 4 if len(word) <= 6 else (3 if len(word) <= 10 else 2)
     letters = list(word)
-    for _ in range(3):
-        letters.append(pool[rnd(12)])
+    for _ in range(extra_count):
+        letters.append(pool[rnd(len(pool))])
     for a in range(len(letters) - 1, 0, -1):
         b = rnd(a + 1)
         letters[a], letters[b] = letters[b], letters[a]
 
     return {
         "c": 5,
-        "i": i,
+        "topic_id": topic_id,
+        "chapter": chapter,
+        "slot": slot,
+        "entry": entry,
         "w": word,
-        "clue": clue,
+        "clue": entry["c"],
+        "diff": entry["d"],
         "L": letters,
         "pos": 0,
         "miss": 0,
@@ -431,6 +864,7 @@ class RoundedButton(tk.Canvas):
         command: Optional[Callable[[], None]] = None,
         *,
         subtitle: str = "",
+        badge: str = "",
         primary: bool = False,
         disabled: bool = False,
         align: str = "center",
@@ -444,6 +878,7 @@ class RoundedButton(tk.Canvas):
         edge_override: Optional[str] = None,
         fg_override: Optional[str] = None,
         sub_fg_override: Optional[str] = None,
+        outline_override: Optional[str] = None,
     ) -> None:
         super().__init__(
             parent,
@@ -456,6 +891,7 @@ class RoundedButton(tk.Canvas):
         )
         self._text = text
         self._subtitle = subtitle
+        self._badge = badge
         self._command = command
         self._primary = primary
         self._disabled = disabled
@@ -468,6 +904,7 @@ class RoundedButton(tk.Canvas):
         self._edge_override = edge_override
         self._fg_override = fg_override
         self._sub_fg_override = sub_fg_override
+        self._outline_override = outline_override
         self._hovered = False
         self._pressed = False
         self._flash_color: Optional[str] = None
@@ -553,18 +990,24 @@ class RoundedButton(tk.Canvas):
             fg = self._fg_override or THEME["ink"]
             sub_fg = self._sub_fg_override or THEME["mut"]
 
-        # Alt gölge (3B kenar)
         draw_rounded_rect(
             self, 1, 1 + edge_h, w - 1, h - 1, r=self._radius, fill=edge, outline=""
         )
-        # Ana yüzey
         top = 1 + dy
         bottom = h - 1 - edge_h + dy
+        outline_col = self._outline_override or ""
         draw_rounded_rect(
-            self, 1, top, w - 1, bottom, r=self._radius, fill=fill, outline=""
+            self,
+            1,
+            top,
+            w - 1,
+            bottom,
+            r=self._radius,
+            fill=fill,
+            outline=outline_col,
+            width=2 if outline_col else 0,
         )
 
-        # Kategori ilerleme çubuğu (varsa)
         if self._progress is not None:
             bar_h = 4
             pad_x = 12
@@ -584,7 +1027,6 @@ class RoundedButton(tk.Canvas):
                     outline="",
                 )
 
-        # Metin
         cy = (top + bottom) / 2 - (3 if self._progress is not None else 0)
         if self._align == "left":
             tx = 16
@@ -618,6 +1060,16 @@ class RoundedButton(tk.Canvas):
                 fill=fg,
                 anchor=anchor,
                 font=(FONT_FAMILY, self._font_size, "bold"),
+            )
+
+        if self._badge:
+            self.create_text(
+                w - 14,
+                cy - (10 if self._subtitle else 0),
+                text=self._badge,
+                fill=self._accent if not self._disabled else "#495378",
+                anchor="e",
+                font=(FONT_FAMILY, max(9, self._font_size - 2), "bold"),
             )
 
 
@@ -703,7 +1155,6 @@ class PuzzleBoard(tk.Canvas):
         if hint_idx is not None:
             self.hint_idx = hint_idx
         elif flipped:
-            # Oyuncu hamle yaptıysa ipucu vurgusunu temizle
             self.hint_idx = None
 
         if flipped:
@@ -793,17 +1244,13 @@ class PuzzleBoard(tk.Canvas):
                 draw_rounded_rect(
                     self, ax1 - 3, ay1 - 3, ax2 + 3, ay2 + 3, r=rad + 3, fill=glow, outline=""
                 )
-
-            # Alt gölge
             draw_rounded_rect(
                 self, ax1, ay1 + edge_h, ax2, ay2, r=rad, fill=edge, outline=""
             )
-            # Kare yüzeyi
             draw_rounded_rect(
                 self, ax1, ay1, ax2, ay2 - edge_h, r=rad, fill=fill, outline=""
             )
 
-            # İpucu vurgusu
             if idx == self.hint_idx:
                 draw_rounded_rect(
                     self,
@@ -817,7 +1264,6 @@ class PuzzleBoard(tk.Canvas):
                     width=4,
                 )
 
-            # Karma kategorisi sembolleri
             if self.category == 4:
                 sym = self.SYMBOLS[self.kind[idx]]
                 if sym:
@@ -882,10 +1328,9 @@ class IsilApp:
         self.root = root
         self.root.title("Işıl — Bulmaca")
         self.root.configure(bg=THEME["bg"])
-        self.root.minsize(390, 660)
+        self.root.minsize(400, 680)
 
-        # Pencereyi ekranın ortasında aç
-        w, h = 450, 770
+        w, h = 460, 790
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
         x = max(0, (sw - w) // 2)
@@ -899,11 +1344,9 @@ class IsilApp:
         self.game: Optional[dict] = None
         self.back_action: Optional[Callable[[], None]] = None
 
-        # Ana kapsayıcı
         self.container = tk.Frame(self.root, bg=THEME["bg"])
         self.container.pack(fill="both", expand=True, padx=18, pady=18)
 
-        # Klavye kısayolları
         self.root.bind("<Escape>", self._on_escape)
         self.root.bind("<Control-z>", self._on_ctrl_z)
         self.root.bind("<Key>", self._on_key)
@@ -936,38 +1379,71 @@ class IsilApp:
         else:
             self.root.after(delay_ms, lambda: self.sound.play(True, freq, dur))
 
-    def _header(self, title: str, back_fn: Callable[[], None]) -> tk.Frame:
+    def _header(
+        self,
+        title: str,
+        back_fn: Callable[[], None],
+        right_text: str = "",
+        right_fn: Optional[Callable[[], None]] = None,
+    ) -> tk.Frame:
         row = tk.Frame(self.container, bg=THEME["bg"])
         row.pack(fill="x", pady=(0, 12))
         back_btn = RoundedButton(
-            row, "‹", back_fn, width=48, height=44, radius=14, font_size=18
+            row, "‹", back_fn, width=46, height=42, radius=14, font_size=18
         )
-        back_btn.pack(side="left", padx=(0, 12))
+        back_btn.pack(side="left", padx=(0, 10))
         lbl = tk.Label(
             row,
             text=title,
             bg=THEME["bg"],
             fg=THEME["ink"],
-            font=(FONT_FAMILY, 20, "bold"),
+            font=(FONT_FAMILY, 18, "bold"),
             anchor="w",
         )
         lbl.pack(side="left", fill="x", expand=True)
+        if right_text and right_fn:
+            rbtn = RoundedButton(
+                row,
+                right_text,
+                right_fn,
+                width=108,
+                height=38,
+                radius=12,
+                font_size=10,
+            )
+            rbtn.pack(side="right", padx=(8, 0))
         return row
 
     def _card_frame(
-        self, parent: tk.Widget, *, done: bool = False, pady: tuple[int, int] = (0, 8)
+        self,
+        parent: tk.Widget,
+        *,
+        done: bool = False,
+        accent: Optional[str] = None,
+        pady: tuple[int, int] = (0, 8),
     ) -> tk.Frame:
-        outer = tk.Frame(
-            parent,
-            bg=THEME["teal"] if done else THEME["border"],
-            highlightthickness=0,
-            bd=0,
-        )
+        border_col = accent if accent else (THEME["teal"] if done else THEME["border"])
+        outer = tk.Frame(parent, bg=border_col, highlightthickness=0, bd=0)
         outer.pack(fill="x", pady=pady)
-        pad_l = 4 if done else 1
+        pad_l = 4 if (done or accent) else 1
         inner = tk.Frame(outer, bg=THEME["card"], padx=14, pady=10)
         inner.pack(fill="both", expand=True, padx=(pad_l, 1), pady=1)
         return inner
+
+    def _pill(
+        self, parent: tk.Widget, text: str, fg: str = THEME["ink"], bg: str = THEME["card"]
+    ) -> tk.Label:
+        lbl = tk.Label(
+            parent,
+            text=text,
+            bg=bg,
+            fg=fg,
+            font=(FONT_FAMILY, 9, "bold"),
+            padx=8,
+            pady=3,
+        )
+        lbl.pack(side="left", padx=(0, 6))
+        return lbl
 
     # -- Klavye Kısayolları --
     def _on_escape(self, _e: tk.Event) -> None:
@@ -986,7 +1462,7 @@ class IsilApp:
             return
         if self.game.get("c") == 5:
             up = tr_upper(ch)
-            if up.isalpha():
+            if up in TR_ALPHABET:
                 self._tap_word_char(up)
         else:
             low = ch.lower()
@@ -1002,11 +1478,9 @@ class IsilApp:
         self.state.ensure_daily()
         self._clear_screen(back_action=None)
 
-        top_spacer = tk.Frame(self.container, bg=THEME["bg"], height=26)
-        top_spacer.pack()
+        tk.Frame(self.container, bg=THEME["bg"], height=20).pack()
 
-        logo = LogoMark(self.container)
-        logo.pack(pady=(6, 4))
+        LogoMark(self.container).pack(pady=(6, 4))
 
         tk.Label(
             self.container,
@@ -1018,14 +1492,14 @@ class IsilApp:
 
         tk.Label(
             self.container,
-            text="Karelere dokun, tahtayı hedef renge getir.",
+            text="Karelere dokun, kelimeleri çöz, ışığı yak.",
             bg=THEME["bg"],
             fg=THEME["mut"],
             font=(FONT_FAMILY, 11),
         ).pack(pady=(2, 10))
 
         stats_txt = (
-            f"★ {self.state.stars()} / {TOTAL_STARS}   •   Puan: {self.state.score()}\n"
+            f"★ {self.state.stars()} yıldız   •   Puan: {self.state.score()}\n"
             f"{self.state.data['streak']} günlük seri   •   {self.state.data['hint']} ipucu"
         )
         tk.Label(
@@ -1057,9 +1531,18 @@ class IsilApp:
 
         RoundedButton(
             self.container,
+            "Kelime Bulmacası (8 Konu)",
+            self.show_word_topics,
+            height=52,
+            accent=THEME["teal"],
+            outline_override=THEME["teal_edge"],
+        ).pack(fill="x", pady=(0, 10))
+
+        RoundedButton(
+            self.container,
             "Görevler ve başarımlar",
             self.show_tasks,
-            height=52,
+            height=50,
         ).pack(fill="x", pady=(0, 10))
 
         snd_label = "Ses: açık" if self.state.data.get("snd", 1) else "Ses: kapalı"
@@ -1067,7 +1550,7 @@ class IsilApp:
             self.container,
             snd_label,
             self._toggle_sound,
-            height=50,
+            height=48,
         ).pack(fill="x")
 
     def _toggle_sound(self) -> None:
@@ -1087,7 +1570,7 @@ class IsilApp:
         self.show_categories()
 
     # ------------------------------------------------------------------
-    # Ekran 2: Kategoriler
+    # Ekran 2: Kategoriler (5 Kare Bulmaca + Yeni 8 Konulu Kelime)
     # ------------------------------------------------------------------
     def show_categories(self) -> None:
         self._clear_screen(back_action=self.show_menu)
@@ -1099,25 +1582,39 @@ class IsilApp:
         for c, (name, desc, _k) in enumerate(CATS):
             is_open = self.state.cat_open(c)
             done_cnt = self.state.count(c)
-            subtitle = desc if is_open else f"Önceki kategoride {NEED} bölüm bitir"
+            if c == 5:
+                ch_done = int(self.state.data["word"]["stats"].get("chapters_done", 0))
+                title = f"{name} ({done_cnt} bulmaca)"
+                subtitle = f"8 konu, sonsuz bölüm • {ch_done} bölüm tamamlandı"
+                prog = min(1.0, (done_cnt % 10) / 10 if done_cnt > 0 else 0.0)
+                cmd: Callable[[], None] = self.show_word_topics
+            else:
+                title = f"{name} ({done_cnt}/{LEVELS_PER_CAT})"
+                subtitle = desc if is_open else f"Önceki kategoride {NEED} bölüm bitir"
+                prog = done_cnt / LEVELS_PER_CAT
+                cmd = lambda idx=c: self.show_levels(idx)
+
             btn = RoundedButton(
                 scroll.inner,
-                f"{name} ({done_cnt}/{LEVELS_PER_CAT})",
-                command=(lambda idx=c: self.show_levels(idx)),
+                title,
+                command=cmd,
                 subtitle=subtitle,
                 disabled=not is_open,
                 align="left",
                 height=72,
                 font_size=13,
-                progress=done_cnt / LEVELS_PER_CAT,
+                progress=prog,
                 accent=CAT_ACCENTS[c],
             )
             btn.pack(fill="x", pady=(0, 10))
 
     # ------------------------------------------------------------------
-    # Ekran 3: Bölüm Seçimi
+    # Ekran 3: Bölüm Seçimi (Kare Bulmacalar 0..4)
     # ------------------------------------------------------------------
     def show_levels(self, c: int) -> None:
+        if c == 5:
+            self.show_word_topics()
+            return
         self._clear_screen(back_action=self.show_categories)
         self._header(CATS[c][0], self.show_categories)
 
@@ -1147,11 +1644,11 @@ class IsilApp:
             btn.grid(row=i // 5, column=i % 5, sticky="nsew", padx=4, pady=4)
 
     # ------------------------------------------------------------------
-    # Ekran 4: Oynanış (Kare Bulmaca & Kelime)
+    # Ekran 4: Kare Bulmaca Oynanışı (Mevcut Mekanik Aynen Korundu)
     # ------------------------------------------------------------------
     def play_level(self, c: int, i: int) -> None:
         if c == 5:
-            self.play_word(i)
+            self.show_word_topics()
             return
 
         level = build_grid_level(c, i)
@@ -1261,7 +1758,7 @@ class IsilApp:
         self.game["left"] -= 1
         self._draw_grid()
         if self.game["left"] <= 0:
-            self._end_game(False)
+            self._end_grid_game(False)
         else:
             self._tick_timer(my_token)
 
@@ -1291,9 +1788,9 @@ class IsilApp:
         self._apply_grid(p, 1)
         self._beep(300 + p * 18, 0.07)
         if all(v == g["goal"] for v in g["st"]):
-            self._end_game(True)
+            self._end_grid_game(True)
         elif g["moves"] >= g["limit"]:
-            self._end_game(False)
+            self._end_grid_game(False)
 
     def _undo_grid(self) -> None:
         if not self.game or self.game["over"] or not self.game["hist"]:
@@ -1320,172 +1817,7 @@ class IsilApp:
         self.hint_btn.set_text(f"İpucu ({self.state.data['hint']})")
         self._beep(880, 0.08)
 
-    # ------------------------------------------------------------------
-    # Kelime Modu
-    # ------------------------------------------------------------------
-    def play_word(self, i: int) -> None:
-        g = build_word_level(i)
-        self._clear_screen(back_action=lambda: self.show_levels(5))
-        self.game = g
-
-        self._header(f"Kelime {i + 1}", lambda: self.show_levels(5))
-
-        clue_card = self._card_frame(self.container, pady=(0, 8))
-        tk.Label(
-            clue_card,
-            text=g["clue"],
-            bg=THEME["card"],
-            fg=THEME["ink"],
-            font=(FONT_FAMILY, 12),
-            wraplength=360,
-            justify="left",
-            anchor="w",
-        ).pack(fill="x")
-
-        tk.Label(
-            self.container,
-            text=f"{len(g['w'])} harf. Harfleri sırayla seç. 4. hatada bölüm biter.",
-            bg=THEME["bg"],
-            fg=THEME["mut"],
-            font=(FONT_FAMILY, 10),
-            anchor="w",
-        ).pack(fill="x", pady=(0, 12))
-
-        # Cevap harf kutuları
-        ans_wrap = tk.Frame(self.container, bg=THEME["bg"])
-        ans_wrap.pack(fill="both", expand=True)
-        ans_inner = tk.Frame(ans_wrap, bg=THEME["bg"])
-        ans_inner.place(relx=0.5, rely=0.5, anchor="center")
-
-        self.ans_labels: list[tk.Label] = []
-        slot_w = 34 if len(g["w"]) <= 8 else 28
-        for _ in g["w"]:
-            slot = tk.Frame(ans_inner, bg=THEME["lit"], width=slot_w, height=46)
-            slot.pack(side="left", padx=3)
-            slot.pack_propagate(False)
-            lbl = tk.Label(
-                slot,
-                text="",
-                bg=THEME["bg"],
-                fg=THEME["ink"],
-                font=(FONT_FAMILY, 17 if len(g["w"]) <= 8 else 14, "bold"),
-            )
-            lbl.pack(fill="both", expand=True, pady=(0, 3))
-            self.ans_labels.append(lbl)
-
-        self.lives_lbl = tk.Label(
-            self.container,
-            text="",
-            bg=THEME["bg"],
-            fg=THEME["mut"],
-            font=(FONT_FAMILY, 11, "bold"),
-        )
-        self.lives_lbl.pack(pady=(6, 12))
-
-        # Harf tuşları (5 sütun)
-        keys_frame = tk.Frame(self.container, bg=THEME["bg"])
-        keys_frame.pack(fill="x", pady=(0, 12))
-        for col in range(5):
-            keys_frame.columnconfigure(col, weight=1, uniform="kcol")
-
-        self.word_btns: list[RoundedButton] = []
-        self.word_used: list[bool] = [False] * len(g["L"])
-        for j, ch in enumerate(g["L"]):
-            btn = RoundedButton(
-                keys_frame,
-                ch,
-                command=(lambda idx=j: self._tap_word_btn(idx)),
-                height=54,
-                radius=14,
-                font_size=15,
-            )
-            btn.grid(row=j // 5, column=j % 5, sticky="nsew", padx=4, pady=4)
-            self.word_btns.append(btn)
-
-        ctrl_row = tk.Frame(self.container, bg=THEME["bg"])
-        ctrl_row.pack(fill="x")
-        ctrl_row.columnconfigure(0, weight=1, uniform="wc")
-        ctrl_row.columnconfigure(1, weight=1, uniform="wc")
-
-        self.word_hint_btn = RoundedButton(
-            ctrl_row,
-            f"Harf aç ({self.state.data['hint']})",
-            self._hint_word,
-            height=48,
-            font_size=11,
-        )
-        self.word_hint_btn.grid(row=0, column=0, sticky="ew", padx=(0, 5))
-
-        RoundedButton(
-            ctrl_row,
-            "Yenile",
-            lambda: self.play_word(i),
-            height=48,
-            font_size=11,
-        ).grid(row=0, column=1, sticky="ew", padx=(5, 0))
-
-        self._draw_word()
-
-    def _draw_word(self) -> None:
-        if not self.game:
-            return
-        g = self.game
-        for idx, lbl in enumerate(self.ans_labels):
-            lbl.configure(text=g["w"][idx] if idx < g["pos"] else "")
-        self.lives_lbl.configure(
-            text=f"Kalan hata hakkı: {max(0, 3 - g['miss'])}"
-        )
-
-    def _tap_word_char(self, ch: str) -> None:
-        if not self.game or self.game["over"]:
-            return
-        g = self.game
-        for j, letter in enumerate(g["L"]):
-            if not self.word_used[j] and letter == ch:
-                self._tap_word_btn(j)
-                return
-
-    def _tap_word_btn(self, j: int) -> None:
-        if not self.game or self.game["over"] or self.word_used[j]:
-            return
-        g = self.game
-        if g["L"][j] == g["w"][g["pos"]]:
-            self.word_used[j] = True
-            self.word_btns[j].set_disabled(True)
-            g["pos"] += 1
-            self._beep(400 + g["pos"] * 50, 0.07)
-            self._draw_word()
-            if g["pos"] == len(g["w"]):
-                self._end_game(True)
-        else:
-            g["miss"] += 1
-            self._beep(160, 0.1)
-            self.word_btns[j].flash_bad()
-            self._draw_word()
-            if g["miss"] > 3:
-                self._end_game(False)
-
-    def _hint_word(self) -> None:
-        if not self.game or self.game["over"] or self.state.data["hint"] <= 0:
-            return
-        g = self.game
-        target = g["w"][g["pos"]]
-        j = next(
-            (k for k, ch in enumerate(g["L"]) if not self.word_used[k] and ch == target),
-            -1,
-        )
-        if j < 0:
-            return
-        self.state.data["hint"] -= 1
-        g["used"] = 1
-        self.state.save()
-        self.word_hint_btn.set_text(f"Harf aç ({self.state.data['hint']})")
-        self._tap_word_btn(j)
-
-    # ------------------------------------------------------------------
-    # Bölüm Sonu & Sonuç Ekranı
-    # ------------------------------------------------------------------
-    def _end_game(self, won: bool) -> None:
+    def _end_grid_game(self, won: bool) -> None:
         assert self.game is not None
         g = self.game
         g["over"] = True
@@ -1501,52 +1833,36 @@ class IsilApp:
         stars_earned = 0
         points_earned = 0
         messages: list[str] = []
-        is_word = "w" in g
 
         if won:
-            if is_word:
-                stars_earned = min(
-                    2 if g["used"] else 3,
-                    2 if g["miss"] else 3,
-                    1 if g["miss"] > 2 else 3,
-                )
+            if g["moves"] <= g["par"]:
+                stars_earned = 3
+            elif g["moves"] <= g["par"] + 2:
+                stars_earned = 2
             else:
-                if g["moves"] <= g["par"]:
-                    stars_earned = 3
-                elif g["moves"] <= g["par"] + 2:
-                    stars_earned = 2
-                else:
-                    stars_earned = 1
+                stars_earned = 1
 
             self.state.data["win"] = int(self.state.data.get("win", 0)) + 1
             self.state.data["best"] = max(
                 int(self.state.data.get("best", 0)), self.state.data["win"]
             )
-
-            bonus_part = (
-                len(g["w"]) * 10
-                if is_word
-                else (g["limit"] - g["moves"]) * 10 + (g["left"] * 5 if g["time"] else 0)
-            )
+            bonus_part = (g["limit"] - g["moves"]) * 10 + (g["left"] * 5 if g["time"] else 0)
             points_earned = (
                 stars_earned * 100
                 + bonus_part
                 + min(self.state.data["win"], 10) * 20
             )
-
             key = f"{g['c']}-{g['i']}"
             old = self.state.data["lv"].get(key, {"s": 0, "p": 0})
             self.state.data["lv"][key] = {
                 "s": max(int(old.get("s", 0)), stars_earned),
                 "p": max(int(old.get("p", 0)), points_earned),
             }
-
             day = self.state.data["day"]
             day["w"] += 1
             day["s"] += stars_earned
             if not g["used"]:
                 day["c"] += 1
-
             messages = self.state.collect_rewards()
             for idx, freq in enumerate((523, 659, 784, 1047)):
                 self._beep(freq, 0.16, delay_ms=idx * 90)
@@ -1558,12 +1874,12 @@ class IsilApp:
         snapshot = dict(g)
         self.root.after(
             520,
-            lambda: self._show_result(
+            lambda: self._show_grid_result(
                 my_token, snapshot, won, stars_earned, points_earned, messages
             ),
         )
 
-    def _show_result(
+    def _show_grid_result(
         self,
         expected_token: int,
         g: dict,
@@ -1575,15 +1891,12 @@ class IsilApp:
         if expected_token != self.token:
             return
         c, i = g["c"], g["i"]
-        is_word = "w" in g
         self._clear_screen(back_action=lambda: self.show_levels(c))
 
         tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
 
         if won:
             heading = "Bölüm tamam"
-        elif is_word:
-            heading = "Hakların bitti"
         elif g["time"] and g["left"] <= 0:
             heading = "Süre doldu"
         else:
@@ -1606,21 +1919,14 @@ class IsilApp:
                 fg=THEME["lit"],
                 font=(FONT_FAMILY, 40, "bold"),
             ).pack(pady=(0, 8))
-
-            detail = (
-                f"{g['w']}, {g['miss']} hata"
-                if is_word
-                else f"{g['moves']} hamle"
-            )
             tk.Label(
                 self.container,
-                text=f"{detail}, {points_earned} puan\nKazanma serisi: {self.state.data['win']}",
+                text=f"{g['moves']} hamle, {points_earned} puan\nKazanma serisi: {self.state.data['win']}",
                 bg=THEME["bg"],
                 fg=THEME["mut"],
                 font=(FONT_FAMILY, 11),
                 justify="center",
             ).pack(pady=(0, 12))
-
             for msg in messages:
                 card = self._card_frame(self.container, done=True, pady=(0, 8))
                 tk.Label(
@@ -1634,14 +1940,9 @@ class IsilApp:
                     justify="left",
                 ).pack(fill="x")
         else:
-            tip = (
-                "İpucu cümlesini tekrar oku ve bir daha dene."
-                if is_word
-                else "Kenar ve köşelerden başlayıp kalan deseni oku."
-            )
             tk.Label(
                 self.container,
-                text=tip,
+                text="Kenar ve köşelerden başlayıp kalan deseni oku.",
                 bg=THEME["bg"],
                 fg=THEME["mut"],
                 font=(FONT_FAMILY, 11),
@@ -1654,11 +1955,10 @@ class IsilApp:
         if won:
             if i < LEVELS_PER_CAT - 1:
                 next_fn: Callable[[], None] = lambda: self.play_level(c, i + 1)
-            elif c < 5 and self.state.cat_open(c + 1):
+            elif c < 4 and self.state.cat_open(c + 1):
                 next_fn = lambda: self.play_level(c + 1, 0)
             else:
                 next_fn = self.show_categories
-
             RoundedButton(
                 self.container,
                 "Sonraki bölüm",
@@ -1683,8 +1983,781 @@ class IsilApp:
             height=50,
         ).pack(fill="x")
 
+    # ==================================================================
+    # YENİ KELİME BULMACASI SİSTEMİ (8 Konu • Sonsuz Bölüm • Dinamik Zorluk)
+    # ==================================================================
+
+    # -- Ekran W1: 8 Konu Seçim Ekranı --
+    def show_word_topics(self) -> None:
+        self.state.ensure_daily()
+        self._clear_screen(back_action=self.show_categories)
+        self._header(
+            "Kelime Konuları",
+            self.show_categories,
+            right_text="İstatistikler",
+            right_fn=self.show_word_stats,
+        )
+
+        # Özet bilgi şeridi
+        wstats = self.state.data["word"]["stats"]
+        att = int(wstats.get("attempts", 0))
+        sol = int(wstats.get("solved", 0))
+        acc = int(round((sol / att) * 100)) if att > 0 else 100
+        summary_card = self._card_frame(self.container, accent=THEME["lit"], pady=(0, 10))
+        tk.Label(
+            summary_card,
+            text=(
+                f"★ {self.state.word_stars()} Yıldız   •   "
+                f"{wstats.get('points', 0)} Puan   •   "
+                f"Seri: {wstats.get('streak', 0)}"
+            ),
+            bg=THEME["card"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 10, "bold"),
+            anchor="w",
+        ).pack(fill="x")
+        tk.Label(
+            summary_card,
+            text=f"{sol} bulmaca çözüldü  •  Doğruluk %{acc}  •  İpucu: {self.state.data['hint']}",
+            bg=THEME["card"],
+            fg=THEME["mut"],
+            font=(FONT_FAMILY, 9),
+            anchor="w",
+        ).pack(fill="x", pady=(2, 0))
+
+        scroll = ScrollableFrame(self.container)
+        scroll.pack(fill="both", expand=True)
+
+        for topic in WORD_TOPICS:
+            tid = topic["id"]
+            ts = self.state.topic_state(tid)
+            unlocked_ch = int(ts["unlocked"])
+            completed_ch = int(ts["completed"])
+            pct = self.state.topic_progress_pct(tid)
+            solved_in_ch = self.state.chapter_solved_count(tid, unlocked_ch)
+
+            btn = RoundedButton(
+                scroll.inner,
+                f"{topic['icon']}  {topic['name']}",
+                command=(lambda t_id=tid, ch=unlocked_ch: self.show_word_chapter(t_id, ch)),
+                subtitle=(
+                    f"Bölüm {unlocked_ch} ({solved_in_ch}/10) • "
+                    f"{completed_ch} bölüm bitti • ★ {ts['stars']} • {ts['score']} p"
+                ),
+                badge=f"%{pct}",
+                align="left",
+                height=74,
+                font_size=13,
+                progress=solved_in_ch / PUZZLES_PER_CHAPTER,
+                accent=topic["accent"],
+            )
+            btn.pack(fill="x", pady=(0, 9))
+
+    # -- Ekran W2: Konu İçindeki Ana Bölüm ve 10 Bulmaca --
+    def show_word_chapter(self, topic_id: str, chapter: Optional[int] = None) -> None:
+        topic = WORD_TOPICS_BY_ID[topic_id]
+        ts = self.state.topic_state(topic_id)
+        unlocked = int(ts["unlocked"])
+        if chapter is None or chapter < 1:
+            chapter = unlocked
+        if chapter > unlocked:
+            chapter = unlocked
+
+        words = self.state.ensure_chapter(topic_id, chapter)
+        self._clear_screen(back_action=self.show_word_topics)
+        self._header(
+            f"{topic['icon']} {topic['name']}",
+            self.show_word_topics,
+            right_text="İstatistik",
+            right_fn=self.show_word_stats,
+        )
+
+        # Bölüm seçim şeridi (Bölüm 1..unlocked + sonraki kilitli bölüm)
+        nav_frame = tk.Frame(self.container, bg=THEME["bg"])
+        nav_frame.pack(fill="x", pady=(0, 10))
+
+        # Görüntülenecek bölüm penceresi (en fazla 4 buton + kilitli önizleme)
+        start_ch = max(1, chapter - 2)
+        end_ch = min(unlocked, start_ch + 3)
+        start_ch = max(1, end_ch - 3)
+
+        if start_ch > 1:
+            RoundedButton(
+                nav_frame,
+                "‹",
+                command=(lambda: self.show_word_chapter(topic_id, start_ch - 1)),
+                width=34,
+                height=38,
+                radius=10,
+                font_size=13,
+            ).pack(side="left", padx=(0, 4))
+
+        for ch_num in range(start_ch, end_ch + 1):
+            is_active = ch_num == chapter
+            is_done = bool(ts["rewarded"].get(str(ch_num)))
+            lbl = f"Böl.{ch_num}" + (" ✓" if is_done else "")
+            RoundedButton(
+                nav_frame,
+                lbl,
+                command=(lambda n=ch_num: self.show_word_chapter(topic_id, n)),
+                primary=is_active,
+                width=78,
+                height=38,
+                radius=11,
+                font_size=10,
+                outline_override=topic["accent"] if (is_done and not is_active) else None,
+            ).pack(side="left", padx=(0, 5))
+
+        # Sonraki kilitli sonsuz bölüm önizlemesi
+        next_locked = unlocked + 1
+        RoundedButton(
+            nav_frame,
+            f"🔒 Böl.{next_locked}",
+            disabled=True,
+            width=84,
+            height=38,
+            radius=11,
+            font_size=10,
+        ).pack(side="left")
+
+        # Bölüm özet kartı
+        _td, _tl, tier_label, tier_lvl = chapter_profile(chapter)
+        tier_color = DIFF_LABELS[tier_lvl][1]
+        solved_cnt = self.state.chapter_solved_count(topic_id, chapter)
+        ch_stars = self.state.chapter_stars(topic_id, chapter)
+        lens = [topic["by_word"][w]["len"] for w in words]
+        min_l, max_l = min(lens), max(lens)
+
+        info_card = self._card_frame(self.container, accent=topic["accent"], pady=(0, 10))
+        top_r = tk.Frame(info_card, bg=THEME["card"])
+        top_r.pack(fill="x")
+        tk.Label(
+            top_r,
+            text=f"Bölüm {chapter}  •  {solved_cnt}/{PUZZLES_PER_CHAPTER} Bulmaca",
+            bg=THEME["card"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 12, "bold"),
+            anchor="w",
+        ).pack(side="left")
+        tk.Label(
+            top_r,
+            text=f"★ {ch_stars}/30",
+            bg=THEME["card"],
+            fg=THEME["lit"],
+            font=(FONT_FAMILY, 11, "bold"),
+            anchor="e",
+        ).pack(side="right")
+
+        meta_r = tk.Frame(info_card, bg=THEME["card"])
+        meta_r.pack(fill="x", pady=(6, 0))
+        self._pill(meta_r, f"Zorluk: {tier_label}", fg=tier_color, bg=THEME["bg"])
+        self._pill(meta_r, f"{min_l}–{max_l} harf", fg=THEME["ink"], bg=THEME["bg"])
+        self._pill(meta_r, f"Ödül: +3 ipucu", fg=THEME["teal"], bg=THEME["bg"])
+
+        # Bölüm ilerleme çubuğu
+        bar_bg = tk.Canvas(info_card, height=8, bg=THEME["card"], highlightthickness=0)
+        bar_bg.pack(fill="x", pady=(8, 0))
+
+        def _draw_ch_bar(_e=None) -> None:
+            bar_bg.delete("all")
+            bw = max(bar_bg.winfo_width(), 40)
+            draw_rounded_rect(bar_bg, 0, 1, bw, 7, r=3, fill="#2e3b63", outline="")
+            if solved_cnt > 0:
+                fw = max(10, bw * (solved_cnt / PUZZLES_PER_CHAPTER))
+                draw_rounded_rect(bar_bg, 0, 1, fw, 7, r=3, fill=topic["accent"], outline="")
+
+        bar_bg.bind("<Configure>", _draw_ch_bar)
+
+        # 10 Bulmaca Izgarası (2 satır × 5 sütun)
+        grid = tk.Frame(self.container, bg=THEME["bg"])
+        grid.pack(fill="x", pady=(4, 10))
+        for col in range(5):
+            grid.columnconfigure(col, weight=1, uniform="wpcol")
+
+        next_unsolved_slot: Optional[int] = None
+        for slot in range(PUZZLES_PER_CHAPTER):
+            rec = ts["solved"].get(f"{chapter}-{slot}")
+            is_open = self.state.is_puzzle_unlocked(topic_id, chapter, slot)
+            w_len = topic["by_word"][words[slot]]["len"]
+
+            if is_open and rec is None and next_unsolved_slot is None:
+                next_unsolved_slot = slot
+
+            if rec:
+                sub = "★" * int(rec["s"])
+                sub_col = THEME["lit"]
+                title_txt = str(slot + 1)
+                outline = None
+            elif is_open:
+                sub = f"{w_len} harf"
+                sub_col = topic["accent"]
+                title_txt = str(slot + 1)
+                outline = topic["accent"] if slot == next_unsolved_slot else None
+            else:
+                sub = "Kilitli"
+                sub_col = "#495378"
+                title_txt = f"🔒 {slot + 1}"
+                outline = None
+
+            btn = RoundedButton(
+                grid,
+                title_txt,
+                command=(lambda s=slot: self.play_word_puzzle(topic_id, chapter, s)),
+                subtitle=sub,
+                disabled=not is_open,
+                height=72,
+                radius=14,
+                font_size=13,
+                sub_fg_override=sub_col,
+                outline_override=outline,
+            )
+            btn.grid(row=slot // 5, column=slot % 5, sticky="nsew", padx=4, pady=5)
+
+        tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
+
+        # Hızlı devam et veya sonraki bölüme geç butonu
+        if next_unsolved_slot is not None:
+            RoundedButton(
+                self.container,
+                f"Bulmaca {next_unsolved_slot + 1}'i Oyna",
+                command=(lambda s=next_unsolved_slot: self.play_word_puzzle(topic_id, chapter, s)),
+                primary=True,
+                height=54,
+                font_size=14,
+            ).pack(fill="x", pady=(0, 8))
+        elif unlocked > chapter:
+            RoundedButton(
+                self.container,
+                f"Bölüm {chapter + 1}'e Geç →",
+                command=(lambda: self.show_word_chapter(topic_id, chapter + 1)),
+                primary=True,
+                height=54,
+                font_size=14,
+            ).pack(fill="x", pady=(0, 8))
+
+        tk.Label(
+            self.container,
+            text="Her 10 bulmaca tamamlandığında yeni bölüm otomatik açılır.",
+            bg=THEME["bg"],
+            fg=THEME["mut"],
+            font=(FONT_FAMILY, 9),
+        ).pack()
+
+    # -- Ekran W3: Kelime Bulmacası Oynanışı --
+    def play_word_puzzle(self, topic_id: str, chapter: int, slot: int) -> None:
+        topic = WORD_TOPICS_BY_ID[topic_id]
+        words = self.state.ensure_chapter(topic_id, chapter)
+        entry = topic["by_word"][words[slot]]
+        g = build_word_puzzle(topic_id, chapter, slot, entry)
+
+        self._clear_screen(back_action=lambda: self.show_word_chapter(topic_id, chapter))
+        self.game = g
+
+        self._header(
+            f"{topic['name']} • Böl.{chapter} ({slot + 1}/10)",
+            lambda: self.show_word_chapter(topic_id, chapter),
+        )
+
+        # Rozetler: Zorluk, Harf Sayısı, Aktif Seri
+        badge_row = tk.Frame(self.container, bg=THEME["bg"])
+        badge_row.pack(fill="x", pady=(0, 8))
+        d_name, d_col = DIFF_LABELS[entry["d"]]
+        self._pill(badge_row, f"Zorluk: {d_name}", fg=d_col, bg=THEME["card"])
+        len_lbl = "10+ harf" if entry["len"] >= 10 else f"{entry['len']} harf"
+        self._pill(badge_row, f"{entry['len']} harf ({len_lbl})", fg=THEME["ink"], bg=THEME["card"])
+        cur_streak = int(self.state.data["word"]["stats"].get("streak", 0))
+        if cur_streak >= 2:
+            self._pill(
+                badge_row,
+                f"🔥 {cur_streak} Seri (+{min(cur_streak + 1, 10) * 25}p)",
+                fg=THEME["lit"],
+                bg=THEME["card"],
+            )
+
+        # Düşündürücü ipucu kartı
+        clue_card = self._card_frame(self.container, accent=topic["accent"], pady=(0, 8))
+        tk.Label(
+            clue_card,
+            text=g["clue"],
+            bg=THEME["card"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 12),
+            wraplength=370,
+            justify="left",
+            anchor="w",
+        ).pack(fill="x")
+
+        tk.Label(
+            self.container,
+            text="Harfleri sırayla seç veya klavyeden yaz. İpucusuz ve hatasız: ★★★",
+            bg=THEME["bg"],
+            fg=THEME["mut"],
+            font=(FONT_FAMILY, 9),
+            anchor="w",
+        ).pack(fill="x", pady=(0, 8))
+
+        # Cevap kutuları (5'ten 12 harfe kadar uyumlu)
+        ans_wrap = tk.Frame(self.container, bg=THEME["bg"])
+        ans_wrap.pack(fill="both", expand=True)
+        ans_inner = tk.Frame(ans_wrap, bg=THEME["bg"])
+        ans_inner.place(relx=0.5, rely=0.5, anchor="center")
+
+        wlen = len(g["w"])
+        slot_w = 36 if wlen <= 7 else (31 if wlen <= 9 else (27 if wlen <= 11 else 25))
+        slot_fs = 17 if wlen <= 7 else (15 if wlen <= 9 else 13)
+        self.ans_labels: list[tk.Label] = []
+        for _ in g["w"]:
+            box = tk.Frame(ans_inner, bg=topic["accent"], width=slot_w, height=46)
+            box.pack(side="left", padx=2)
+            box.pack_propagate(False)
+            lbl = tk.Label(
+                box,
+                text="",
+                bg=THEME["bg"],
+                fg=THEME["ink"],
+                font=(FONT_FAMILY, slot_fs, "bold"),
+            )
+            lbl.pack(fill="both", expand=True, pady=(0, 3))
+            self.ans_labels.append(lbl)
+
+        self.lives_lbl = tk.Label(
+            self.container,
+            text="",
+            bg=THEME["bg"],
+            fg=THEME["mut"],
+            font=(FONT_FAMILY, 11, "bold"),
+        )
+        self.lives_lbl.pack(pady=(4, 10))
+
+        # Harf tuşları (5 sütunlu ızgara)
+        keys_frame = tk.Frame(self.container, bg=THEME["bg"])
+        keys_frame.pack(fill="x", pady=(0, 12))
+        for col in range(5):
+            keys_frame.columnconfigure(col, weight=1, uniform="kcol")
+
+        self.word_btns: list[RoundedButton] = []
+        self.word_used: list[bool] = [False] * len(g["L"])
+        for j, ch in enumerate(g["L"]):
+            btn = RoundedButton(
+                keys_frame,
+                ch,
+                command=(lambda idx=j: self._tap_word_btn(idx)),
+                height=52,
+                radius=13,
+                font_size=15,
+            )
+            btn.grid(row=j // 5, column=j % 5, sticky="nsew", padx=4, pady=4)
+            self.word_btns.append(btn)
+
+        # Kontroller
+        ctrl_row = tk.Frame(self.container, bg=THEME["bg"])
+        ctrl_row.pack(fill="x")
+        ctrl_row.columnconfigure(0, weight=1, uniform="wc")
+        ctrl_row.columnconfigure(1, weight=1, uniform="wc")
+
+        self.word_hint_btn = RoundedButton(
+            ctrl_row,
+            self._word_hint_label(),
+            self._hint_word,
+            disabled=not self._can_use_word_hint(),
+            height=48,
+            font_size=11,
+        )
+        self.word_hint_btn.grid(row=0, column=0, sticky="ew", padx=(0, 5))
+
+        RoundedButton(
+            ctrl_row,
+            "Yenile",
+            lambda: self.play_word_puzzle(topic_id, chapter, slot),
+            height=48,
+            font_size=11,
+        ).grid(row=0, column=1, sticky="ew", padx=(5, 0))
+
+        self._draw_word()
+
+    def _can_use_word_hint(self) -> bool:
+        if int(self.state.data.get("hint", 0)) > 0:
+            return True
+        return int(self.state.data["word"]["stats"].get("points", 0)) >= HINT_POINT_COST
+
+    def _word_hint_label(self) -> str:
+        h = int(self.state.data.get("hint", 0))
+        if h > 0:
+            return f"Harf aç ({h} ipucu)"
+        pts = int(self.state.data["word"]["stats"].get("points", 0))
+        if pts >= HINT_POINT_COST:
+            return f"Harf aç ({HINT_POINT_COST}p)"
+        return f"İpucu yok ({HINT_POINT_COST}p)"
+
+    def _draw_word(self) -> None:
+        if not self.game:
+            return
+        g = self.game
+        for idx, lbl in enumerate(self.ans_labels):
+            lbl.configure(text=g["w"][idx] if idx < g["pos"] else "")
+        rem = max(0, 3 - g["miss"])
+        hearts = "♥ " * rem + "♡ " * (3 - rem)
+        self.lives_lbl.configure(
+            text=f"{hearts.strip()}   •   Kalan hata hakkı: {rem}",
+            fg=THEME["bad"] if rem == 0 else THEME["mut"],
+        )
+
+    def _tap_word_char(self, ch: str) -> None:
+        if not self.game or self.game["over"]:
+            return
+        g = self.game
+        for j, letter in enumerate(g["L"]):
+            if not self.word_used[j] and letter == ch:
+                self._tap_word_btn(j)
+                return
+
+    def _tap_word_btn(self, j: int) -> None:
+        if not self.game or self.game["over"] or self.word_used[j]:
+            return
+        g = self.game
+        if g["L"][j] == g["w"][g["pos"]]:
+            self.word_used[j] = True
+            self.word_btns[j].set_disabled(True)
+            g["pos"] += 1
+            self._beep(400 + g["pos"] * 45, 0.07)
+            self._draw_word()
+            if g["pos"] == len(g["w"]):
+                self._end_word_puzzle(True)
+        else:
+            g["miss"] += 1
+            self._beep(160, 0.1)
+            self.word_btns[j].flash_bad()
+            self._draw_word()
+            if g["miss"] > 3:
+                self._end_word_puzzle(False)
+
+    def _hint_word(self) -> None:
+        if not self.game or self.game["over"] or not self._can_use_word_hint():
+            return
+        g = self.game
+        target = g["w"][g["pos"]]
+        j = next(
+            (k for k, ch in enumerate(g["L"]) if not self.word_used[k] and ch == target),
+            -1,
+        )
+        if j < 0:
+            return
+        if int(self.state.data.get("hint", 0)) > 0:
+            self.state.data["hint"] -= 1
+        else:
+            self.state.data["word"]["stats"]["points"] -= HINT_POINT_COST
+        g["used"] += 1
+        self.state.save()
+        self.word_hint_btn.set_text(self._word_hint_label())
+        self.word_hint_btn.set_disabled(not self._can_use_word_hint())
+        self._tap_word_btn(j)
+
+    def _end_word_puzzle(self, won: bool) -> None:
+        assert self.game is not None
+        g = self.game
+        g["over"] = True
+        my_token = self.token
+
+        res = self.state.record_word_result(
+            topic_id=g["topic_id"],
+            chapter=g["chapter"],
+            slot=g["slot"],
+            word_entry=g["entry"],
+            won=won,
+            miss=g["miss"],
+            used_hints=g["used"],
+        )
+
+        if won:
+            notes = (523, 659, 784, 1047, 1319) if res["chapter_completed"] else (523, 659, 784, 1047)
+            for idx, freq in enumerate(notes):
+                self._beep(freq, 0.15, delay_ms=idx * 85)
+        else:
+            self._beep(160, 0.28)
+
+        snapshot = dict(g)
+        self.root.after(
+            480,
+            lambda: self._show_word_result(my_token, snapshot, won, res),
+        )
+
+    def _show_word_result(
+        self, expected_token: int, g: dict, won: bool, res: dict
+    ) -> None:
+        if expected_token != self.token:
+            return
+        tid = g["topic_id"]
+        ch = g["chapter"]
+        slot = g["slot"]
+        topic = WORD_TOPICS_BY_ID[tid]
+
+        self._clear_screen(back_action=lambda: self.show_word_chapter(tid, ch))
+
+        tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
+
+        if won and res["chapter_completed"]:
+            heading = f"🏆 Bölüm {ch} Tamamlandı!"
+            head_col = THEME["lit"]
+        elif won:
+            heading = "Bulmaca Tamam!"
+            head_col = THEME["ink"]
+        else:
+            heading = "Hakların Bitti"
+            head_col = THEME["bad"]
+
+        tk.Label(
+            self.container,
+            text=heading,
+            bg=THEME["bg"],
+            fg=head_col,
+            font=(FONT_FAMILY, 22, "bold"),
+        ).pack(pady=(0, 6))
+
+        if won:
+            # Animasyonlu yıldız gösterimi
+            star_lbl = tk.Label(
+                self.container,
+                text="☆ ☆ ☆",
+                bg=THEME["bg"],
+                fg=THEME["lit"],
+                font=(FONT_FAMILY, 38, "bold"),
+            )
+            star_lbl.pack(pady=(0, 8))
+            my_tok = self.token
+
+            def _reveal(k: int) -> None:
+                if my_tok == self.token and star_lbl.winfo_exists():
+                    s_txt = " ".join("★" if j < k else "☆" for j in range(3))
+                    star_lbl.configure(text=s_txt)
+
+            for k in range(1, res["stars"] + 1):
+                self.root.after(k * 160, lambda n=k: _reveal(n))
+
+            tk.Label(
+                self.container,
+                text=g["w"],
+                bg=THEME["bg"],
+                fg=topic["accent"],
+                font=(FONT_FAMILY, 20, "bold"),
+            ).pack(pady=(0, 4))
+
+            detail = (
+                f"{g['miss']} hata  •  +{res['points']} puan"
+                + (f" (Seri bonusu: +{res['streak_bonus']})" if res["streak"] >= 2 else "")
+                + f"\nAktif kelime serisi: {res['streak']}"
+            )
+            tk.Label(
+                self.container,
+                text=detail,
+                bg=THEME["bg"],
+                fg=THEME["mut"],
+                font=(FONT_FAMILY, 10),
+                justify="center",
+            ).pack(pady=(0, 10))
+
+            # 10/10 Bölüm tamamlama ödül kutusu
+            if res["chapter_completed"]:
+                ch_stars = self.state.chapter_stars(tid, ch)
+                rew_card = self._card_frame(self.container, accent=THEME["lit"], pady=(0, 10))
+                tk.Label(
+                    rew_card,
+                    text=f"✨ {topic['name']} — Bölüm {ch} Ödülü!",
+                    bg=THEME["card"],
+                    fg=THEME["lit"],
+                    font=(FONT_FAMILY, 12, "bold"),
+                    anchor="w",
+                ).pack(fill="x")
+                tk.Label(
+                    rew_card,
+                    text=(
+                        f"Bölüm yıldızı: ★ {ch_stars}/30\n"
+                        f"+{res['chapter_bonus_hints']} İpucu   •   "
+                        f"+{res['chapter_bonus_pts']} Bonus Puan\n"
+                        f"🔓 Bölüm {res['next_chapter']} kilidi açıldı!"
+                    ),
+                    bg=THEME["card"],
+                    fg=THEME["ink"],
+                    font=(FONT_FAMILY, 10),
+                    justify="left",
+                    anchor="w",
+                ).pack(fill="x", pady=(4, 0))
+
+            for msg in res["messages"]:
+                card = self._card_frame(self.container, done=True, pady=(0, 6))
+                tk.Label(
+                    card,
+                    text=msg,
+                    bg=THEME["card"],
+                    fg=THEME["ink"],
+                    font=(FONT_FAMILY, 10, "bold"),
+                    anchor="w",
+                    wraplength=360,
+                    justify="left",
+                ).pack(fill="x")
+        else:
+            tk.Label(
+                self.container,
+                text="İpucu cümlesini dikkatle tekrar oku ve yeniden dene.\n(Yanlış denemede kelime serisi sıfırlanır.)",
+                bg=THEME["bg"],
+                fg=THEME["mut"],
+                font=(FONT_FAMILY, 10),
+                wraplength=360,
+                justify="center",
+            ).pack(pady=(6, 12))
+
+        tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
+
+        if won:
+            if res["chapter_completed"] and res["next_chapter"]:
+                next_ch = res["next_chapter"]
+                RoundedButton(
+                    self.container,
+                    f"Bölüm {next_ch}'e Geç →",
+                    command=(lambda: self.play_word_puzzle(tid, next_ch, 0)),
+                    primary=True,
+                    height=54,
+                    font_size=14,
+                ).pack(fill="x", pady=(0, 10))
+            elif slot < PUZZLES_PER_CHAPTER - 1:
+                RoundedButton(
+                    self.container,
+                    f"Sonraki Bulmaca ({slot + 2}/10)",
+                    command=(lambda: self.play_word_puzzle(tid, ch, slot + 1)),
+                    primary=True,
+                    height=54,
+                    font_size=14,
+                ).pack(fill="x", pady=(0, 10))
+            else:
+                RoundedButton(
+                    self.container,
+                    f"Bölüm {ch + 1}'e Geç →",
+                    command=(lambda: self.show_word_chapter(tid, ch + 1)),
+                    primary=True,
+                    height=54,
+                    font_size=14,
+                ).pack(fill="x", pady=(0, 10))
+
+        RoundedButton(
+            self.container,
+            "Tekrar oyna",
+            command=(lambda: self.play_word_puzzle(tid, ch, slot)),
+            primary=not won,
+            height=50,
+        ).pack(fill="x", pady=(0, 10))
+
+        RoundedButton(
+            self.container,
+            f"Bölüm {ch} Listesi",
+            command=(lambda: self.show_word_chapter(tid, ch)),
+            height=48,
+        ).pack(fill="x")
+
+    # -- Ekran W4: Kelime İstatistikleri --
+    def show_word_stats(self) -> None:
+        self._clear_screen(back_action=self.show_word_topics)
+        self._header("Kelime İstatistikleri", self.show_word_topics)
+
+        scroll = ScrollableFrame(self.container)
+        scroll.pack(fill="both", expand=True)
+
+        wstats = self.state.data["word"]["stats"]
+        solved = int(wstats.get("solved", 0))
+        attempts = int(wstats.get("attempts", 0))
+        acc = int(round((solved / attempts) * 100)) if attempts > 0 else 100
+
+        # KPI 2x3 kart ızgarası
+        kpi_grid = tk.Frame(scroll.inner, bg=THEME["bg"])
+        kpi_grid.pack(fill="x", pady=(0, 12))
+        for col in range(2):
+            kpi_grid.columnconfigure(col, weight=1, uniform="kpi")
+
+        kpis = [
+            ("Çözülen Kelime", str(solved), THEME["teal"]),
+            ("Kazanılan Yıldız", f"★ {self.state.word_stars()}", THEME["lit"]),
+            ("Doğru Cevap Oranı", f"%{acc}", "#7cc4ff"),
+            ("En Uzun Seri", f"🔥 {wstats.get('best_streak', 0)}", "#ff9f68"),
+            ("Kelime Puanı", str(wstats.get("points", 0)), "#b9a1ff"),
+            ("Biten Bölüm", str(wstats.get("chapters_done", 0)), "#ff8fa3"),
+        ]
+        for idx, (label, val, col) in enumerate(kpis):
+            cell = tk.Frame(kpi_grid, bg=THEME["border"])
+            cell.grid(row=idx // 2, column=idx % 2, sticky="nsew", padx=4, pady=4)
+            inner = tk.Frame(cell, bg=THEME["card"], padx=12, pady=10)
+            inner.pack(fill="both", expand=True, padx=1, pady=1)
+            tk.Label(
+                inner, text=val, bg=THEME["card"], fg=col, font=(FONT_FAMILY, 16, "bold"), anchor="w"
+            ).pack(fill="x")
+            tk.Label(
+                inner, text=label, bg=THEME["card"], fg=THEME["mut"], font=(FONT_FAMILY, 9), anchor="w"
+            ).pack(fill="x", pady=(2, 0))
+
+        tk.Label(
+            scroll.inner,
+            text="Kategori Bazlı İlerleme",
+            bg=THEME["bg"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 14, "bold"),
+            anchor="w",
+        ).pack(fill="x", pady=(6, 8))
+
+        for topic in WORD_TOPICS:
+            tid = topic["id"]
+            ts = self.state.topic_state(tid)
+            unlocked = int(ts["unlocked"])
+            done_in_cur = self.state.chapter_solved_count(tid, unlocked)
+            total_sol = len(ts["solved"])
+            pct = self.state.topic_progress_pct(tid)
+
+            card = self._card_frame(scroll.inner, accent=topic["accent"], pady=(0, 8))
+            row = tk.Frame(card, bg=THEME["card"])
+            row.pack(fill="x")
+            tk.Label(
+                row,
+                text=f"{topic['icon']}  {topic['name']}",
+                bg=THEME["card"],
+                fg=THEME["ink"],
+                font=(FONT_FAMILY, 11, "bold"),
+                anchor="w",
+            ).pack(side="left")
+            tk.Label(
+                row,
+                text=f"Bölüm {unlocked} (%{pct})",
+                bg=THEME["card"],
+                fg=topic["accent"],
+                font=(FONT_FAMILY, 10, "bold"),
+                anchor="e",
+            ).pack(side="right")
+
+            tk.Label(
+                card,
+                text=(
+                    f"{total_sol} bulmaca çözüldü  •  {ts['completed']} bölüm bitti  •  "
+                    f"★ {ts['stars']}  •  {ts['score']} puan"
+                ),
+                bg=THEME["card"],
+                fg=THEME["mut"],
+                font=(FONT_FAMILY, 9),
+                anchor="w",
+            ).pack(fill="x", pady=(3, 0))
+
+            bar = tk.Canvas(card, height=6, bg=THEME["card"], highlightthickness=0)
+            bar.pack(fill="x", pady=(6, 0))
+
+            def _make_drawer(cv=bar, cnt=done_in_cur, color=topic["accent"]):
+                def _draw(_e=None) -> None:
+                    cv.delete("all")
+                    bw = max(cv.winfo_width(), 40)
+                    draw_rounded_rect(cv, 0, 0, bw, 6, r=3, fill="#2e3b63", outline="")
+                    if cnt > 0:
+                        draw_rounded_rect(
+                            cv, 0, 0, max(8, bw * cnt / PUZZLES_PER_CHAPTER), 6, r=3, fill=color, outline=""
+                        )
+                return _draw
+
+            bar.bind("<Configure>", _make_drawer())
+
     # ------------------------------------------------------------------
-    # Ekran 5: Görevler ve Başarımlar
+    # Ekran 5: Görevler ve Başarımlar (Mevcut Sistem Korundu)
     # ------------------------------------------------------------------
     def show_tasks(self) -> None:
         self.state.ensure_daily()

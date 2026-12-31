@@ -1,61 +1,613 @@
 {
-  "version": 2,
+  "version": 3,
   "topics": [
     {
       "id": "matematik",
       "name": "Matematik",
       "icon": "π",
       "accent": "#7cc4ff",
-      "desc": "Sayılar, geometri, analiz ve soyut yapılar",
+      "desc": "Aritmetik, geometri, cebir, analiz, olasılık ve mantık",
       "words": [
-        {"w": "NOKTA", "d": 1, "c": "Boyutsuz kabul edilen en temel geometrik konum."},
-        {"w": "DOĞRU", "d": 1, "c": "İki yönde de sonsuza uzanan, eğriliği olmayan geometrik çizgi."},
-        {"w": "KESİR", "d": 1, "c": "Bir bütünün eş parçalarından kaçının alındığını pay ve payda ile gösterir."},
-        {"w": "RAKAM", "d": 1, "c": "Sayıları yazmak için kullanılan sıfırdan dokuza kadarki işaretlerin her biri."},
-        {"w": "ÜÇGEN", "d": 1, "c": "İç açılarının toplamı her zaman 180 derece olan en az kenarlı çokgen."},
-        {"w": "DAİRE", "d": 1, "c": "Merkeze eşit uzaklıktaki noktaların sınırladığı içi dolu düzlemsel alan."},
-        {"w": "ÇEVRE", "d": 1, "c": "Kapalı bir geometrik şeklin dış sınırlarının toplam uzunluğu."},
-        {"w": "HACİM", "d": 1, "c": "Üç boyutlu bir cismin uzayda kapladığı yerin ölçüsü."},
-        {"w": "TOPLAM", "d": 1, "c": "Birden fazla niceliğin bir araya getirilmesiyle elde edilen sonuç."},
-        {"w": "ÇEMBER", "d": 1, "c": "Sabit bir merkeze aynı mesafede bulunan noktaların oluşturduğu kapalı eğri."},
-        {"w": "ORANTI", "d": 1, "c": "İki veya daha fazla oranın birbirine eşit olduğunu gösteren bağıntı."},
-
-        {"w": "EKSEN", "d": 2, "c": "Bir şeklin simetrisini ya da koordinat düzleminin yönünü belirleyen çizgi."},
-        {"w": "YÜZDE", "d": 2, "c": "Bir büyüklüğün yüz eş parçaya göre ifade edilen payı."},
-        {"w": "ÇARPIM", "d": 2, "c": "İki ya da daha çok sayının katlanarak birleştirilmesiyle bulunan değer."},
-        {"w": "DÜZLEM", "d": 2, "c": "Eni ve boyu sınırsız, kalınlığı olmayan iki boyutlu yüzey."},
-        {"w": "GRAFİK", "d": 2, "c": "Sayısal verilerin veya bağıntıların çizgilerle görsel olarak temsil edilmesi."},
-        {"w": "ÇOKGEN", "d": 2, "c": "En az üç doğru parçasının uç uca eklenmesiyle oluşan kapalı şekil."},
-        {"w": "BEŞGEN", "d": 2, "c": "İç açıları toplamı 540 derece olan kapalı geometrik figür."},
-        {"w": "YARIÇAP", "d": 2, "c": "Bir çemberin merkezini üzerindeki herhangi bir noktaya bağlayan uzunluk."},
-        {"w": "KÖŞEGEN", "d": 2, "c": "Bir çokgende ardışık olmayan iki köşeyi birleştiren doğru parçası."},
-        {"w": "DENKLEM", "d": 2, "c": "İçinde bilinmeyen barındıran ve ancak belirli değerler için sağlanan eşitlik."},
-        {"w": "KAREKÖK", "d": 2, "c": "Kendisiyle çarpıldığında verilen sayıyı üreten pozitif değer."},
-
-        {"w": "TÜREV", "d": 3, "c": "Bir fonksiyonun anlık değişim hızını ve teğetinin eğimini veren işlem."},
-        {"w": "ELİPS", "d": 3, "c": "İki odak noktasına uzaklıklarının toplamı sabit kalan noktaların oluşturduğu eğri."},
-        {"w": "TEĞET", "d": 3, "c": "Bir eğriye yalnızca tek bir noktada dokunup kesmeden geçen doğru."},
-        {"w": "VEKTÖR", "d": 3, "c": "Yalnızca büyüklüğüyle değil, doğrultusu ve yönüyle de tanımlanan nicelik."},
-        {"w": "MATRİS", "d": 3, "c": "Sayıların satır ve sütunlar hâlinde düzenlendiği dikdörtgen tablo."},
-        {"w": "TEOREM", "d": 3, "c": "Aksiyomlardan yola çıkılarak mantıksal kanıtla doğruluğu gösterilen önerme."},
-        {"w": "PARABOL", "d": 3, "c": "İkinci dereceden bir fonksiyonun koordinat düzleminde çizdiği simetrik eğri."},
-        {"w": "POLİNOM", "d": 3, "c": "Değişkenin doğal sayı kuvvetleri ve sabit katsayılarının toplamından oluşan ifade."},
-        {"w": "İNTEGRAL", "d": 3, "c": "Bir eğrinin altında kalan alanı ve birikimli değişimi hesaplayan analiz işlemi."},
-        {"w": "OLASILIK", "d": 3, "c": "Rastgele bir olayın gerçekleşme şansını sıfır ile bir arasında ölçen dal."},
-        {"w": "FONKSİYON", "d": 3, "c": "Tanım kümesindeki her elemanı değer kümesinde tek bir elemana eşleyen kural."},
-
-        {"w": "ASİMPTOT", "d": 4, "c": "Bir eğrinin sonsuza giderken giderek yaklaştığı ancak hiç kesmediği doğru."},
-        {"w": "HİPERBOL", "d": 4, "c": "İki odağa olan uzaklıklarının farkı sabit kalan noktaların iki kollu eğrisi."},
-        {"w": "LOGARİTMA", "d": 4, "c": "Belirli bir tabanın hangi kuvvete yükseltildiğinde verilen sayıyı üreteceğini bulur."},
-        {"w": "HİPOTENÜS", "d": 4, "c": "Dik bir üçgende doksan derecelik açının tam karşısında yer alan en uzun kenar."},
-        {"w": "KOORDİNAT", "d": 4, "c": "Bir noktanın uzaydaki yerini sıralı sayılarla kesin biçimde tarif eden değerler."},
-        {"w": "EKSTREMUM", "d": 4, "c": "Bir fonksiyonun yerel en büyük ya da en küçük değerine ulaştığı kritik nokta."},
-        {"w": "ARİTMETİK", "d": 4, "c": "Sayıların temel özelliklerini ve dört işlem kurallarını inceleyen klasik dal."},
-        {"w": "EŞİTSİZLİK", "d": 4, "c": "İki ifadenin büyüklük ya da küçüklük bakımından karşılaştırıldığı bağıntı."},
-        {"w": "PERMÜTASYON", "d": 4, "c": "Elemanların sıralamasının önemli olduğu farklı diziliş sayısını hesaplar."},
-        {"w": "KOMBİNASYON", "d": 4, "c": "Sıralamaya bakılmaksızın bir kümeden yapılabilecek farklı seçimleri sayar."},
-        {"w": "DETERMİNANT", "d": 4, "c": "Bir kare matrisin tersinin alınıp alınamayacağını belirleyen özel skaler değer."},
-        {"w": "TRİGONOMETRİ", "d": 4, "c": "Üçgenlerin açıları ile kenar uzunlukları arasındaki sinüs ve kosinüs bağıntılarını inceler."}
+        {
+          "w": "NOKTA",
+          "d": 1,
+          "s": "geometri",
+          "c": "Boyutsuz kabul edilen en temel geometrik konum."
+        },
+        {
+          "w": "DOĞRU",
+          "d": 1,
+          "s": "geometri",
+          "c": "İki yönde de sonsuza uzanan, eğriliği olmayan çizgi."
+        },
+        {
+          "w": "KESİR",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Bir bütünün eş parçalarından kaçının alındığını pay ve payda ile gösterir."
+        },
+        {
+          "w": "RAKAM",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Sayıları yazmak için kullanılan sıfırdan dokuza kadarki işaretlerin her biri."
+        },
+        {
+          "w": "ÜÇGEN",
+          "d": 1,
+          "s": "geometri",
+          "c": "İç açılarının toplamı 180 derece olan en az kenarlı çokgen."
+        },
+        {
+          "w": "DAİRE",
+          "d": 1,
+          "s": "geometri",
+          "c": "Merkeze eşit uzaklıktaki noktaların sınırladığı içi dolu düzlemsel alan."
+        },
+        {
+          "w": "ÇEVRE",
+          "d": 1,
+          "s": "geometri",
+          "c": "Kapalı bir geometrik şeklin dış sınırlarının toplam uzunluğu."
+        },
+        {
+          "w": "HACİM",
+          "d": 1,
+          "s": "geometri",
+          "c": "Üç boyutlu bir cismin uzayda kapladığı yerin ölçüsü."
+        },
+        {
+          "w": "BÖLÜM",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Bir sayının başka bir sayıya bölünmesiyle elde edilen ana sonuç."
+        },
+        {
+          "w": "KALAN",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Tam bölünmeyen bir bölme işleminde bölünenden geriye artan pozitif değer."
+        },
+        {
+          "w": "TABAN",
+          "d": 1,
+          "s": "cebir",
+          "c": "Üslü bir ifadede kendisiyle çarpılan alttaki temel sayı."
+        },
+        {
+          "w": "BİRİM",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Ölçümlerde standart kıyaslama temeli olarak alınan tekil büyüklük."
+        },
+        {
+          "w": "KENAR",
+          "d": 1,
+          "s": "geometri",
+          "c": "Çokgenlerin sınırını oluşturan doğru parçalarından her biri."
+        },
+        {
+          "w": "DİKEY",
+          "d": 1,
+          "s": "geometri",
+          "c": "Yatay eksenle doksan derecelik açı yapan doğrultu."
+        },
+        {
+          "w": "YATAY",
+          "d": 1,
+          "s": "geometri",
+          "c": "Ufuk çizgisine paralel uzanan doğrultu."
+        },
+        {
+          "w": "SIFIR",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Toplamada etkisiz, çarpmada yutan eleman olan özel sayı."
+        },
+        {
+          "w": "ÇIKTI",
+          "d": 1,
+          "s": "mantik",
+          "c": "Bir kural ya da işlem uygulandıktan sonra elde edilen sonuç değeri."
+        },
+        {
+          "w": "TOPLAM",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Birden fazla niceliğin bir araya getirilmesiyle oluşan sonuç."
+        },
+        {
+          "w": "ÇEMBER",
+          "d": 1,
+          "s": "geometri",
+          "c": "Sabit bir merkeze aynı mesafede bulunan noktaların kapalı eğrisi."
+        },
+        {
+          "w": "ORANTI",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "İki veya daha fazla oranın birbirine eşit olduğunu gösteren bağıntı."
+        },
+        {
+          "w": "ÇARPIM",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "İki ya da daha çok sayının katlanarak birleştirilmesiyle bulunan değer."
+        },
+        {
+          "w": "KUVVET",
+          "d": 1,
+          "s": "cebir",
+          "c": "Bir sayının kendisiyle kaç kez çarpılacağını belirten üs değeri."
+        },
+        {
+          "w": "YÜZDE",
+          "d": 1,
+          "s": "aritmetik",
+          "c": "Bir büyüklüğün yüz eş parçaya göre ifade edilen payı."
+        },
+        {
+          "w": "DERECE",
+          "d": 1,
+          "s": "geometri",
+          "c": "Tam bir çemberin 360 eş parçasından birine karşılık gelen açı ölçüsü."
+        },
+        {
+          "w": "EŞİTLİK",
+          "d": 1,
+          "s": "cebir",
+          "c": "İki ifadenin aynı sayısal değere sahip olduğunu bildiren bağıntı."
+        },
+        {
+          "w": "EKSEN",
+          "d": 2,
+          "s": "geometri",
+          "c": "Bir şeklin simetrisini ya da koordinat düzleminin yönünü belirleyen çizgi."
+        },
+        {
+          "w": "TERİM",
+          "d": 2,
+          "s": "cebir",
+          "c": "Bir dizide veya cebirsel ifadede artı-eksi ile ayrılan her bir parça."
+        },
+        {
+          "w": "KÜMELER",
+          "d": 2,
+          "s": "mantik",
+          "c": "İyi tanımlanmış nesne topluluklarını ve kesişimlerini inceleyen temel konu."
+        },
+        {
+          "w": "DÜZLEM",
+          "d": 2,
+          "s": "geometri",
+          "c": "Eni ve boyu sınırsız, kalınlığı olmayan iki boyutlu yüzey."
+        },
+        {
+          "w": "GRAFİK",
+          "d": 2,
+          "s": "analiz",
+          "c": "Sayısal verilerin veya bağıntıların çizgilerle görsel temsili."
+        },
+        {
+          "w": "ÇOKGEN",
+          "d": 2,
+          "s": "geometri",
+          "c": "En az üç doğru parçasının uç uca eklenmesiyle oluşan kapalı şekil."
+        },
+        {
+          "w": "BEŞGEN",
+          "d": 2,
+          "s": "geometri",
+          "c": "İç açıları toplamı 540 derece olan kapalı geometrik figür."
+        },
+        {
+          "w": "ALTIGEN",
+          "d": 2,
+          "s": "geometri",
+          "c": "Bal peteklerinde doğal olarak görülen, iç açıları toplamı 720 derecelik şekil."
+        },
+        {
+          "w": "PRİZMA",
+          "d": 2,
+          "s": "geometri",
+          "c": "Eş ve paralel iki çokgen tabanı dikdörtgen yan yüzlerle birleştiren cisim."
+        },
+        {
+          "w": "KÜRESEL",
+          "d": 2,
+          "s": "geometri",
+          "c": "Üç boyutta bir merkeze eşit uzaklıktaki yüzey yapısına sahip olan."
+        },
+        {
+          "w": "SİLİNDİR",
+          "d": 2,
+          "s": "geometri",
+          "c": "İki eş daire taban ve bunları saran eğri yan yüzeyden oluşan katı cisim."
+        },
+        {
+          "w": "YARIÇAP",
+          "d": 2,
+          "s": "geometri",
+          "c": "Bir çemberin merkezini üzerindeki herhangi bir noktaya bağlayan uzunluk."
+        },
+        {
+          "w": "KÖŞEGEN",
+          "d": 2,
+          "s": "geometri",
+          "c": "Bir çokgende ardışık olmayan iki köşeyi birleştiren doğru parçası."
+        },
+        {
+          "w": "DENKLEM",
+          "d": 2,
+          "s": "cebir",
+          "c": "İçinde bilinmeyen barındıran ve ancak belirli değerler için sağlanan eşitlik."
+        },
+        {
+          "w": "KAREKÖK",
+          "d": 2,
+          "s": "cebir",
+          "c": "Kendisiyle çarpıldığında verilen sayıyı üreten pozitif değer."
+        },
+        {
+          "w": "SİMETRİ",
+          "d": 2,
+          "s": "geometri",
+          "c": "Bir şeklin bir doğru veya noktaya göre ayna görüntüsüyle örtüşme özelliği."
+        },
+        {
+          "w": "ÖNERME",
+          "d": 2,
+          "s": "mantik",
+          "c": "Kesin olarak doğru ya da yanlış hüküm bildiren mantıksal ifade."
+        },
+        {
+          "w": "ÇARPAN",
+          "d": 2,
+          "s": "aritmetik",
+          "c": "Bir sayıyı kalansız bölebilen tam sayılardan her biri."
+        },
+        {
+          "w": "ORTALAMA",
+          "d": 2,
+          "s": "olasilik",
+          "c": "Veri grubundaki değerlerin toplamının veri sayısına bölünmesiyle bulunan merkez ölçüsü."
+        },
+        {
+          "w": "MEDYAN",
+          "d": 2,
+          "s": "olasilik",
+          "c": "Küçükten büyüğe sıralanmış bir veri dizisinin tam ortasında kalan değer."
+        },
+        {
+          "w": "ÖLÇEK",
+          "d": 2,
+          "s": "aritmetik",
+          "c": "Gerçek boyutlar ile çizimdeki boyutlar arasındaki küçültme oranı."
+        },
+        {
+          "w": "KATSAYI",
+          "d": 2,
+          "s": "cebir",
+          "c": "Cebirsel bir terimde değişkenin önünde çarpım olarak bulunan sabit sayı."
+        },
+        {
+          "w": "DEĞİŞKEN",
+          "d": 2,
+          "s": "cebir",
+          "c": "Bir formülde farklı sayısal değerler alabilen harfli sembol."
+        },
+        {
+          "w": "PARALEL",
+          "d": 2,
+          "s": "geometri",
+          "c": "Aynı düzlemde uzanıp sonsuza dek hiç kesişmeyen doğruların durumu."
+        },
+        {
+          "w": "AÇIORTAY",
+          "d": 2,
+          "s": "geometri",
+          "c": "Bir açıyı iki eş parçaya bölen başlangıç ışını."
+        },
+        {
+          "w": "TÜREV",
+          "d": 3,
+          "s": "analiz",
+          "c": "Bir fonksiyonun anlık değişim hızını ve teğetinin eğimini veren işlem."
+        },
+        {
+          "w": "ELİPS",
+          "d": 3,
+          "s": "geometri",
+          "c": "İki odak noktasına uzaklıklarının toplamı sabit kalan noktaların eğrisi."
+        },
+        {
+          "w": "TEĞET",
+          "d": 3,
+          "s": "geometri",
+          "c": "Bir eğriye yalnızca tek bir noktada dokunup kesmeden geçen doğru."
+        },
+        {
+          "w": "LİMİT",
+          "d": 3,
+          "s": "analiz",
+          "c": "Bir değişken belirli bir değere sonsuz yakınlaştığında fonksiyonun yaklaştığı hedef."
+        },
+        {
+          "w": "KİRİŞ",
+          "d": 3,
+          "s": "geometri",
+          "c": "Çember üzerindeki farklı iki noktayı doğrudan birleştiren doğru parçası."
+        },
+        {
+          "w": "VEKTÖR",
+          "d": 3,
+          "s": "cebir",
+          "c": "Yalnızca büyüklüğüyle değil, doğrultusu ve yönüyle de tanımlanan nicelik."
+        },
+        {
+          "w": "MATRİS",
+          "d": 3,
+          "s": "cebir",
+          "c": "Sayıların satır ve sütunlar hâlinde düzenlendiği dikdörtgen tablo."
+        },
+        {
+          "w": "TEOREM",
+          "d": 3,
+          "s": "mantik",
+          "c": "Aksiyomlardan yola çıkılarak mantıksal kanıtla doğruluğu gösterilen önerme."
+        },
+        {
+          "w": "AKSİYOM",
+          "d": 3,
+          "s": "mantik",
+          "c": "İspata gerek duyulmadan sistemin temeli olarak kabul edilen başlangıç ilkesi."
+        },
+        {
+          "w": "RADYAN",
+          "d": 3,
+          "s": "geometri",
+          "c": "Yarıçap uzunluğuna eşit yayı gören merkez açının ölçü birimi."
+        },
+        {
+          "w": "PARABOL",
+          "d": 3,
+          "s": "analiz",
+          "c": "İkinci dereceden bir fonksiyonun koordinat düzleminde çizdiği simetrik eğri."
+        },
+        {
+          "w": "POLİNOM",
+          "d": 3,
+          "s": "cebir",
+          "c": "Değişkenin doğal sayı kuvvetleri ve sabit katsayılarının toplamından oluşan ifade."
+        },
+        {
+          "w": "VARYANS",
+          "d": 3,
+          "s": "olasilik",
+          "c": "Verilerin ortalamadan ne kadar sapma gösterdiğini karelerle ölçen istatistik değeri."
+        },
+        {
+          "w": "FAKTÖR",
+          "d": 3,
+          "s": "cebir",
+          "c": "Bir ifadeyi çarpım biçiminde ayrıştırdığımızda ortaya çıkan her bir bileşen."
+        },
+        {
+          "w": "İNTEGRAL",
+          "d": 3,
+          "s": "analiz",
+          "c": "Bir eğrinin altında kalan alanı ve birikimli değişimi hesaplayan analiz işlemi."
+        },
+        {
+          "w": "OLASILIK",
+          "d": 3,
+          "s": "olasilik",
+          "c": "Rastgele bir olayın gerçekleşme şansını sıfır ile bir arasında ölçen dal."
+        },
+        {
+          "w": "RASYONEL",
+          "d": 3,
+          "s": "aritmetik",
+          "c": "Paydası sıfırdan farklı iki tam sayının oranı olarak yazılabilen sayı kümesi."
+        },
+        {
+          "w": "KESİŞİM",
+          "d": 3,
+          "s": "mantik",
+          "c": "İki veya daha fazla kümenin ortak elemanlarından oluşan yeni küme."
+        },
+        {
+          "w": "BİRLEŞİM",
+          "d": 3,
+          "s": "mantik",
+          "c": "Birden fazla kümenin tüm elemanlarının tekrarsız toplanmasıyla oluşan küme."
+        },
+        {
+          "w": "YANSIMA",
+          "d": 3,
+          "s": "geometri",
+          "c": "Bir şeklin bir eksen boyunca ters çevrilerek oluşturulan eş dönüşümü."
+        },
+        {
+          "w": "FONKSİYON",
+          "d": 3,
+          "s": "analiz",
+          "c": "Tanım kümesindeki her elemanı değer kümesinde tek bir elemana eşleyen kural."
+        },
+        {
+          "w": "STANDART",
+          "d": 3,
+          "s": "olasilik",
+          "c": "Varyansın karekökü alınarak elde edilen yaygın dağılım sapmasının ön adı."
+        },
+        {
+          "w": "BAĞINTI",
+          "d": 3,
+          "s": "mantik",
+          "c": "İki kümenin kartezyen çarpımının herhangi bir alt kümesi."
+        },
+        {
+          "w": "MODÜLER",
+          "d": 3,
+          "s": "aritmetik",
+          "c": "Sayıların belirli bir bölen karşısındaki kalanlarına göre yapılan saat benzeri aritmetik."
+        },
+        {
+          "w": "DENKLİK",
+          "d": 3,
+          "s": "mantik",
+          "c": "Yansıma, simetri ve geçişme özelliklerinin üçünü birden sağlayan özel ilişki."
+        },
+        {
+          "w": "SKALER",
+          "d": 4,
+          "s": "cebir",
+          "c": "Yönü bulunmayan, yalnızca sayısal büyüklüğü ile ifade edilen nicelik."
+        },
+        {
+          "w": "BİNOM",
+          "d": 4,
+          "s": "cebir",
+          "c": "İki terimli bir toplamın doğal sayı kuvvetlerinin açılımını veren formül."
+        },
+        {
+          "w": "ASİMPTOT",
+          "d": 4,
+          "s": "analiz",
+          "c": "Bir eğrinin sonsuza giderken giderek yaklaştığı ancak hiç kesmediği doğru."
+        },
+        {
+          "w": "HİPERBOL",
+          "d": 4,
+          "s": "geometri",
+          "c": "İki odağa uzaklıklarının farkı sabit kalan noktaların iki kollu eğrisi."
+        },
+        {
+          "w": "FRAKTAL",
+          "d": 4,
+          "s": "geometri",
+          "c": "Yakınlaştırıldıkça her ölçekte kendine benzeyen karmaşık geometrik yapı."
+        },
+        {
+          "w": "TOPOLOJİ",
+          "d": 4,
+          "s": "geometri",
+          "c": "Yırtmadan ve yapıştırmadan yapılan sürekli bükülmelerde korunan özellikleri inceler."
+        },
+        {
+          "w": "KARDİNAL",
+          "d": 4,
+          "s": "mantik",
+          "c": "Sonlu veya sonsuz bir kümenin eleman büyüklüğünü tanımlayan sayı kavramı."
+        },
+        {
+          "w": "LOGARİTMA",
+          "d": 4,
+          "s": "cebir",
+          "c": "Belirli bir tabanın hangi kuvvete yükseltildiğinde verilen sayıyı üreteceğini bulur."
+        },
+        {
+          "w": "HİPOTENÜS",
+          "d": 4,
+          "s": "geometri",
+          "c": "Dik bir üçgende doksan derecelik açının tam karşısında yer alan en uzun kenar."
+        },
+        {
+          "w": "KOORDİNAT",
+          "d": 4,
+          "s": "geometri",
+          "c": "Bir noktanın uzaydaki yerini sıralı sayılarla kesin biçimde tarif eden değerler."
+        },
+        {
+          "w": "EKSTREMUM",
+          "d": 4,
+          "s": "analiz",
+          "c": "Bir fonksiyonun yerel en büyük ya da en küçük değerine ulaştığı kritik nokta."
+        },
+        {
+          "w": "ARİTMETİK",
+          "d": 4,
+          "s": "aritmetik",
+          "c": "Sayıların temel özelliklerini ve dört işlem kurallarını inceleyen klasik dal."
+        },
+        {
+          "w": "KARTEZYEN",
+          "d": 4,
+          "s": "geometri",
+          "c": "Birbirine dik eksenler yardımıyla cebir ile geometriyi buluşturan sistem."
+        },
+        {
+          "w": "İRRASYONEL",
+          "d": 4,
+          "s": "aritmetik",
+          "c": "İki tam sayının oranı biçiminde yazılamayan ve devretmeyen ondalıklı sayı."
+        },
+        {
+          "w": "EŞİTSİZLİK",
+          "d": 4,
+          "s": "cebir",
+          "c": "İki ifadenin büyüklük ya da küçüklük bakımından karşılaştırıldığı bağıntı."
+        },
+        {
+          "w": "FAKTÖRİYEL",
+          "d": 4,
+          "s": "olasilik",
+          "c": "Birden verilen doğal sayıya kadar olan tüm ardışık tam sayıların çarpımı."
+        },
+        {
+          "w": "DİSKRİMİNANT",
+          "d": 4,
+          "s": "cebir",
+          "c": "İkinci dereceden denklemin gerçel kök sayısını belirleyen delta ifadesi."
+        },
+        {
+          "w": "PERMÜTASYON",
+          "d": 4,
+          "s": "olasilik",
+          "c": "Elemanların sıralamasının önemli olduğu farklı diziliş sayısını hesaplar."
+        },
+        {
+          "w": "KOMBİNASYON",
+          "d": 4,
+          "s": "olasilik",
+          "c": "Sıralamaya bakılmaksızın bir kümeden yapılabilecek farklı seçimleri sayar."
+        },
+        {
+          "w": "DETERMİNANT",
+          "d": 4,
+          "s": "cebir",
+          "c": "Bir kare matrisin tersinin alınıp alınamayacağını belirleyen özel skaler değer."
+        },
+        {
+          "w": "HİPOTEZ",
+          "d": 4,
+          "s": "olasilik",
+          "c": "İstatistiksel testlerle veriye dayanarak sınanan başlangıç varsayımı."
+        },
+        {
+          "w": "KORELASYON",
+          "d": 4,
+          "s": "olasilik",
+          "c": "İki rastgele değişken arasındaki doğrusal ilişkinin yönünü ve gücünü ölçer."
+        },
+        {
+          "w": "REGRESYON",
+          "d": 4,
+          "s": "olasilik",
+          "c": "Bağımsız değişkenlerden yola çıkarak bağımlı değişkeni tahmin eden modelleme."
+        },
+        {
+          "w": "TRİGONOMETRİ",
+          "d": 4,
+          "s": "geometri",
+          "c": "Üçgenlerin açıları ile kenar uzunlukları arasındaki sinüs ve kosinüs bağıntılarını inceler."
+        },
+        {
+          "w": "DİFERANSİYEL",
+          "d": 4,
+          "s": "analiz",
+          "c": "Bir fonksiyonun sonsuz küçük değişimini ve türevli denklemleri inceleyen kavram."
+        }
       ]
     },
     {
@@ -63,56 +615,608 @@
       "name": "Biyoloji",
       "icon": "◈",
       "accent": "#5fd9c2",
-      "desc": "Canlılar, hücre yapısı, genetik ve doğa sistemleri",
+      "desc": "Hücre, anatomi, genetik, botanik, mikrobiyoloji ve ekoloji",
       "words": [
-        {"w": "HÜCRE", "d": 1, "c": "Tüm canlı organizmaların yapısal ve işlevsel en küçük birimi."},
-        {"w": "ORGAN", "d": 1, "c": "Belirli bir görevi yerine getirmek için bir araya gelen dokular topluluğu."},
-        {"w": "DAMAR", "d": 1, "c": "Kanın vücut içinde dolaşmasını sağlayan boru şeklindeki yapılar."},
-        {"w": "BEYİN", "d": 1, "c": "Düşünme, hafıza ve sinir sistemini yöneten kafatası içindeki merkez."},
-        {"w": "KEMİK", "d": 1, "c": "Vücuda destek ve biçim veren kalsiyumca zengin sert doku."},
-        {"w": "TOHUM", "d": 1, "c": "Uygun nem ve sıcaklık bulduğunda yeni bir bitkiyi filizlendiren yapı."},
-        {"w": "ÇİÇEK", "d": 1, "c": "Bitkilerde tozlaşma ve üreme görevini üstlenen renkli organ."},
-        {"w": "SİNİR", "d": 1, "c": "Uyarıları elektriksel sinyallerle vücut boyunca ileten lif demeti."},
-        {"w": "GÖVDE", "d": 1, "c": "Bitkide su ve besini köklerden yapraklara taşıyan ana eksen."},
-        {"w": "BÖBREK", "d": 1, "c": "Kanı süzerek zararlı atıkları idrar yoluyla uzaklaştıran çift organ."},
-        {"w": "YAPRAK", "d": 1, "c": "Bitkilerde güneş ışığını yakalayıp besin üretiminin yoğunlaştığı yeşil bölüm."},
-
-        {"w": "MİTOZ", "d": 2, "c": "Kromozom sayısını sabit tutarak vücut hücrelerinin çoğalmasını sağlayan bölünme."},
-        {"w": "MAYOZ", "d": 2, "c": "Üreme hücrelerini oluştururken genetik çeşitlilik kazandıran bölünme türü."},
-        {"w": "ENZİM", "d": 2, "c": "Canlı içindeki biyokimyasal tepkimeleri harcanmadan hızlandıran protein."},
-        {"w": "VİRÜS", "d": 2, "c": "Kendi başına çoğalamayan, yalnızca canlı bir konak içinde aktifleşen mikroskopik etken."},
-        {"w": "MANTAR", "d": 2, "c": "Klorofili olmadığı için kendi besinini üretemeyen, sporla çoğalan canlı grubu."},
-        {"w": "HORMON", "d": 2, "c": "İç salgı bezlerinden kana karışarak hedef dokulara mesaj taşıyan kimyasal düzenleyici."},
-        {"w": "BAKTERİ", "d": 2, "c": "Çekirdek zarı bulunmayan, dünyanın her ortamında yaşayabilen tek hücreli canlı."},
-        {"w": "İSKELET", "d": 2, "c": "İç organları koruyan ve kaslarla birlikte hareketi sağlayan destek sistemi."},
-        {"w": "SOLUNUM", "d": 2, "c": "Besinlerdeki kimyasal bağ enerjisini canlıların kullanabileceği hâle getiren süreç."},
-        {"w": "DOLAŞIM", "d": 2, "c": "Oksijen ve besin maddelerinin kan aracılığıyla dokulara dağıtılma sistemi."},
-        {"w": "SİNDİRİM", "d": 2, "c": "Büyük besin moleküllerinin kana geçebilecek küçük parçalara ayrılması."},
-
-        {"w": "GENETİK", "d": 3, "c": "Kalıtsal özelliklerin kuşaktan kuşağa nasıl aktarıldığını inceleyen bilim dalı."},
-        {"w": "RİBOZOM", "d": 3, "c": "Tüm canlı hücrelerde amino asitleri birleştirerek protein sentezleyen organel."},
-        {"w": "ANTİKOR", "d": 3, "c": "Vücuda giren yabancı molekülleri tanıyıp etkisizleştiren savunma proteini."},
-        {"w": "PROTEİN", "d": 3, "c": "Amino asit zincirlerinden oluşan, hücrenin yapı ve onarımında görevli büyük molekül."},
-        {"w": "PİGMENT", "d": 3, "c": "Işığın belirli dalga boylarını soğurup dokulara renk kazandıran biyolojik madde."},
-        {"w": "MUTASYON", "d": 3, "c": "Kalıtım materyalinin diziliminde kendiliğinden veya dış etkenle oluşan kalıcı değişim."},
-        {"w": "KROMOZOM", "d": 3, "c": "DNA zincirinin özel proteinler etrafında sıkıca sarılmasıyla oluşan kalıtım paketi."},
-        {"w": "ÇEKİRDEK", "d": 3, "c": "Ökaryot hücrelerde kalıtım bilgisini koruyan ve yönetimi sağlayan merkez yapı."},
-        {"w": "KLOROFİL", "d": 3, "c": "Bitkilere yeşil rengini veren ve güneş ışığını soğuran temel molekül."},
-        {"w": "EKOSİSTEM", "d": 3, "c": "Belirli bir alandaki canlı toplulukları ile cansız çevrenin oluşturduğu bütün."},
-        {"w": "FOTOSENTEZ", "d": 3, "c": "Işık enerjisi yardımıyla karbondioksit ve sudan organik besin sentezleme olayı."},
-
-        {"w": "BİYOSFER", "d": 4, "c": "Yeryüzünde canlı yaşamının sürdüğü kara, su ve hava katmanlarının tamamı."},
-        {"w": "DİFÜZYON", "d": 4, "c": "Maddelerin enerji harcanmadan çok yoğun ortamdan az yoğun ortama yayılması."},
-        {"w": "SİMBİYOZ", "d": 4, "c": "Farklı iki türün uzun süre yakın ve karşılıklı etkileşim içinde yaşaması."},
-        {"w": "NÜKLEOTİT", "d": 4, "c": "Azotlu baz, beş karbonlu şeker ve fosfattan oluşan DNA yapı taşı."},
-        {"w": "EPİDERMİS", "d": 4, "c": "Hem bitkilerin hem omurgalıların dış yüzeyini örten koruyucu üst doku tabakası."},
-        {"w": "BAĞIŞIKLIK", "d": 4, "c": "Organizmanın hastalık etkenlerini tanıyıp onlara karşı direnç geliştirme yeteneği."},
-        {"w": "MİTOKONDRİ", "d": 4, "c": "Oksijenli enerji üretiminin gerçekleştiği, çift zarlı hücre enerji santrali."},
-        {"w": "SİTOPLAZMA", "d": 4, "c": "Hücre zarı ile çekirdek arasını dolduran, organellerin içinde yüzdüğü yarı akışkan ortam."},
-        {"w": "KLOROPLAST", "d": 4, "c": "Bitki hücrelerinde ışık tepkimelerini yürüten ve kendi DNA'sına sahip organel."},
-        {"w": "HEMOGLOBİN", "d": 4, "c": "Alyuvarlarda bulunan ve demir atomu sayesinde oksijen taşıyan solunum proteini."},
-        {"w": "ADAPTASYON", "d": 4, "c": "Bir canlının yaşadığı çevre koşullarında hayatta kalma şansını artıran kalıtsal uyum."},
-        {"w": "METABOLİZMA", "d": 4, "c": "Bir canlıda gerçekleşen tüm yapım ve yıkım tepkimelerinin bütünü."}
+        {
+          "w": "HÜCRE",
+          "d": 1,
+          "s": "hucre",
+          "c": "Tüm canlı organizmaların yapısal ve işlevsel en küçük birimi."
+        },
+        {
+          "w": "ORGAN",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Belirli bir görevi yerine getirmek için bir araya gelen dokular topluluğu."
+        },
+        {
+          "w": "DAMAR",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Kanın vücut içinde dolaşmasını sağlayan boru şeklindeki yapılar."
+        },
+        {
+          "w": "BEYİN",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Düşünme, hafıza ve sinir sistemini yöneten kafatası içindeki merkez."
+        },
+        {
+          "w": "KEMİK",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Vücuda destek ve biçim veren kalsiyumca zengin sert doku."
+        },
+        {
+          "w": "TOHUM",
+          "d": 1,
+          "s": "botanik",
+          "c": "Uygun nem ve sıcaklık bulduğunda yeni bir bitkiyi filizlendiren yapı."
+        },
+        {
+          "w": "ÇİÇEK",
+          "d": 1,
+          "s": "botanik",
+          "c": "Bitkilerde tozlaşma ve üreme görevini üstlenen renkli organ."
+        },
+        {
+          "w": "SİNİR",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Uyarıları elektriksel sinyallerle vücut boyunca ileten lif demeti."
+        },
+        {
+          "w": "GÖVDE",
+          "d": 1,
+          "s": "botanik",
+          "c": "Bitkide su ve besini köklerden yapraklara taşıyan ana eksen."
+        },
+        {
+          "w": "NABIZ",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Kalbin her atışında atardamar duvarında hissedilen ritmik vuruş."
+        },
+        {
+          "w": "DALAK",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Yaşlanmış alyuvarları temizleyen ve bağışıklığa destek veren karın organı."
+        },
+        {
+          "w": "EKLEM",
+          "d": 1,
+          "s": "anatomi",
+          "c": "İki veya daha fazla kemiğin hareket edebilecek biçimde buluştuğu bağlantı yeri."
+        },
+        {
+          "w": "POLEN",
+          "d": 1,
+          "s": "botanik",
+          "c": "Çiçekli bitkilerde rüzgâr veya arılarla taşınan erkek üreme tozu."
+        },
+        {
+          "w": "YOSUN",
+          "d": 1,
+          "s": "botanik",
+          "c": "Nemli kaya ve sularda yetişen, gerçek kök ve gövdesi olmayan basit bitki."
+        },
+        {
+          "w": "BÖBREK",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Kanı süzerek zararlı atıkları idrar yoluyla uzaklaştıran çift organ."
+        },
+        {
+          "w": "YAPRAK",
+          "d": 1,
+          "s": "botanik",
+          "c": "Bitkilerde güneş ışığını yakalayıp besin üretiminin yoğunlaştığı yeşil bölüm."
+        },
+        {
+          "w": "MİKROP",
+          "d": 1,
+          "s": "mikro",
+          "c": "Çıplak gözle görülemeyen ve bazıları hastalığa yol açabilen küçük canlılar."
+        },
+        {
+          "w": "CANLI",
+          "d": 1,
+          "s": "ekoloji",
+          "c": "Beslenme, büyüme, üreme ve uyaranlara tepki verme özelliği gösteren varlık."
+        },
+        {
+          "w": "MEYVE",
+          "d": 1,
+          "s": "botanik",
+          "c": "Döllenme sonrası gelişerek tohumu koruyan ve yayılmasına yardım eden bitki kısmı."
+        },
+        {
+          "w": "KABUK",
+          "d": 1,
+          "s": "botanik",
+          "c": "Ağaç gövdelerini soğuktan, kuraklıktan ve zararlılardan koruyan dış tabaka."
+        },
+        {
+          "w": "DOKULAR",
+          "d": 1,
+          "s": "hucre",
+          "c": "Aynı görevi paylaşan benzer hücrelerin düzenli biçimde birleştiği yapılar."
+        },
+        {
+          "w": "AKCİĞER",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Göğüs kafesinde bulunan ve kandaki gaz alışverişini gerçekleştiren çift organ."
+        },
+        {
+          "w": "BESLENME",
+          "d": 1,
+          "s": "ekoloji",
+          "c": "Canlıların yaşam ve enerji için gerekli maddeleri dışarıdan alma süreci."
+        },
+        {
+          "w": "KARACİĞER",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Safra üreten, toksinleri etkisizleştiren ve kendini yenileyebilen büyük organ."
+        },
+        {
+          "w": "OMURGA",
+          "d": 1,
+          "s": "anatomi",
+          "c": "Sırt boyunca dizilen kemiklerden oluşan ve omuriliği koruyan ana eksen."
+        },
+        {
+          "w": "MİTOZ",
+          "d": 2,
+          "s": "hucre",
+          "c": "Kromozom sayısını sabit tutarak vücut hücrelerinin çoğalmasını sağlayan bölünme."
+        },
+        {
+          "w": "MAYOZ",
+          "d": 2,
+          "s": "hucre",
+          "c": "Üreme hücrelerini oluştururken genetik çeşitlilik kazandıran bölünme türü."
+        },
+        {
+          "w": "ENZİM",
+          "d": 2,
+          "s": "hucre",
+          "c": "Canlı içindeki biyokimyasal tepkimeleri harcanmadan hızlandıran protein."
+        },
+        {
+          "w": "VİRÜS",
+          "d": 2,
+          "s": "mikro",
+          "c": "Kendi başına çoğalamayan, yalnızca canlı bir konak içinde aktifleşen etken."
+        },
+        {
+          "w": "LARVA",
+          "d": 2,
+          "s": "ekoloji",
+          "c": "Başkalaşım geçiren böcek ve amfibilerin yumurtadan sonraki ilk evresi."
+        },
+        {
+          "w": "NÖRON",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Elektrokimyasal uyarıları iletmek üzere özelleşmiş temel sinir hücresi."
+        },
+        {
+          "w": "MANTAR",
+          "d": 2,
+          "s": "mikro",
+          "c": "Klorofili olmadığı için kendi besinini üretemeyen, sporla çoğalan canlı grubu."
+        },
+        {
+          "w": "HORMON",
+          "d": 2,
+          "s": "anatomi",
+          "c": "İç salgı bezlerinden kana karışarak hedef dokulara mesaj taşıyan düzenleyici."
+        },
+        {
+          "w": "PLAZMA",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Kan hücrelerinin içinde yüzdüğü, büyük ölçüde sudan oluşan sarımsı sıvı kısım."
+        },
+        {
+          "w": "KIKIRDAK",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Burun, kulak ve eklem uçlarında bulunan esnek ve damarsız destek dokusu."
+        },
+        {
+          "w": "BAKTERİ",
+          "d": 2,
+          "s": "mikro",
+          "c": "Çekirdek zarı bulunmayan, dünyanın her ortamında yaşayabilen tek hücreli canlı."
+        },
+        {
+          "w": "İSKELET",
+          "d": 2,
+          "s": "anatomi",
+          "c": "İç organları koruyan ve kaslarla birlikte hareketi sağlayan destek sistemi."
+        },
+        {
+          "w": "SOLUNUM",
+          "d": 2,
+          "s": "hucre",
+          "c": "Besinlerdeki kimyasal bağ enerjisini canlıların kullanabileceği hâle getiren süreç."
+        },
+        {
+          "w": "DOLAŞIM",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Oksijen ve besin maddelerinin kan aracılığıyla dokulara dağıtılma sistemi."
+        },
+        {
+          "w": "ALVEOLLER",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Akciğerlerde kılcal damarlarla çevrili, gaz değişiminin yapıldığı minik kesecikler."
+        },
+        {
+          "w": "REFLEKS",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Tehlikeli uyaranlara bilinçli düşünmeden omurilik aracılığıyla verilen ani tepki."
+        },
+        {
+          "w": "ALYUVAR",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Kana kırmızı rengini veren ve akciğerden dokulara oksijen taşıyan hücre."
+        },
+        {
+          "w": "AKYUVAR",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Vücuda giren mikroorganizmalarla savaşan beyaz kan hücresi."
+        },
+        {
+          "w": "SİNDİRİM",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Büyük besin moleküllerinin kana geçebilecek küçük parçalara ayrılması."
+        },
+        {
+          "w": "HABİTAT",
+          "d": 2,
+          "s": "ekoloji",
+          "c": "Bir türün doğada beslenip üreyerek yaşamını sürdürdüğü özgül adres."
+        },
+        {
+          "w": "TOZLAŞMA",
+          "d": 2,
+          "s": "botanik",
+          "c": "Polenlerin erkek organdan dişi organın tepeciğine rüzgâr veya böceklerle taşınması."
+        },
+        {
+          "w": "PARAZİT",
+          "d": 2,
+          "s": "ekoloji",
+          "c": "Başka bir canlının üzerinde ya da içinde yaşayıp ona zarar vererek beslenen tür."
+        },
+        {
+          "w": "ÇİMLENME",
+          "d": 2,
+          "s": "botanik",
+          "c": "Uyku hâlindeki tohumun su emerek embriyodan yeni sürgün vermesi."
+        },
+        {
+          "w": "BOŞALTIM",
+          "d": 2,
+          "s": "anatomi",
+          "c": "Hücresel faaliyetler sonucu oluşan zararlı atıkların organizmadan atılması."
+        },
+        {
+          "w": "EKOTON",
+          "d": 2,
+          "s": "ekoloji",
+          "c": "İki farklı ekosistemin kesişip tür çeşitliliğinin arttığı geçiş bölgesi."
+        },
+        {
+          "w": "GENOM",
+          "d": 3,
+          "s": "genetik",
+          "c": "Bir organizmanın sahip olduğu kalıtsal bilginin eksiksiz bütünlüğü."
+        },
+        {
+          "w": "STOMA",
+          "d": 3,
+          "s": "botanik",
+          "c": "Yaprak yüzeyinde açılıp kapanarak gaz alışverişi ve terlemeyi ayarlayan gözenek."
+        },
+        {
+          "w": "KSİLEM",
+          "d": 3,
+          "s": "botanik",
+          "c": "Bitkilerde topraktan alınan su ve mineralleri yukarı taşıyan odun boruları."
+        },
+        {
+          "w": "SİNAPS",
+          "d": 3,
+          "s": "anatomi",
+          "c": "İki sinir hücresi arasında kimyasal habercilerle iletişimin kurulduğu mikro boşluk."
+        },
+        {
+          "w": "LİZOZOM",
+          "d": 3,
+          "s": "hucre",
+          "c": "Yıpranmış yapıları ve yabancı parçacıkları parçalayan hücre içi sindirim organeli."
+        },
+        {
+          "w": "GENETİK",
+          "d": 3,
+          "s": "genetik",
+          "c": "Kalıtsal özelliklerin kuşaktan kuşağa nasıl aktarıldığını inceleyen bilim dalı."
+        },
+        {
+          "w": "RİBOZOM",
+          "d": 3,
+          "s": "hucre",
+          "c": "Tüm canlı hücrelerde amino asitleri birleştirerek protein sentezleyen organel."
+        },
+        {
+          "w": "ANTİKOR",
+          "d": 3,
+          "s": "mikro",
+          "c": "Vücuda giren yabancı molekülleri tanıyıp etkisizleştiren savunma proteini."
+        },
+        {
+          "w": "PROTEİN",
+          "d": 3,
+          "s": "hucre",
+          "c": "Amino asit zincirlerinden oluşan, hücrenin yapı ve onarımında görevli büyük molekül."
+        },
+        {
+          "w": "PİGMENT",
+          "d": 3,
+          "s": "botanik",
+          "c": "Işığın belirli dalga boylarını soğurup dokulara renk kazandıran biyolojik madde."
+        },
+        {
+          "w": "ANTİJEN",
+          "d": 3,
+          "s": "mikro",
+          "c": "Bağışıklık sistemini uyararak kendine karşı savunma tepkisi başlatan yabancı molekül."
+        },
+        {
+          "w": "FENOTİP",
+          "d": 3,
+          "s": "genetik",
+          "c": "Kalıtım ile çevrenin etkileşimi sonucu canlının dışarıdan gözlenen özellikleri."
+        },
+        {
+          "w": "GENOTİP",
+          "d": 3,
+          "s": "genetik",
+          "c": "Bir bireyin belirli karakterler bakımından taşıdığı gen çiftlerinin tümü."
+        },
+        {
+          "w": "MUTASYON",
+          "d": 3,
+          "s": "genetik",
+          "c": "Kalıtım materyalinin diziliminde kendiliğinden veya dış etkenle oluşan kalıcı değişim."
+        },
+        {
+          "w": "KROMOZOM",
+          "d": 3,
+          "s": "genetik",
+          "c": "DNA zincirinin özel proteinler etrafında sıkıca sarılmasıyla oluşan kalıtım paketi."
+        },
+        {
+          "w": "ÇEKİRDEK",
+          "d": 3,
+          "s": "hucre",
+          "c": "Ökaryot hücrelerde kalıtım bilgisini koruyan ve yönetimi sağlayan merkez yapı."
+        },
+        {
+          "w": "KLOROFİL",
+          "d": 3,
+          "s": "botanik",
+          "c": "Bitkilere yeşil rengini veren ve güneş ışığını soğuran temel molekül."
+        },
+        {
+          "w": "PLANKTON",
+          "d": 3,
+          "s": "ekoloji",
+          "c": "Su akıntılarıyla sürüklenen ve deniz besin zincirinin temelini kuran mikro canlılar."
+        },
+        {
+          "w": "EKOSİSTEM",
+          "d": 3,
+          "s": "ekoloji",
+          "c": "Belirli bir alandaki canlı toplulukları ile cansız çevrenin oluşturduğu bütün."
+        },
+        {
+          "w": "POPÜLASYON",
+          "d": 3,
+          "s": "ekoloji",
+          "c": "Aynı türden bireylerin belirli bir coğrafi bölgede oluşturduğu topluluk."
+        },
+        {
+          "w": "FOTOSENTEZ",
+          "d": 3,
+          "s": "botanik",
+          "c": "Işık enerjisi yardımıyla karbondioksit ve sudan organik besin sentezleme olayı."
+        },
+        {
+          "w": "ÖKARYOT",
+          "d": 3,
+          "s": "hucre",
+          "c": "Zarlı çekirdek ve gelişmiş organellere sahip olan karmaşık hücre tipi."
+        },
+        {
+          "w": "PROKARYOT",
+          "d": 3,
+          "s": "mikro",
+          "c": "Kalıtsal materyali zarsız biçimde serbest duran ilkel yapılı tek hücreli grup."
+        },
+        {
+          "w": "FERMANTASYON",
+          "d": 3,
+          "s": "mikro",
+          "c": "Oksijen kullanılmadan glikozun mayalar veya bakterilerce parçalanarak enerji üretmesi."
+        },
+        {
+          "w": "SİRKADİYEN",
+          "d": 3,
+          "s": "anatomi",
+          "c": "Canlılarda uyku ve hormon salgısını 24 saatlik döngüyle düzenleyen iç saat."
+        },
+        {
+          "w": "FLOEM",
+          "d": 4,
+          "s": "botanik",
+          "c": "Yapraklarda üretilen organik besini bitkinin tüm organlarına dağıtan soymuk boruları."
+        },
+        {
+          "w": "KODON",
+          "d": 4,
+          "s": "genetik",
+          "c": "Mesajcı RNA üzerinde tek bir amino asidi şifreleyen üçlü baz dizisi."
+        },
+        {
+          "w": "APOPTOZ",
+          "d": 4,
+          "s": "hucre",
+          "c": "Hasarlı veya yaşlı hücrelerin dokuya zarar vermeden yürüttüğü programlı ölüm."
+        },
+        {
+          "w": "BİYOSFER",
+          "d": 4,
+          "s": "ekoloji",
+          "c": "Yeryüzünde canlı yaşamının sürdüğü kara, su ve hava katmanlarının tamamı."
+        },
+        {
+          "w": "DİFÜZYON",
+          "d": 4,
+          "s": "hucre",
+          "c": "Maddelerin enerji harcanmadan çok yoğun ortamdan az yoğun ortama yayılması."
+        },
+        {
+          "w": "SİMBİYOZ",
+          "d": 4,
+          "s": "ekoloji",
+          "c": "Farklı iki türün uzun süre yakın ve karşılıklı etkileşim içinde yaşaması."
+        },
+        {
+          "w": "ENDEMİK",
+          "d": 4,
+          "s": "ekoloji",
+          "c": "Yeryüzünde yalnızca sınırlı ve özgün bir coğrafi bölgede doğal yaşayan tür."
+        },
+        {
+          "w": "LİPİTLER",
+          "d": 4,
+          "s": "hucre",
+          "c": "Suda çözünmeyen, hücre zarının çatısını kuran ve yüksek enerji depolayan yağ grubu."
+        },
+        {
+          "w": "NÜKLEOTİT",
+          "d": 4,
+          "s": "genetik",
+          "c": "Azotlu baz, beş karbonlu şeker ve fosfattan oluşan DNA yapı taşı."
+        },
+        {
+          "w": "EPİDERMİS",
+          "d": 4,
+          "s": "anatomi",
+          "c": "Hem bitkilerin hem omurgalıların dış yüzeyini örten koruyucu üst doku tabakası."
+        },
+        {
+          "w": "MUTUALİZM",
+          "d": 4,
+          "s": "ekoloji",
+          "c": "Birlikte yaşayan iki farklı türün her ikisinin de bu ortaklıktan fayda sağladığı ilişki."
+        },
+        {
+          "w": "MİKORİZA",
+          "d": 4,
+          "s": "botanik",
+          "c": "Bitki kökleri ile toprak mantarları arasında kurulan besin alışverişli ortaklık."
+        },
+        {
+          "w": "BAĞIŞIKLIK",
+          "d": 4,
+          "s": "mikro",
+          "c": "Organizmanın hastalık etkenlerini tanıyıp onlara karşı direnç geliştirme yeteneği."
+        },
+        {
+          "w": "MİTOKONDRİ",
+          "d": 4,
+          "s": "hucre",
+          "c": "Oksijenli enerji üretiminin gerçekleştiği, çift zarlı hücre enerji santrali."
+        },
+        {
+          "w": "SİTOPLAZMA",
+          "d": 4,
+          "s": "hucre",
+          "c": "Hücre zarı ile çekirdek arasını dolduran, organellerin içinde yüzdüğü yarı akışkan ortam."
+        },
+        {
+          "w": "KLOROPLAST",
+          "d": 4,
+          "s": "botanik",
+          "c": "Bitki hücrelerinde ışık tepkimelerini yürüten ve kendi DNA'sına sahip organel."
+        },
+        {
+          "w": "HEMOGLOBİN",
+          "d": 4,
+          "s": "anatomi",
+          "c": "Alyuvarlarda bulunan ve demir atomu sayesinde oksijen taşıyan solunum proteini."
+        },
+        {
+          "w": "ADAPTASYON",
+          "d": 4,
+          "s": "ekoloji",
+          "c": "Bir canlının yaşadığı çevre koşullarında hayatta kalma şansını artıran kalıtsal uyum."
+        },
+        {
+          "w": "HOMEOSTAZİ",
+          "d": 4,
+          "s": "anatomi",
+          "c": "Dış ortam değişse bile canlının iç sıcaklığını ve kimyasal dengesini sabit tutması."
+        },
+        {
+          "w": "KEMOSENTEZ",
+          "d": 4,
+          "s": "mikro",
+          "c": "Işık yerine inorganik maddelerin oksidasyon enerjisiyle organik besin üretilmesi."
+        },
+        {
+          "w": "EPİGENETİK",
+          "d": 4,
+          "s": "genetik",
+          "c": "DNA dizilimi değişmeden genlerin açılıp kapanma biçimindeki kalıtsal düzenlemeleri inceler."
+        },
+        {
+          "w": "METABOLİZMA",
+          "d": 4,
+          "s": "hucre",
+          "c": "Bir canlıda gerçekleşen tüm yapım ve yıkım tepkimelerinin bütünü."
+        },
+        {
+          "w": "TAKSONOMİ",
+          "d": 4,
+          "s": "ekoloji",
+          "c": "Canlı türlerini akrabalık ve ortak özelliklerine göre sınıflandıran bilim dalı."
+        },
+        {
+          "w": "REJENERASYON",
+          "d": 4,
+          "s": "anatomi",
+          "c": "Hasar gören dokuların ya da kopan organların canlı tarafından yeniden onarılması."
+        },
+        {
+          "w": "BİYOTOP",
+          "d": 4,
+          "s": "ekoloji",
+          "c": "Belirli bir canlı topluluğuna yaşam ortamı sunan tek tip çevresel bölge."
+        }
       ]
     },
     {
@@ -120,56 +1224,608 @@
       "name": "Genel Kültür",
       "icon": "★",
       "accent": "#ffc857",
-      "desc": "Sanat, edebiyat, felsefe, müzik ve dünya mirası",
+      "desc": "Sanat, edebiyat, müzik, felsefe, sinema ve dünya kültürü",
       "words": [
-        {"w": "MÜZİK", "d": 1, "c": "Seslerin ritim ve armoni içinde düzenlenmesiyle oluşan evrensel sanat."},
-        {"w": "RESİM", "d": 1, "c": "Çizgi ve boyalarla yüzey üzerinde görsel anlatım kurma sanatı."},
-        {"w": "ROMAN", "d": 1, "c": "Geniş zaman ve karakter kadrosuyla kurgulanmış uzun anlatı türü."},
-        {"w": "MASAL", "d": 1, "c": "Olağanüstü kahramanların yer aldığı, kuşaktan kuşağa aktarılan sözlü anlatı."},
-        {"w": "SAHNE", "d": 1, "c": "Oyuncuların seyirci karşısında performans sergilediği yükseltilmiş alan."},
-        {"w": "SERGİ", "d": 1, "c": "Sanat eserlerinin belirli bir düzenle izleyicilere sunulduğu etkinlik."},
-        {"w": "MİRAS", "d": 1, "c": "Geçmiş kuşakların gelecek nesillere bıraktığı maddi veya kültürel değerler."},
-        {"w": "KÜLTÜR", "d": 1, "c": "Bir toplumun tarih boyunca ürettiği inanç, sanat, gelenek ve bilgi birikimi."},
-        {"w": "HEYKEL", "d": 1, "c": "Taş, ahşap veya metalin yontulup biçimlendirilmesiyle üretilen üç boyutlu eser."},
-        {"w": "SİNEMA", "d": 1, "c": "Hareketli görüntü ve sesin birleşimiyle hikâye anlatan yedinci sanat."},
-        {"w": "DESTAN", "d": 1, "c": "Toplumları derinden etkileyen büyük olayları kahramanlık ekseninde anlatan uzun eser."},
-
-        {"w": "OPERA", "d": 2, "c": "Metninin tamamı ya da büyük bölümü şarkı ve orkestra eşliğinde sahnelenen oyun."},
-        {"w": "BESTE", "d": 2, "c": "Bir müzisyenin notalarla özgün biçimde oluşturduğu müzik eseri."},
-        {"w": "GURME", "d": 2, "c": "Yemek sanatının inceliklerinden anlayan, tat konusunda seçici uzman."},
-        {"w": "KONSER", "d": 2, "c": "Müzisyenlerin bir topluluk önünde canlı performans sunduğu dinleti."},
-        {"w": "MİMARİ", "d": 2, "c": "İşlev ile estetiği birleştirerek yapı ve mekân tasarlama sanatı."},
-        {"w": "MOZAİK", "d": 2, "c": "Küçük renkli taş veya cam parçalarının yan yana dizilmesiyle yapılan süsleme."},
-        {"w": "TİYATRO", "d": 2, "c": "İnsan yaşamını canlı oyunculukla izleyici önünde yeniden canlandıran sanat dalı."},
-        {"w": "FELSEFE", "d": 2, "c": "Varlık, bilgi ve değer üzerine akıl yürütmeye dayalı sistemli düşünme geleneği."},
-        {"w": "SENFONİ", "d": 2, "c": "Genellikle dört bölümden oluşan, büyük orkestra için yazılmış kapsamlı eser."},
-        {"w": "FOLKLOR", "d": 2, "c": "Bir halkın gelenek, türkü, dans ve inanışlarını inceleyen bilim ve kültür alanı."},
-        {"w": "EDEBİYAT", "d": 2, "c": "Duygu ve düşünceleri dilin estetik olanaklarıyla kalıcı eserlere dönüştüren sanat."},
-
-        {"w": "BAROK", "d": 3, "c": "17. yüzyıl Avrupa'sında gösterişli süsleme ve güçlü ışık-gölgeyle öne çıkan akım."},
-        {"w": "KÜBİZM", "d": 3, "c": "Nesneleri geometrik parçalara ayırıp birden çok açıdan aynı anda gösteren resim akımı."},
-        {"w": "ESTETİK", "d": 3, "c": "Güzelliğin doğasını ve sanatsal beğeninin ilkelerini sorgulayan felsefe dalı."},
-        {"w": "KÜRATÖR", "d": 3, "c": "Bir müze koleksiyonunu ya da sergiyi kavramsal bütünlük içinde düzenleyen uzman."},
-        {"w": "METAFOR", "d": 3, "c": "Bir kavramı ortak bir özelliği üzerinden başka bir kavramla anlatan güçlü söz sanatı."},
-        {"w": "ORKESTRA", "d": 3, "c": "Yaylı, üflemeli ve vurmalı çalgıların bir şef yönetiminde birleştiği büyük topluluk."},
-        {"w": "MİTOLOJİ", "d": 3, "c": "Eski toplumların evrenin yaratılışı ve tanrılar hakkındaki söylenceler bütünü."},
-        {"w": "RÖNESANS", "d": 3, "c": "15. yüzyılda İtalya'da başlayarak sanat ve bilimde yeniden doğuş getiren dönem."},
-        {"w": "ANTOLOJİ", "d": 3, "c": "Çeşitli yazarların seçkin eserlerinin tek bir ciltte toplanmasıyla oluşan seçki."},
-        {"w": "ARKEOLOJİ", "d": 3, "c": "Geçmiş uygarlıkları toprak ve su altından çıkarılan kalıntılarla araştıran bilim."},
-        {"w": "BİYOGRAFİ", "d": 3, "c": "Tanınmış bir kişinin yaşam öyküsünü belgelere dayanarak aktaran yazı türü."},
-
-        {"w": "MİNYATÜR", "d": 4, "c": "Işık-gölge ve perspektiften çok ince işçilikle el yazmalarını süsleyen geleneksel resim."},
-        {"w": "FİLOLOJİ", "d": 4, "c": "Yazılı metinler üzerinden dillerin tarihsel gelişimini ve yapısını inceleyen disiplin."},
-        {"w": "KÜLLİYAT", "d": 4, "c": "Bir yazarın ya da düşünürün yayımlanmış bütün eserlerinin eksiksiz toplamı."},
-        {"w": "KALİGRAFİ", "d": 4, "c": "Harfleri belirli oranlar ve estetik akışla sanatsal biçimde yazma ustalığı."},
-        {"w": "ETİMOLOJİ", "d": 4, "c": "Sözcüklerin kökenini ve yüzyıllar içindeki anlam değişimlerini araştıran dal."},
-        {"w": "SOSYOLOJİ", "d": 4, "c": "İnsan topluluklarının yapısını, kurumlarını ve değişim dinamiklerini inceleyen bilim."},
-        {"w": "DİPLOMASİ", "d": 4, "c": "Devletler arası ilişkileri çatışma yerine müzakereyle yürütme sanatı ve yöntemi."},
-        {"w": "KOREOGRAFİ", "d": 4, "c": "Dans hareketlerinin müzik ve sahne düzenine göre adım adım tasarlanması."},
-        {"w": "NUMİZMATİK", "d": 4, "c": "Eski madeni paraları ve madalyonları tarihsel açıdan inceleyen uzmanlık alanı."},
-        {"w": "DRAMATURJİ", "d": 4, "c": "Bir sahne metninin kurgusunu, çatışmasını ve temsil biçimini çözümleyen sanat kuramı."},
-        {"w": "ANSİKLOPEDİ", "d": 4, "c": "İnsan bilgisini alfabetik ya da konusal düzenle özetleyen kapsamlı başvuru eseri."},
-        {"w": "ANTROPOLOJİ", "d": 4, "c": "İnsanın biyolojik evrimini ve farklı toplumların kültürel çeşitliliğini inceleyen bilim."}
+        {
+          "w": "MÜZİK",
+          "d": 1,
+          "s": "muzik",
+          "c": "Seslerin ritim ve armoni içinde düzenlenmesiyle oluşan evrensel sanat."
+        },
+        {
+          "w": "RESİM",
+          "d": 1,
+          "s": "gorsel",
+          "c": "Çizgi ve boyalarla yüzey üzerinde görsel anlatım kurma sanatı."
+        },
+        {
+          "w": "ROMAN",
+          "d": 1,
+          "s": "edebiyat",
+          "c": "Geniş zaman ve karakter kadrosuyla kurgulanmış uzun anlatı türü."
+        },
+        {
+          "w": "MASAL",
+          "d": 1,
+          "s": "edebiyat",
+          "c": "Olağanüstü kahramanların yer aldığı, kuşaktan kuşağa aktarılan sözlü anlatı."
+        },
+        {
+          "w": "SAHNE",
+          "d": 1,
+          "s": "sahne",
+          "c": "Oyuncuların seyirci karşısında performans sergilediği yükseltilmiş alan."
+        },
+        {
+          "w": "SERGİ",
+          "d": 1,
+          "s": "gorsel",
+          "c": "Sanat eserlerinin belirli bir düzenle izleyicilere sunulduğu etkinlik."
+        },
+        {
+          "w": "MİRAS",
+          "d": 1,
+          "s": "toplum",
+          "c": "Geçmiş kuşakların gelecek nesillere bıraktığı maddi veya kültürel değerler."
+        },
+        {
+          "w": "TÜRKÜ",
+          "d": 1,
+          "s": "muzik",
+          "c": "Halkın sevincini, özlemini ve olaylarını yöresel ezgilerle anlatan sözlü müzik."
+        },
+        {
+          "w": "RİTİM",
+          "d": 1,
+          "s": "muzik",
+          "c": "Müzikte ses ve susların zaman içindeki düzenli vurgu akışı."
+        },
+        {
+          "w": "TUVAL",
+          "d": 1,
+          "s": "gorsel",
+          "c": "Ressamların üzerine yağlı boya veya akrilik çalıştığı gerilmiş dokuma bez."
+        },
+        {
+          "w": "KEMAN",
+          "d": 1,
+          "s": "muzik",
+          "c": "Dört telli, omuzda tutularak yayla çalınan orkestranın en tiz yaylı çalgısı."
+        },
+        {
+          "w": "DEKOR",
+          "d": 1,
+          "s": "sahne",
+          "c": "Tiyatro veya sinemada olayın geçtiği mekânı görsel olarak kuran düzenleme."
+        },
+        {
+          "w": "DENEME",
+          "d": 1,
+          "s": "edebiyat",
+          "c": "Bir yazarın kişisel görüşlerini kanıt zorunluluğu olmadan samimi dille aktardığı yazı türü."
+        },
+        {
+          "w": "KÜLTÜR",
+          "d": 1,
+          "s": "toplum",
+          "c": "Bir toplumun tarih boyunca ürettiği inanç, sanat, gelenek ve bilgi birikimi."
+        },
+        {
+          "w": "HEYKEL",
+          "d": 1,
+          "s": "gorsel",
+          "c": "Taş, ahşap veya metalin yontulup biçimlendirilmesiyle üretilen üç boyutlu eser."
+        },
+        {
+          "w": "SİNEMA",
+          "d": 1,
+          "s": "sahne",
+          "c": "Hareketli görüntü ve sesin birleşimiyle hikâye anlatan yedinci sanat."
+        },
+        {
+          "w": "DESTAN",
+          "d": 1,
+          "s": "edebiyat",
+          "c": "Toplumları derinden etkileyen büyük olayları kahramanlık ekseninde anlatan uzun eser."
+        },
+        {
+          "w": "PİYANO",
+          "d": 1,
+          "s": "muzik",
+          "c": "Tuşlara basıldığında keçe çekiçlerin tellere vurmasıyla ses çıkaran çalgı."
+        },
+        {
+          "w": "ŞÖVALE",
+          "d": 1,
+          "s": "gorsel",
+          "c": "Ressamın çalışırken tablosunu üzerine yerleştirdiği üç ayaklı sehpa."
+        },
+        {
+          "w": "REKLAM",
+          "d": 1,
+          "s": "toplum",
+          "c": "Bir ürün, hizmet ya da fikri geniş kitlelere duyurmayı amaçlayan iletişim çalışması."
+        },
+        {
+          "w": "MİZAH",
+          "d": 1,
+          "s": "edebiyat",
+          "c": "Gülünç ve ince çelişkileri zekice vurgulayarak düşündüren anlatım sanatı."
+        },
+        {
+          "w": "KAFİYE",
+          "d": 1,
+          "s": "edebiyat",
+          "c": "Şiirde dize sonlarındaki anlamca farklı ancak sesçe uyumlu hece benzerliği."
+        },
+        {
+          "w": "GÖLGE",
+          "d": 1,
+          "s": "sahne",
+          "c": "Karagöz ve Hacivat geleneğinde perdeye yansıtılarak oynatılan tiyatro türü."
+        },
+        {
+          "w": "DERGİ",
+          "d": 1,
+          "s": "toplum",
+          "c": "Belirli aralıklarla yayımlanan, sanat, bilim veya güncel yazılar içeren süreli yayın."
+        },
+        {
+          "w": "SÖZLÜK",
+          "d": 1,
+          "s": "edebiyat",
+          "c": "Bir dildeki kelimelerin anlamlarını, kökenlerini ve kullanımlarını alfabetik sıralayan kitap."
+        },
+        {
+          "w": "OPERA",
+          "d": 2,
+          "s": "sahne",
+          "c": "Metninin tamamı ya da büyük bölümü şarkı ve orkestra eşliğinde sahnelenen oyun."
+        },
+        {
+          "w": "BESTE",
+          "d": 2,
+          "s": "muzik",
+          "c": "Bir müzisyenin notalarla özgün biçimde oluşturduğu müzik eseri."
+        },
+        {
+          "w": "GURME",
+          "d": 2,
+          "s": "toplum",
+          "c": "Yemek sanatının inceliklerinden anlayan, tat konusunda seçici uzman."
+        },
+        {
+          "w": "MAKAM",
+          "d": 2,
+          "s": "muzik",
+          "c": "Geleneksel Türk müziğinde bir eserin seyir ve dizi kurallarını belirleyen kalıp."
+        },
+        {
+          "w": "KULİS",
+          "d": 2,
+          "s": "sahne",
+          "c": "Sahne arkasında oyuncuların hazırlandığı ve sırasını beklediği gizli alan."
+        },
+        {
+          "w": "FİGÜR",
+          "d": 2,
+          "s": "gorsel",
+          "c": "Resim veya dansta belirli bir duruşu ya da insan biçimini yansıtan öge."
+        },
+        {
+          "w": "KONSER",
+          "d": 2,
+          "s": "muzik",
+          "c": "Müzisyenlerin bir topluluk önünde canlı performans sunduğu dinleti."
+        },
+        {
+          "w": "MİMARİ",
+          "d": 2,
+          "s": "gorsel",
+          "c": "İşlev ile estetiği birleştirerek yapı ve mekân tasarlama sanatı."
+        },
+        {
+          "w": "MOZAİK",
+          "d": 2,
+          "s": "gorsel",
+          "c": "Küçük renkli taş veya cam parçalarının yan yana dizilmesiyle yapılan süsleme."
+        },
+        {
+          "w": "PORTRE",
+          "d": 2,
+          "s": "gorsel",
+          "c": "Bir kişinin yüz ifadesini ve kişiliğini merkeze alan resim veya fotoğraf türü."
+        },
+        {
+          "w": "SENARYO",
+          "d": 2,
+          "s": "sahne",
+          "c": "Bir filmin sahnelerini, diyaloglarını ve kamera akışını yazılı kuran ana metin."
+        },
+        {
+          "w": "TİYATRO",
+          "d": 2,
+          "s": "sahne",
+          "c": "İnsan yaşamını canlı oyunculukla izleyici önünde yeniden canlandıran sanat dalı."
+        },
+        {
+          "w": "FELSEFE",
+          "d": 2,
+          "s": "felsefe",
+          "c": "Varlık, bilgi ve değer üzerine akıl yürütmeye dayalı sistemli düşünme geleneği."
+        },
+        {
+          "w": "SENFONİ",
+          "d": 2,
+          "s": "muzik",
+          "c": "Genellikle dört bölümden oluşan, büyük orkestra için yazılmış kapsamlı eser."
+        },
+        {
+          "w": "FOLKLOR",
+          "d": 2,
+          "s": "toplum",
+          "c": "Bir halkın gelenek, türkü, dans ve inanışlarını inceleyen bilim ve kültür alanı."
+        },
+        {
+          "w": "AKUSTİK",
+          "d": 2,
+          "s": "muzik",
+          "c": "Kapalı bir mekânda sesin yayılma, yankılanma ve işitilme kalitesi."
+        },
+        {
+          "w": "SERAMİK",
+          "d": 2,
+          "s": "gorsel",
+          "c": "Kilin biçimlendirilip yüksek ısıda fırınlanmasıyla üretilen sanat ve zanaat dalı."
+        },
+        {
+          "w": "KOMEDYA",
+          "d": 2,
+          "s": "sahne",
+          "c": "Toplumun aksayan yanlarını güldürü ögeleriyle sahneye taşıyan klasik tiyatro türü."
+        },
+        {
+          "w": "TRAGEDYA",
+          "d": 2,
+          "s": "sahne",
+          "c": "İnsanın yazgı ve ahlaki çatışmalarını ağırbaşlı bir dille işleyen antik sahne türü."
+        },
+        {
+          "w": "EDEBİYAT",
+          "d": 2,
+          "s": "edebiyat",
+          "c": "Duygu ve düşünceleri dilin estetik olanaklarıyla kalıcı eserlere dönüştüren sanat."
+        },
+        {
+          "w": "BELGESEL",
+          "d": 2,
+          "s": "sahne",
+          "c": "Gerçek kişi, doğa veya olayları kurgusuz biçimde araştırıp aktaran sinema türü."
+        },
+        {
+          "w": "ATÖLYE",
+          "d": 2,
+          "s": "gorsel",
+          "c": "Sanatçı ve zanaatkârların üretim yaptığı, uygulama odaklı çalışma mekânı."
+        },
+        {
+          "w": "ARMONİ",
+          "d": 2,
+          "s": "muzik",
+          "c": "Birden fazla notanın aynı anda tınlayarak oluşturduğu uyumlu çok seslilik."
+        },
+        {
+          "w": "PANTOMİM",
+          "d": 2,
+          "s": "sahne",
+          "c": "Hiç söz kullanmadan yalnızca mimik ve beden diliyle öykü anlatan sahne sanatı."
+        },
+        {
+          "w": "MANİFESTO",
+          "d": 2,
+          "s": "felsefe",
+          "c": "Bir sanat akımının veya düşünce hareketinin ilkelerini açıkça ilan eden bildiri."
+        },
+        {
+          "w": "BAROK",
+          "d": 3,
+          "s": "gorsel",
+          "c": "17. yüzyıl Avrupa'sında gösterişli süsleme ve güçlü ışık-gölgeyle öne çıkan akım."
+        },
+        {
+          "w": "FRESK",
+          "d": 3,
+          "s": "gorsel",
+          "c": "Henüz ıslak olan kireç sıva üzerine boyaların emdirilmesiyle yapılan duvar resmi."
+        },
+        {
+          "w": "SONAT",
+          "d": 3,
+          "s": "muzik",
+          "c": "Genellikle piyano veya tek bir çalgı için üç-dört bölümde yazılan klasik müzik formu."
+        },
+        {
+          "w": "KÜBİZM",
+          "d": 3,
+          "s": "gorsel",
+          "c": "Nesneleri geometrik parçalara ayırıp birden çok açıdan aynı anda gösteren akım."
+        },
+        {
+          "w": "HİCİV",
+          "d": 3,
+          "s": "edebiyat",
+          "c": "Kişi veya toplumsal bozuklukları keskin bir iğneleme diliyle eleştiren yazı türü."
+        },
+        {
+          "w": "ESTETİK",
+          "d": 3,
+          "s": "felsefe",
+          "c": "Güzelliğin doğasını ve sanatsal beğeninin ilkelerini sorgulayan felsefe dalı."
+        },
+        {
+          "w": "KÜRATÖR",
+          "d": 3,
+          "s": "gorsel",
+          "c": "Bir müze koleksiyonunu ya da sergiyi kavramsal bütünlük içinde düzenleyen uzman."
+        },
+        {
+          "w": "METAFOR",
+          "d": 3,
+          "s": "edebiyat",
+          "c": "Bir kavramı ortak bir özelliği üzerinden başka bir kavramla anlatan güçlü söz sanatı."
+        },
+        {
+          "w": "MONOLOG",
+          "d": 3,
+          "s": "sahne",
+          "c": "Sahnedeki bir karakterin iç dünyasını tek başına uzun bir konuşmayla aktarması."
+        },
+        {
+          "w": "KONÇERTO",
+          "d": 3,
+          "s": "muzik",
+          "c": "Tek bir solist çalgı ile orkestra arasındaki diyalog üzerine kurulu klasik eser."
+        },
+        {
+          "w": "ORKESTRA",
+          "d": 3,
+          "s": "muzik",
+          "c": "Yaylı, üflemeli ve vurmalı çalgıların bir şef yönetiminde birleştiği büyük topluluk."
+        },
+        {
+          "w": "MİTOLOJİ",
+          "d": 3,
+          "s": "toplum",
+          "c": "Eski toplumların evrenin yaratılışı ve tanrılar hakkındaki söylenceler bütünü."
+        },
+        {
+          "w": "RÖNESANS",
+          "d": 3,
+          "s": "gorsel",
+          "c": "15. yüzyılda İtalya'da başlayarak sanat ve bilimde yeniden doğuş getiren dönem."
+        },
+        {
+          "w": "ANTOLOJİ",
+          "d": 3,
+          "s": "edebiyat",
+          "c": "Çeşitli yazarların seçkin eserlerinin tek bir ciltte toplanmasıyla oluşan seçki."
+        },
+        {
+          "w": "RETORİK",
+          "d": 3,
+          "s": "felsefe",
+          "c": "Dinleyiciyi ikna etme ve etkili, düzenli konuşma kurma sanatı."
+        },
+        {
+          "w": "ÜTOPYA",
+          "d": 3,
+          "s": "felsefe",
+          "c": "Kusursuz bir adalet ve düzen hayaliyle kurgulanan ideal toplum tasarımı."
+        },
+        {
+          "w": "DİSTOPYA",
+          "d": 3,
+          "s": "edebiyat",
+          "c": "Baskıcı yönetim ve karanlık bir gelecek senaryosunu anlatan kurgu türü."
+        },
+        {
+          "w": "ARKEOLOJİ",
+          "d": 3,
+          "s": "toplum",
+          "c": "Geçmiş uygarlıkları toprak ve su altından çıkarılan kalıntılarla araştıran bilim."
+        },
+        {
+          "w": "BİYOGRAFİ",
+          "d": 3,
+          "s": "edebiyat",
+          "c": "Tanınmış bir kişinin yaşam öyküsünü belgelere dayanarak aktaran yazı türü."
+        },
+        {
+          "w": "GASTRONOMİ",
+          "d": 3,
+          "s": "toplum",
+          "c": "Yemek kültürü, malzeme bilimi ve mutfak sanatları arasındaki ilişkiyi inceler."
+        },
+        {
+          "w": "NATÜRMORT",
+          "d": 3,
+          "s": "gorsel",
+          "c": "Meyve, çiçek veya eşya gibi cansız nesnelerin düzenlendiği resim türü."
+        },
+        {
+          "w": "DOĞAÇLAMA",
+          "d": 3,
+          "s": "sahne",
+          "c": "Önceden yazılmış bir metne bağlı kalmadan anlık yaratıcılıkla icra edilen performans."
+        },
+        {
+          "w": "REPERTUVAR",
+          "d": 3,
+          "s": "muzik",
+          "c": "Bir sanatçının veya topluluğun sahnelemeye hazır tuttuğu eserler dağarcığı."
+        },
+        {
+          "w": "SÜRREALİZM",
+          "d": 3,
+          "s": "gorsel",
+          "c": "Bilinçaltı ve düş imgelerini akıl sınırlarının ötesine taşıyan 20. yüzyıl akımı."
+        },
+        {
+          "w": "EMPİRİZM",
+          "d": 3,
+          "s": "felsefe",
+          "c": "Bilginin tek güvenilir kaynağının duyu deneyimi ve gözlem olduğunu savunan görüş."
+        },
+        {
+          "w": "VİTRAL",
+          "d": 4,
+          "s": "gorsel",
+          "c": "Kurşun şeritlerle birleştirilmiş renkli camlardan oluşan ışık geçirgen pencere sanatı."
+        },
+        {
+          "w": "ALLEGORİ",
+          "d": 4,
+          "s": "edebiyat",
+          "c": "Soyut bir fikrin baştan sona simgesel karakter ve olaylarla canlandırılması."
+        },
+        {
+          "w": "MİNYATÜR",
+          "d": 4,
+          "s": "gorsel",
+          "c": "Perspektiften çok ince işçilikle el yazmalarını süsleyen geleneksel resim."
+        },
+        {
+          "w": "FİLOLOJİ",
+          "d": 4,
+          "s": "edebiyat",
+          "c": "Yazılı metinler üzerinden dillerin tarihsel gelişimini ve yapısını inceleyen disiplin."
+        },
+        {
+          "w": "KÜLLİYAT",
+          "d": 4,
+          "s": "edebiyat",
+          "c": "Bir yazarın ya da düşünürün yayımlanmış bütün eserlerinin eksiksiz toplamı."
+        },
+        {
+          "w": "LİBRETTO",
+          "d": 4,
+          "s": "muzik",
+          "c": "Bir opera veya müzikalin şarkı sözlerini ve diyaloglarını içeren tam metin."
+        },
+        {
+          "w": "HERALDİK",
+          "d": 4,
+          "s": "toplum",
+          "c": "Tarihî aile, kent ve devlet armalarının anlamlarını ve kurallarını inceleyen dal."
+        },
+        {
+          "w": "EPİGRAFİ",
+          "d": 4,
+          "s": "toplum",
+          "c": "Taş, mermer veya metal üzerine kazınmış eski yazıtları okuyup yorumlayan bilim."
+        },
+        {
+          "w": "KALİGRAFİ",
+          "d": 4,
+          "s": "gorsel",
+          "c": "Harfleri belirli oranlar ve estetik akışla sanatsal biçimde yazma ustalığı."
+        },
+        {
+          "w": "ETİMOLOJİ",
+          "d": 4,
+          "s": "edebiyat",
+          "c": "Sözcüklerin kökenini ve yüzyıllar içindeki anlam değişimlerini araştıran dal."
+        },
+        {
+          "w": "SOSYOLOJİ",
+          "d": 4,
+          "s": "toplum",
+          "c": "İnsan topluluklarının yapısını, kurumlarını ve değişim dinamiklerini inceleyen bilim."
+        },
+        {
+          "w": "DİPLOMASİ",
+          "d": 4,
+          "s": "toplum",
+          "c": "Devletler arası ilişkileri çatışma yerine müzakereyle yürütme sanatı ve yöntemi."
+        },
+        {
+          "w": "DİYALEKTİK",
+          "d": 4,
+          "s": "felsefe",
+          "c": "Tez ve antitez çatışması üzerinden daha üst bir senteze ulaşan felsefi yöntem."
+        },
+        {
+          "w": "ONTOLOJİ",
+          "d": 4,
+          "s": "felsefe",
+          "c": "Var olmanın temel doğasını ve kategorilerini araştıran ana felsefe alanı."
+        },
+        {
+          "w": "KOREOGRAFİ",
+          "d": 4,
+          "s": "sahne",
+          "c": "Dans hareketlerinin müzik ve sahne düzenine göre adım adım tasarlanması."
+        },
+        {
+          "w": "NUMİZMATİK",
+          "d": 4,
+          "s": "toplum",
+          "c": "Eski madeni paraları ve madalyonları tarihsel açıdan inceleyen uzmanlık alanı."
+        },
+        {
+          "w": "DRAMATURJİ",
+          "d": 4,
+          "s": "sahne",
+          "c": "Bir sahne metninin kurgusunu, çatışmasını ve temsil biçimini çözümleyen sanat kuramı."
+        },
+        {
+          "w": "VİRTÜÖZLÜK",
+          "d": 4,
+          "s": "muzik",
+          "c": "Bir müzik aletinde olağanüstü teknik ustalık ve hâkimiyet sergileme düzeyi."
+        },
+        {
+          "w": "ANSİKLOPEDİ",
+          "d": 4,
+          "s": "toplum",
+          "c": "İnsan bilgisini alfabetik ya da konusal düzenle özetleyen kapsamlı başvuru eseri."
+        },
+        {
+          "w": "ANTROPOLOJİ",
+          "d": 4,
+          "s": "toplum",
+          "c": "İnsanın biyolojik evrimini ve farklı toplumların kültürel çeşitliliğini inceleyen bilim."
+        },
+        {
+          "w": "PALEOGRAFYA",
+          "d": 4,
+          "s": "toplum",
+          "c": "Eski çağlara ait el yazısı biçimlerini ve alfabe evrimini çözümleyen bilim."
+        },
+        {
+          "w": "EPİSTEMOLOJİ",
+          "d": 4,
+          "s": "felsefe",
+          "c": "Bilginin kaynağını, sınırlarını ve doğruluk ölçütlerini irdeleyen bilgi felsefesi."
+        },
+        {
+          "w": "KONTRAPUAN",
+          "d": 4,
+          "s": "muzik",
+          "c": "Bağımsız melodik çizgilerin birbirleriyle uyumlu biçimde örülmesi tekniği."
+        },
+        {
+          "w": "İKONOGRAFİ",
+          "d": 4,
+          "s": "gorsel",
+          "c": "Sanat eserlerindeki görsel simgelerin ve temaların tarihsel anlamlarını çözümler."
+        },
+        {
+          "w": "POLİFONİ",
+          "d": 4,
+          "s": "muzik",
+          "c": "Eşit öneme sahip birden fazla ezginin aynı anda ilerlediği çok sesli doku."
+        }
       ]
     },
     {
@@ -177,56 +1833,608 @@
       "name": "Hayvanlar",
       "icon": "✦",
       "accent": "#ff9f68",
-      "desc": "Memeliler, kuşlar, deniz canlıları ve nadir türler",
+      "desc": "Memeliler, kuşlar, deniz canlıları, sürüngenler, böcekler ve nadir türler",
       "words": [
-        {"w": "ASLAN", "d": 1, "c": "Savanlarda sürü hâlinde yaşayan, erkekleri gür yeleli büyük kedigil."},
-        {"w": "KÖPEK", "d": 1, "c": "Keskin koku alma duyusu ve sadakatiyle bilinen evcil memeli."},
-        {"w": "KOYUN", "d": 1, "c": "Yünü ve sütü için beslenen, sürü güdüsü güçlü geviş getiren hayvan."},
-        {"w": "HOROZ", "d": 1, "c": "Gün ağarırken ötüşüyle tanınan, ibikli kümes kuşu."},
-        {"w": "TAVUK", "d": 1, "c": "Kısa mesafeler dışında uçamayan, yumurtasıyla bilinen evcil kuş."},
-        {"w": "TİLKİ", "d": 1, "c": "Kabarık kuyruğu ve kurnazlığıyla masallara konu olan yabani köpekgil."},
-        {"w": "ZEBRA", "d": 1, "c": "Her bireyde parmak izi gibi benzersiz siyah-beyaz çizgilere sahip Afrika atı."},
-        {"w": "PANDA", "d": 1, "c": "Beslenmesinin neredeyse tamamını bambu filizlerinin oluşturduğu siyah-beyaz ayı."},
-        {"w": "YUNUS", "d": 1, "c": "Ses dalgalarıyla yön bulan, zekâsı ve sosyal yaşamıyla ünlü deniz memelisi."},
-        {"w": "KAPLAN", "d": 1, "c": "Asya ormanlarında tek başına avlanan, turuncu üzerine koyu çizgili en iri kedigil."},
-        {"w": "KARTAL", "d": 1, "c": "Yüksek kayalıklara yuva kuran, keskin görüşlü büyük yırtıcı kuş."},
-
-        {"w": "KİRPİ", "d": 2, "c": "Tehlike anında top gibi kıvrılarak sırtındaki dikenlerle kendini koruyan memeli."},
-        {"w": "ZÜRAFA", "d": 2, "c": "Yedi boyun omuru insanla aynı sayıda olmasına rağmen dünyanın en uzun kara hayvanı."},
-        {"w": "TİMSAH", "d": 2, "c": "Suyun yüzeyinde yalnızca gözleri ve burnu görünerek pusu kuran zırhlı sürüngen."},
-        {"w": "MAYMUN", "d": 2, "c": "Ağaç dalları arasında çevikçe hareket edebilen, sosyal yapılı primat."},
-        {"w": "BALİNA", "d": 2, "c": "Akciğerle soluk alıp veren, yeryüzünde yaşamış en dev memeli grubu."},
-        {"w": "LEYLEK", "d": 2, "c": "Uzun kırmızı bacaklı, baharda sıcak bölgelerden göç ederek gelen kuş."},
-        {"w": "BAYKUŞ", "d": 2, "c": "Başını neredeyse tam tur döndürebilen ve sessizce uçan gece yırtıcısı."},
-        {"w": "CEYLAN", "d": 2, "c": "İnce bacakları ve yüksek sıçrayışlarıyla avcılardan kaçan zarif toynaklı."},
-        {"w": "SİNCAP", "d": 2, "c": "Kış için kabuklu yemişleri toprağa saklayan, gür kuyruklu ağaç kemirgeni."},
-        {"w": "PENGUEN", "d": 2, "c": "Kanatları yüzgece dönüşmüş, Güney Yarımküre'ye özgü uçamayan deniz kuşu."},
-        {"w": "KANGURU", "d": 2, "c": "Yavrusunu karnındaki kesede büyüten, güçlü arka bacaklarıyla zıplayan keseli."},
-
-        {"w": "LEOPAR", "d": 3, "c": "Avını diğer yırtıcılardan korumak için ağaç dallarına çıkarabilen benekli kedigil."},
-        {"w": "İGUANA", "d": 3, "c": "Tropikal Amerika'da yaşayan, sırtında tarak benzeri çıkıntıları olan iri kertenkele."},
-        {"w": "PİRANA", "d": 3, "c": "Güney Amerika nehirlerinde sürü hâlinde dolaşan, jilet keskinliğinde dişli balık."},
-        {"w": "AHTAPOT", "d": 3, "c": "Üç kalbi, mavi kanı ve renk değiştirme yeteneği bulunan sekiz kollu kafadanbacaklı."},
-        {"w": "PELİKAN", "d": 3, "c": "Alt gagasının altındaki esnek kese ile su içinden balık kepçeleyen iri kuş."},
-        {"w": "FLAMİNGO", "d": 3, "c": "Pembe rengini beslendiği karides ve alglerdeki maddelerden alan uzun boyunlu kuş."},
-        {"w": "GERGEDAN", "d": 3, "c": "Burnunun üzerinde kemik değil sıkışmış keratinden oluşan boynuz taşıyan kalın derili."},
-        {"w": "ŞEMPANZE", "d": 3, "c": "Doğada dal ve taş gibi basit aletler kullanabilen, insana genetik olarak en yakın primat."},
-        {"w": "ALBATROS", "d": 3, "c": "Açık okyanus rüzgârlarında kanat çırpmadan saatlerce süzülebilen dev deniz kuşu."},
-        {"w": "BUKALEMUN", "d": 3, "c": "İki gözünü birbirinden bağımsız hareket ettirebilen ve derisinin tonunu değiştiren sürüngen."},
-        {"w": "KAPLUMBAĞA", "d": 3, "c": "Kaburgalarıyla bütünleşmiş kemiksi zırhını ömür boyu sırtında taşıyan sürüngen."},
-
-        {"w": "LEMUR", "d": 4, "c": "Doğal olarak yalnızca Madagaskar Adası'nda yaşayan, uzun halkalı kuyruklu primat."},
-        {"w": "TAPİR", "d": 4, "c": "Kısa ve esnek hortumuyla tropikal ormanlarda yaprak toplayan utangaç memeli."},
-        {"w": "MİRKET", "d": 4, "c": "Çöl kolonilerinde nöbetçi bırakıp arka ayakları üzerinde dikilerek etrafı gözetleyen memeli."},
-        {"w": "NARVAL", "d": 4, "c": "Kuzey Kutbu sularında yaşayan ve spiral şeklinde tek uzun dişi boynuza benzeyen balina."},
-        {"w": "SEMENDER", "d": 4, "c": "Kopan uzuvlarını yenileyebilen, nemli ortamlara bağlı kuyruklu amfibi."},
-        {"w": "PANGOLİN", "d": 4, "c": "Vücudu üst üste binmiş sert pullarla kaplı, tehlike anında top olan tek pullu memeli."},
-        {"w": "AKSOLOTL", "d": 4, "c": "Başkalaşım geçirmeden yaşamı boyunca larva özellikleriyle suda kalan Meksika amfibisi."},
-        {"w": "DENİZATI", "d": 4, "c": "Yumurtaları dişiden alıp karnındaki kesede kuluçkaya yatıran erkekleriyle ünlü balık."},
-        {"w": "ARMADİLLO", "d": 4, "c": "Sırtını koruyan kemiksi plakaları bulunan, toprağı kazarak böcek arayan Amerikan memelisi."},
-        {"w": "ORANGUTAN", "d": 4, "c": "Kızıl tüylü, yaşamının neredeyse tamamını Borneo ve Sumatra ağaçlarında geçiren büyük maymun."},
-        {"w": "ORNİTORENK", "d": 4, "c": "Ördek gagasına benzeyen ağzıyla yumurtlayarak üreyen, Avustralya'ya özgü zehirli memeli."},
-        {"w": "KARINCAYİYEN", "d": 4, "c": "Dişsiz uzun burnu ve yapışkan diliyle yuvalardan günde binlerce böcek toplayan memeli."}
+        {
+          "w": "ASLAN",
+          "d": 1,
+          "s": "memeli",
+          "c": "Savanlarda sürü hâlinde yaşayan, erkekleri gür yeleli büyük kedigil."
+        },
+        {
+          "w": "KÖPEK",
+          "d": 1,
+          "s": "memeli",
+          "c": "Keskin koku alma duyusu ve sadakatiyle bilinen evcil memeli."
+        },
+        {
+          "w": "KOYUN",
+          "d": 1,
+          "s": "memeli",
+          "c": "Yünü ve sütü için beslenen, sürü güdüsü güçlü geviş getiren hayvan."
+        },
+        {
+          "w": "HOROZ",
+          "d": 1,
+          "s": "kus",
+          "c": "Gün ağarırken ötüşüyle tanınan, ibikli kümes kuşu."
+        },
+        {
+          "w": "TAVUK",
+          "d": 1,
+          "s": "kus",
+          "c": "Kısa mesafeler dışında uçamayan, yumurtasıyla bilinen evcil kuş."
+        },
+        {
+          "w": "TİLKİ",
+          "d": 1,
+          "s": "memeli",
+          "c": "Kabarık kuyruğu ve kurnazlığıyla masallara konu olan yabani köpekgil."
+        },
+        {
+          "w": "ZEBRA",
+          "d": 1,
+          "s": "memeli",
+          "c": "Her bireyde parmak izi gibi benzersiz siyah-beyaz çizgilere sahip Afrika atı."
+        },
+        {
+          "w": "PANDA",
+          "d": 1,
+          "s": "memeli",
+          "c": "Beslenmesinin neredeyse tamamını bambu filizlerinin oluşturduğu siyah-beyaz ayı."
+        },
+        {
+          "w": "YUNUS",
+          "d": 1,
+          "s": "deniz",
+          "c": "Ses dalgalarıyla yön bulan, zekâsı ve sosyal yaşamıyla ünlü deniz memelisi."
+        },
+        {
+          "w": "GEYİK",
+          "d": 1,
+          "s": "memeli",
+          "c": "Erkekleri her yıl dökülüp yeniden uzayan dallı boynuzlar taşıyan orman hayvanı."
+        },
+        {
+          "w": "ÖRDEK",
+          "d": 1,
+          "s": "kus",
+          "c": "Perdeli ayakları ve su geçirmez tüyleriyle göllerde yüzen yassı gagalı kuş."
+        },
+        {
+          "w": "YILAN",
+          "d": 1,
+          "s": "surungen",
+          "c": "Bacaksız uzun gövdesiyle sürünerek ilerleyen ve deri değiştiren sürüngen."
+        },
+        {
+          "w": "SİNEK",
+          "d": 1,
+          "s": "bocek",
+          "c": "Tek çift kanatla çok hızlı manevra yapabilen ve petek gözlü küçük böcek."
+        },
+        {
+          "w": "BÖCEK",
+          "d": 1,
+          "s": "bocek",
+          "c": "Altı bacaklı ve dış iskeletli, yeryüzünde tür sayısı en zengin omurgasız sınıfı."
+        },
+        {
+          "w": "KAPLAN",
+          "d": 1,
+          "s": "memeli",
+          "c": "Asya ormanlarında tek başına avlanan, turuncu üzerine koyu çizgili en iri kedigil."
+        },
+        {
+          "w": "KARTAL",
+          "d": 1,
+          "s": "kus",
+          "c": "Yüksek kayalıklara yuva kuran, keskin görüşlü büyük yırtıcı kuş."
+        },
+        {
+          "w": "TAVŞAN",
+          "d": 1,
+          "s": "memeli",
+          "c": "Uzun kulakları ve güçlü arka bacaklarıyla zıplayarak kaçan otçul memeli."
+        },
+        {
+          "w": "SERÇE",
+          "d": 1,
+          "s": "kus",
+          "c": "Şehir parklarından tarlalara kadar insanlara yakın yaşayan küçük kahverengi kuş."
+        },
+        {
+          "w": "KUMRU",
+          "d": 1,
+          "s": "kus",
+          "c": "Boynunda koyu halkası bulunan ve yumuşak sesiyle tanınan güvercingil."
+        },
+        {
+          "w": "YARASA",
+          "d": 1,
+          "s": "memeli",
+          "c": "Gerçek anlamda kanat çırparak uçabilen tek memeli grubu."
+        },
+        {
+          "w": "BALIK",
+          "d": 1,
+          "s": "deniz",
+          "c": "Solungaçlarıyla sudaki oksijeni alan, yüzgeçli soğukkanlı omurgalı."
+        },
+        {
+          "w": "KARGA",
+          "d": 1,
+          "s": "kus",
+          "c": "Yüzleri hatırlayabilen ve problem çözme becerisi yüksek siyah zeki kuş."
+        },
+        {
+          "w": "KURBAĞA",
+          "d": 1,
+          "s": "surungen",
+          "c": "İribaş olarak suda başlayıp yetişkinlikte hem karada hem suda yaşayan amfibi."
+        },
+        {
+          "w": "KELEBEK",
+          "d": 1,
+          "s": "bocek",
+          "c": "Tırtıl ve koza evrelerinden geçip pul kaplı renkli kanatlara kavuşan böcek."
+        },
+        {
+          "w": "KARINCA",
+          "d": 1,
+          "s": "bocek",
+          "c": "Kendi ağırlığının kat kat fazlasını taşıyabilen, koloniler hâlinde yaşayan sosyal böcek."
+        },
+        {
+          "w": "KİRPİ",
+          "d": 2,
+          "s": "memeli",
+          "c": "Tehlike anında top gibi kıvrılarak sırtındaki dikenlerle kendini koruyan memeli."
+        },
+        {
+          "w": "ŞAHİN",
+          "d": 2,
+          "s": "kus",
+          "c": "Geniş kanatlarıyla gökyüzünde daireler çizip avını gözleyen gündüz yırtıcısı."
+        },
+        {
+          "w": "DOĞAN",
+          "d": 2,
+          "s": "kus",
+          "c": "Avına pike yaparken yeryüzündeki en yüksek hıza ulaşabilen yırtıcı kuş."
+        },
+        {
+          "w": "SUAYGIRI",
+          "d": 2,
+          "s": "memeli",
+          "c": "Gündüzleri Afrika nehirlerinde serinleyip geceleri karada otlayan dev memeli."
+        },
+        {
+          "w": "ZÜRAFA",
+          "d": 2,
+          "s": "memeli",
+          "c": "Yedi boyun omuru insanla aynı sayıda olmasına rağmen dünyanın en uzun kara hayvanı."
+        },
+        {
+          "w": "TİMSAH",
+          "d": 2,
+          "s": "surungen",
+          "c": "Suyun yüzeyinde yalnızca gözleri ve burnu görünerek pusu kuran zırhlı sürüngen."
+        },
+        {
+          "w": "MAYMUN",
+          "d": 2,
+          "s": "memeli",
+          "c": "Ağaç dalları arasında çevikçe hareket edebilen, sosyal yapılı primat."
+        },
+        {
+          "w": "BALİNA",
+          "d": 2,
+          "s": "deniz",
+          "c": "Akciğerle soluk alıp veren, yeryüzünde yaşamış en dev memeli grubu."
+        },
+        {
+          "w": "LEYLEK",
+          "d": 2,
+          "s": "kus",
+          "c": "Uzun kırmızı bacaklı, baharda sıcak bölgelerden göç ederek gelen kuş."
+        },
+        {
+          "w": "BAYKUŞ",
+          "d": 2,
+          "s": "kus",
+          "c": "Başını neredeyse tam tur döndürebilen ve sessizce uçan gece yırtıcısı."
+        },
+        {
+          "w": "CEYLAN",
+          "d": 2,
+          "s": "memeli",
+          "c": "İnce bacakları ve yüksek sıçrayışlarıyla avcılardan kaçan zarif toynaklı."
+        },
+        {
+          "w": "SİNCAP",
+          "d": 2,
+          "s": "memeli",
+          "c": "Kış için kabuklu yemişleri toprağa saklayan, gür kuyruklu ağaç kemirgeni."
+        },
+        {
+          "w": "KUNDUZ",
+          "d": 2,
+          "s": "memeli",
+          "c": "Keskin dişleriyle ağaç devirip akarsularda ahşap barajlar kuran kemirgen."
+        },
+        {
+          "w": "YENGEÇ",
+          "d": 2,
+          "s": "deniz",
+          "c": "Sert kabuklu, güçlü kıskaçlı ve çoğunlukla yan yan yürüyen on bacaklı."
+        },
+        {
+          "w": "İSTAKOZ",
+          "d": 2,
+          "s": "deniz",
+          "c": "Deniz tabanında yaşayan, iki büyük kıskaçlı uzun gövdeli kabuklu."
+        },
+        {
+          "w": "PENGUEN",
+          "d": 2,
+          "s": "kus",
+          "c": "Kanatları yüzgece dönüşmüş, Güney Yarımküre'ye özgü uçamayan deniz kuşu."
+        },
+        {
+          "w": "KANGURU",
+          "d": 2,
+          "s": "memeli",
+          "c": "Yavrusunu karnındaki kesede büyüten, güçlü arka bacaklarıyla zıplayan keseli."
+        },
+        {
+          "w": "ÖRÜMCEK",
+          "d": 2,
+          "s": "bocek",
+          "c": "Sekiz bacaklı, salgıladığı ipek iplikle avını yakalamak için ağ ören eklembacaklı."
+        },
+        {
+          "w": "ÇEKİRGE",
+          "d": 2,
+          "s": "bocek",
+          "c": "Güçlü arka bacaklarıyla uzun sıçrayışlar yapan ve sürtünmeyle ses çıkaran böcek."
+        },
+        {
+          "w": "PAPAĞAN",
+          "d": 2,
+          "s": "kus",
+          "c": "Kıvrık gagalı, parlak tüylü ve insan seslerini taklit edebilen tropikal kuş."
+        },
+        {
+          "w": "KÖSTEBEK",
+          "d": 2,
+          "s": "memeli",
+          "c": "Kürek biçimli ön pençeleriyle yer altında uzun tüneller kazan kadife tüylü memeli."
+        },
+        {
+          "w": "AKBABA",
+          "d": 2,
+          "s": "kus",
+          "c": "Doğanın temizlikçisi olarak leşle beslenen, geniş kanat açıklıklı iri kuş."
+        },
+        {
+          "w": "PORSUK",
+          "d": 2,
+          "s": "memeli",
+          "c": "Yüzündeki siyah-beyaz şeritleriyle tanınan, geniş yer altı yuvaları kazan sansargil."
+        },
+        {
+          "w": "MİDYE",
+          "d": 2,
+          "s": "deniz",
+          "c": "Kıyılardaki kayalara tutunarak yaşayan, iki kapaklı koyu kabuklu deniz yumuşakçası."
+        },
+        {
+          "w": "SALYANGOZ",
+          "d": 2,
+          "s": "bocek",
+          "c": "Sırtında spiral kabuk taşıyan, nemli ortamlarda yavaşça süzülen yumuşakça."
+        },
+        {
+          "w": "VAŞAK",
+          "d": 3,
+          "s": "memeli",
+          "c": "Kulak uçlarındaki siyah püsküller ve kısa kuyruğuyla seçilen yabani kedi."
+        },
+        {
+          "w": "KOALA",
+          "d": 3,
+          "s": "memeli",
+          "c": "Günün büyük bölümünü okaliptüs dallarında uyuyarak geçiren Avustralya keselisi."
+        },
+        {
+          "w": "LEOPAR",
+          "d": 3,
+          "s": "memeli",
+          "c": "Avını diğer yırtıcılardan korumak için ağaç dallarına çıkarabilen benekli kedigil."
+        },
+        {
+          "w": "İGUANA",
+          "d": 3,
+          "s": "surungen",
+          "c": "Tropikal Amerika'da yaşayan, sırtında tarak benzeri çıkıntıları olan iri kertenkele."
+        },
+        {
+          "w": "PİRANA",
+          "d": 3,
+          "s": "deniz",
+          "c": "Güney Amerika nehirlerinde sürü hâlinde dolaşan, jilet keskinliğinde dişli balık."
+        },
+        {
+          "w": "JAGUAR",
+          "d": 3,
+          "s": "memeli",
+          "c": "Amerika kıtasının en güçlü çeneli ve suyu seven büyük benekli kedigili."
+        },
+        {
+          "w": "VATOZ",
+          "d": 3,
+          "s": "deniz",
+          "c": "Yassı kanatlı gövdesiyle deniz tabanında süzülen kıkırdaklı balık."
+        },
+        {
+          "w": "AHTAPOT",
+          "d": 3,
+          "s": "deniz",
+          "c": "Üç kalbi, mavi kanı ve renk değiştirme yeteneği bulunan sekiz kollu canlı."
+        },
+        {
+          "w": "PELİKAN",
+          "d": 3,
+          "s": "kus",
+          "c": "Alt gagasının altındaki esnek kese ile su içinden balık kepçeleyen iri kuş."
+        },
+        {
+          "w": "TURNA",
+          "d": 3,
+          "s": "kus",
+          "c": "Uzun bacaklı, V düzeninde göç eden ve halk kültüründe zarafetiyle anılan kuş."
+        },
+        {
+          "w": "AKREP",
+          "d": 3,
+          "s": "bocek",
+          "c": "Kıvrık kuyruğunun ucunda zehirli iğne taşıyan ve morötesi ışıkta parlayan araknid."
+        },
+        {
+          "w": "FLAMİNGO",
+          "d": 3,
+          "s": "kus",
+          "c": "Pembe rengini beslendiği karides ve alglerdeki maddelerden alan uzun boyunlu kuş."
+        },
+        {
+          "w": "GERGEDAN",
+          "d": 3,
+          "s": "memeli",
+          "c": "Burnunun üzerinde kemik değil sıkışmış keratinden oluşan boynuz taşıyan kalın derili."
+        },
+        {
+          "w": "ŞEMPANZE",
+          "d": 3,
+          "s": "memeli",
+          "c": "Doğada dal ve taş gibi basit aletler kullanabilen, insana genetik olarak en yakın primat."
+        },
+        {
+          "w": "ALBATROS",
+          "d": 3,
+          "s": "kus",
+          "c": "Açık okyanus rüzgârlarında kanat çırpmadan saatlerce süzülebilen dev deniz kuşu."
+        },
+        {
+          "w": "YUSUFÇUK",
+          "d": 3,
+          "s": "bocek",
+          "c": "Dört saydam kanadını ayrı hareket ettirip havada geri uçabilen çevik böcek."
+        },
+        {
+          "w": "KALAMAR",
+          "d": 3,
+          "s": "deniz",
+          "c": "Mürekkep püskürterek kaçan, on kollu ve jet itişiyle yüzen deniz yumuşakçası."
+        },
+        {
+          "w": "DENİZANASI",
+          "d": 3,
+          "s": "deniz",
+          "c": "Beyni ve kalbi bulunmayan, şemsiye biçimli saydam ve yakıcı dokunaçlı canlı."
+        },
+        {
+          "w": "BUKALEMUN",
+          "d": 3,
+          "s": "surungen",
+          "c": "İki gözünü birbirinden bağımsız hareket ettirebilen ve derisinin tonunu değiştiren sürüngen."
+        },
+        {
+          "w": "KERTENKELE",
+          "d": 3,
+          "s": "surungen",
+          "c": "Tehlike anında kuyruğunu bırakıp sonradan yenileyebilen dört ayaklı sürüngen."
+        },
+        {
+          "w": "KAPLUMBAĞA",
+          "d": 3,
+          "s": "surungen",
+          "c": "Kaburgalarıyla bütünleşmiş kemiksi zırhını ömür boyu sırtında taşıyan sürüngen."
+        },
+        {
+          "w": "KIRLANGIÇ",
+          "d": 3,
+          "s": "kus",
+          "c": "Çatal kuyruklu, uçarken böcek yakalayan ve çamurdan yuva ören göçmen kuş."
+        },
+        {
+          "w": "TUKAN",
+          "d": 3,
+          "s": "kus",
+          "c": "Gövdesine oranla devasa ama içi hafif süngerimsi renkli gagasıyla ünlü orman kuşu."
+        },
+        {
+          "w": "DUGONG",
+          "d": 3,
+          "s": "deniz",
+          "c": "Hint-Pasifik kıyılarında yalnızca deniz çayırlarıyla beslenen barışçıl deniz ineği."
+        },
+        {
+          "w": "MANTİS",
+          "d": 3,
+          "s": "bocek",
+          "c": "Ön bacaklarını dua eder gibi katlayıp avını pusuyla yakalayan kamufle böcek."
+        },
+        {
+          "w": "LEMUR",
+          "d": 4,
+          "s": "nadir",
+          "c": "Doğal olarak yalnızca Madagaskar Adası'nda yaşayan, uzun halkalı kuyruklu primat."
+        },
+        {
+          "w": "TAPİR",
+          "d": 4,
+          "s": "nadir",
+          "c": "Kısa ve esnek hortumuyla tropikal ormanlarda yaprak toplayan utangaç memeli."
+        },
+        {
+          "w": "OKAPİ",
+          "d": 4,
+          "s": "nadir",
+          "c": "Bacakları zebra gibi çizgili olmasına rağmen zürafanın yaşayan tek yakın akrabası."
+        },
+        {
+          "w": "KAKADU",
+          "d": 4,
+          "s": "kus",
+          "c": "Duygu durumuna göre başındaki gösterişli sorgucunu açıp kapatan Avustralya kuşu."
+        },
+        {
+          "w": "MİRKET",
+          "d": 4,
+          "s": "nadir",
+          "c": "Çöl kolonilerinde nöbetçi bırakıp arka ayakları üzerinde dikilerek etrafı gözetleyen memeli."
+        },
+        {
+          "w": "NARVAL",
+          "d": 4,
+          "s": "deniz",
+          "c": "Kuzey Kutbu sularında yaşayan ve spiral şeklinde tek uzun dişi boynuza benzeyen balina."
+        },
+        {
+          "w": "MANATİ",
+          "d": 4,
+          "s": "deniz",
+          "c": "Sıcak nehir ve kıyılarda yavaşça yüzüp su bitkileriyle beslenen yuvarlak kuyruklu memeli."
+        },
+        {
+          "w": "KOBRA",
+          "d": 4,
+          "s": "surungen",
+          "c": "Tehlike anında boyun derisini genişleterek başlık biçimi oluşturan zehirli yılan."
+        },
+        {
+          "w": "SEMENDER",
+          "d": 4,
+          "s": "surungen",
+          "c": "Kopan uzuvlarını yenileyebilen, nemli ortamlara bağlı kuyruklu amfibi."
+        },
+        {
+          "w": "PANGOLİN",
+          "d": 4,
+          "s": "nadir",
+          "c": "Vücudu üst üste binmiş sert pullarla kaplı, tehlike anında top olan tek pullu memeli."
+        },
+        {
+          "w": "AKSOLOTL",
+          "d": 4,
+          "s": "surungen",
+          "c": "Başkalaşım geçirmeden yaşamı boyunca larva özellikleriyle suda kalan Meksika amfibisi."
+        },
+        {
+          "w": "DENİZATI",
+          "d": 4,
+          "s": "deniz",
+          "c": "Yumurtaları dişiden alıp karnındaki kesede kuluçkaya yatıran erkekleriyle ünlü balık."
+        },
+        {
+          "w": "KAPİBARA",
+          "d": 4,
+          "s": "nadir",
+          "c": "Güney Amerika sulak alanlarında sosyal sürülerle yaşayan, dünyanın en iri kemirgeni."
+        },
+        {
+          "w": "TERMİT",
+          "d": 4,
+          "s": "bocek",
+          "c": "Selülozu sindirebilen ve metrelerce yüksekliğinde havalandırmalı toprak kuleler kuran böcek."
+        },
+        {
+          "w": "ARMADİLLO",
+          "d": 4,
+          "s": "nadir",
+          "c": "Sırtını koruyan kemiksi plakaları bulunan, toprağı kazarak böcek arayan Amerikan memelisi."
+        },
+        {
+          "w": "ORANGUTAN",
+          "d": 4,
+          "s": "memeli",
+          "c": "Kızıl tüylü, yaşamının neredeyse tamamını Borneo ve Sumatra ağaçlarında geçiren büyük maymun."
+        },
+        {
+          "w": "TARANTULA",
+          "d": 4,
+          "s": "bocek",
+          "c": "İri tüylü gövdeli, ağ kurmak yerine yuvasından çıkarak avlanan büyük örümcek."
+        },
+        {
+          "w": "TARDİGRAD",
+          "d": 4,
+          "s": "nadir",
+          "c": "Uzay boşluğu ve aşırı radyasyona bile dayanabilen mikroskobik su ayısı."
+        },
+        {
+          "w": "NOTİLUS",
+          "d": 4,
+          "s": "deniz",
+          "c": "Logaritmik spiral biçimli odacıklı kabuğuyla derin sularda yaşayan antik kafadanbacaklı."
+        },
+        {
+          "w": "ORNİTORENK",
+          "d": 4,
+          "s": "nadir",
+          "c": "Ördek gagasına benzeyen ağzıyla yumurtlayarak üreyen, Avustralya'ya özgü zehirli memeli."
+        },
+        {
+          "w": "SİVRİSİNEK",
+          "d": 4,
+          "s": "bocek",
+          "c": "Yalnızca dişileri yumurta gelişimi için kan emen, ince uzun bacaklı böcek."
+        },
+        {
+          "w": "AĞAÇKAKAN",
+          "d": 4,
+          "s": "kus",
+          "c": "Darbe emici kafatası sayesinde ağaç gövdelerini hızla delip larva çıkaran kuş."
+        },
+        {
+          "w": "SİNEKKUŞU",
+          "d": 4,
+          "s": "kus",
+          "c": "Saniyede onlarca kez kanat çırparak havada asılı kalıp çiçek özü emen minik kuş."
+        },
+        {
+          "w": "KARINCAYİYEN",
+          "d": 4,
+          "s": "nadir",
+          "c": "Dişsiz uzun burnu ve yapışkan diliyle yuvalardan günde binlerce böcek toplayan memeli."
+        },
+        {
+          "w": "KILIÇBALIĞI",
+          "d": 4,
+          "s": "deniz",
+          "c": "Üst çenesi uzun yassı bir mızrağa dönüşmüş, açık denizlerin çok hızlı avcı balığı."
+        }
       ]
     },
     {
@@ -234,56 +2442,608 @@
       "name": "Kimya",
       "icon": "⚗",
       "accent": "#b9a1ff",
-      "desc": "Elementler, moleküller, bağlar ve kimyasal tepkimeler",
+      "desc": "Laboratuvar, tepkimeler, madde halleri, atom bağları, organik ve elementler",
       "words": [
-        {"w": "DEMİR", "d": 1, "c": "Çeliğin ana bileşeni olan ve nemli havada paslanan manyetik metal."},
-        {"w": "ALTIN", "d": 1, "c": "Oksitlenmeyen, yumuşak ve yüksek iletkenliğe sahip sarı soy metal."},
-        {"w": "GÜMÜŞ", "d": 1, "c": "Elektrik ve ısı iletkenliği bütün metaller arasında en yüksek olan değerli element."},
-        {"w": "BAKIR", "d": 1, "c": "Kızıl rengi ve kolay tel yapılabilmesi sayesinde elektrik kablolarında yaygın metal."},
-        {"w": "ÇİNKO", "d": 1, "c": "Çeliği paslanmaya karşı galvanizlemede ve pillerde kullanılan mavimsi metal."},
-        {"w": "NİKEL", "d": 1, "c": "Paslanmaz çelik ve madeni para alaşımlarında dayanıklılık sağlayan metal."},
-        {"w": "KALAY", "d": 1, "c": "Bakırla birleştiğinde tunç alaşımını oluşturan, lehim yapımında kullanılan metal."},
-        {"w": "BUHAR", "d": 1, "c": "Sıvının ısı alarak gaz fazına geçmesiyle oluşan fiziksel hâl."},
-        {"w": "KARBON", "d": 1, "c": "Hem elması hem grafiti oluşturan, bütün organik bileşiklerin temel elementi."},
-        {"w": "KÜKÜRT", "d": 1, "c": "Yanardağ ağızlarında doğal olarak biriken, parlak sarı renkli ametal."},
-        {"w": "KURŞUN", "d": 1, "c": "Yüksek yoğunluğu nedeniyle radyasyon kalkanlarında kullanılan ağır ve yumuşak metal."},
-
-        {"w": "HELYUM", "d": 2, "c": "Yanıcı olmadığı için zeplin ve balonları kaldırmada tercih edilen soy gaz."},
-        {"w": "SODYUM", "d": 2, "c": "Suyla temas ettiğinde şiddetli tepkime veren, sofra tuzundaki alkali metal."},
-        {"w": "PROTON", "d": 2, "c": "Atom çekirdeğinde bulunan ve elementin atom numarasını belirleyen artı yüklü parçacık."},
-        {"w": "NÖTRON", "d": 2, "c": "Çekirdekte protonlarla birlikte yer alan, elektrik yükü sıfır olan parçacık."},
-        {"w": "OKSİJEN", "d": 2, "c": "Yanma olayının gerçekleşmesi için gerekli, atmosferin yaklaşık beşte biri olan gaz."},
-        {"w": "ELEMENT", "d": 2, "c": "Aynı proton sayısına sahip atomlardan oluşan, kimyasal yolla parçalanamayan saf madde."},
-        {"w": "MOLEKÜL", "d": 2, "c": "İki veya daha fazla atomun kovalent bağlarla bir araya gelerek kurduğu en küçük birim."},
-        {"w": "BİLEŞİK", "d": 2, "c": "Farklı elementlerin belirli oranlarda kimyasal bağ kurarak oluşturduğu yeni özellikli madde."},
-        {"w": "KARIŞIM", "d": 2, "c": "Birden fazla maddenin kendi kimliğini kaybetmeden fiziksel olarak bir arada bulunması."},
-        {"w": "ÇÖZELTİ", "d": 2, "c": "Bir maddenin başka bir madde içinde gözle ayrılmayacak biçimde homojen dağılması."},
-        {"w": "HİDROJEN", "d": 2, "c": "Evrende en bol bulunan, çekirdeğinde yalnızca bir proton barındıran en hafif element."},
-
-        {"w": "İZOTOP", "d": 3, "c": "Proton sayıları aynı, nötron sayıları farklı olduğu için kütleleri değişen atomlar."},
-        {"w": "FOSFOR", "d": 3, "c": "Kibrit üretiminde ve hücrenin enerji taşıyıcısı ATP molekülünde bulunan ametal."},
-        {"w": "HALOJEN", "d": 3, "c": "Periyodik tablonun 7A grubunda yer alan, metallerle kolayca tuz oluşturan tepkimeci grup."},
-        {"w": "POLİMER", "d": 3, "c": "Çok sayıda küçük monomer biriminin zincir gibi tekrarlanmasıyla oluşan dev molekül."},
-        {"w": "DAMITMA", "d": 3, "c": "Sıvı karışımları kaynama noktası farkından yararlanarak ayırma yöntemi."},
-        {"w": "KRİSTAL", "d": 3, "c": "Atom veya iyonların üç boyutlu düzenli ve tekrarlı geometrik kafes kurduğu katı."},
-        {"w": "ELEKTRON", "d": 3, "c": "Çekirdek etrafındaki enerji katmanlarında bulunan ve kimyasal bağları kuran eksi parçacık."},
-        {"w": "KALSİYUM", "d": 3, "c": "Kireç taşının ve canlı iskeletinin temelini oluşturan toprak alkali metali."},
-        {"w": "POTASYUM", "d": 3, "c": "Sinir iletimi için hayati olan, bıçakla kesilebilecek kadar yumuşak alkali metal."},
-        {"w": "KOVALENT", "d": 3, "c": "Ametal atomlarının elektronlarını ortaklaşa kullanmasıyla oluşan güçlü kimyasal bağ."},
-        {"w": "KATALİZÖR", "d": 3, "c": "Aktivasyon enerjisini düşürerek tepkimeyi hızlandıran ancak sonunda değişmeden çıkan madde."},
-
-        {"w": "AMFOTER", "d": 4, "c": "Karşısındaki maddeye göre hem asit hem de baz gibi davranabilen özel yapı."},
-        {"w": "ALLOTROP", "d": 4, "c": "Aynı elementin atomlarının uzayda farklı dizilmesiyle ortaya çıkan değişik biçimleri."},
-        {"w": "MAGNEZYUM", "d": 4, "c": "Klorofil molekülünün merkezinde yer alan ve yakıldığında parlak beyaz ışık saçan metal."},
-        {"w": "ALÜMİNYUM", "d": 4, "c": "Yer kabuğunda en bol bulunan, hafifliği nedeniyle havacılıkta vazgeçilmez metal."},
-        {"w": "TİTRASYON", "d": 4, "c": "Derişimi bilinen bir çözelti damlatarak bilinmeyen çözeltinin derişimini ölçme analizi."},
-        {"w": "REAKSİYON", "d": 4, "c": "Kimyasal bağların kopup yenilerinin kurulmasıyla maddelerin dönüşüm süreci."},
-        {"w": "ELEKTROLİZ", "d": 4, "c": "Doğru akım enerjisiyle bir bileşiği anot ve katot uçlarında bileşenlerine ayırma işlemi."},
-        {"w": "OKSİDASYON", "d": 4, "c": "Bir atomun ya da iyonun elektron vererek yükseltgenme basamağının artması olayı."},
-        {"w": "HİDROKARBON", "d": 4, "c": "Yalnızca 1 ve 6 atom numaralı elementlerden oluşan, petrol ve yakıtların temelini kuran organik aile."},
-        {"w": "SÜBLİMASYON", "d": 4, "c": "Bir katının sıvı hâle hiç uğramadan doğrudan gaz fazına geçmesi olayı."},
-        {"w": "TERMODİNAMİK", "d": 4, "c": "Isı, iş, entropi ve enerji dönüşümlerinin evrensel yasalarını inceleyen bilim dalı."},
-        {"w": "STOKİYOMETRİ", "d": 4, "c": "Kimyasal tepkimelerde girenler ile ürünler arasındaki nicel kütle ve mol hesaplamaları."}
+        {
+          "w": "BUHAR",
+          "d": 1,
+          "s": "madde",
+          "c": "Sıvının ısı alarak gaz fazına geçmesiyle oluşan fiziksel hâl."
+        },
+        {
+          "w": "ERİME",
+          "d": 1,
+          "s": "madde",
+          "c": "Katı bir maddenin ısı alarak düzenli yapısını kaybedip akışkanlaşması."
+        },
+        {
+          "w": "DONMA",
+          "d": 1,
+          "s": "madde",
+          "c": "Sıvı maddenin çevreye ısı vererek katı hâle geçiş süreci."
+        },
+        {
+          "w": "YANMA",
+          "d": 1,
+          "s": "tepkime",
+          "c": "Bir maddenin oksijenle hızla birleşip ısı ve ışık açığa çıkarması."
+        },
+        {
+          "w": "BEHER",
+          "d": 1,
+          "s": "lab",
+          "c": "Laboratuvarda sıvı karıştırmak ve ısıtmak için kullanılan ağızlı silindir cam kap."
+        },
+        {
+          "w": "PİPET",
+          "d": 1,
+          "s": "lab",
+          "c": "Az miktardaki sıvıyı hassas hacimle aktarmaya yarayan ince cam boru."
+        },
+        {
+          "w": "BÜRET",
+          "d": 1,
+          "s": "lab",
+          "c": "Altında musluğu bulunan ve damla damla sıvı eklemeyi sağlayan dereceli tüp."
+        },
+        {
+          "w": "SABUN",
+          "d": 1,
+          "s": "organik",
+          "c": "Bitkisel veya hayvansal yağların bazlarla tepkimesinden elde edilen temizleyici."
+        },
+        {
+          "w": "ALKOL",
+          "d": 1,
+          "s": "organik",
+          "c": "Yapısında hidroksil grubu barındıran, dezenfektan ve çözücü olarak kullanılan bileşik."
+        },
+        {
+          "w": "GÜBRE",
+          "d": 1,
+          "s": "organik",
+          "c": "Toprağa azot ve fosfor gibi besin maddeleri kazandırmak için eklenen kimyasal."
+        },
+        {
+          "w": "PASLANMA",
+          "d": 1,
+          "s": "tepkime",
+          "c": "Metallerin nemli havada oksijenle yavaş tepkimeye girerek yüzeyde oksit tabakası kurması."
+        },
+        {
+          "w": "SÜZME",
+          "d": 1,
+          "s": "lab",
+          "c": "Katı parçacıkları sıvıdan ayırmak için gözenekli kâğıt veya elek kullanma işlemi."
+        },
+        {
+          "w": "ALAŞIM",
+          "d": 1,
+          "s": "madde",
+          "c": "En az biri metal olan birden fazla elementin eritilerek oluşturduğu homojen karışım."
+        },
+        {
+          "w": "ÇÖKELTİ",
+          "d": 1,
+          "s": "tepkime",
+          "c": "İki çözelti karıştırıldığında kabın dibinde biriken çözünmez katı madde."
+        },
+        {
+          "w": "TERAZİ",
+          "d": 1,
+          "s": "lab",
+          "c": "Deney öncesinde maddelerin kütlesini hassas biçimde ölçen temel araç."
+        },
+        {
+          "w": "ÇÖZÜCÜ",
+          "d": 1,
+          "s": "madde",
+          "c": "Bir çözeltide miktarı genellikle daha fazla olan ve diğer maddeyi dağıtan ortam."
+        },
+        {
+          "w": "NİŞASTA",
+          "d": 1,
+          "s": "organik",
+          "c": "Bitkilerin glikozu depoladığı, iyot damlatıldığında koyu maviye dönen polimer."
+        },
+        {
+          "w": "REÇİNE",
+          "d": 1,
+          "s": "organik",
+          "c": "Ağaçlardan sızan veya sentetik üretilen, vernik ve yapıştırıcılarda kullanılan madde."
+        },
+        {
+          "w": "KAUÇUK",
+          "d": 1,
+          "s": "organik",
+          "c": "Yüksek esnekliği sayesinde lastik üretiminde kullanılan doğal veya sentetik polimer."
+        },
+        {
+          "w": "DEMİR",
+          "d": 1,
+          "s": "element",
+          "c": "Çeliğin ana bileşeni olan ve manyetik özellik gösteren yaygın geçiş metali."
+        },
+        {
+          "w": "ALTIN",
+          "d": 1,
+          "s": "element",
+          "c": "Asitlerin çoğundan etkilenmeyen, yüksek iletkenliğe sahip sarı soy metal."
+        },
+        {
+          "w": "BAKIR",
+          "d": 1,
+          "s": "element",
+          "c": "Kızıl rengi ve kolay tel yapılabilmesi sayesinde elektrik hatlarında seçilen metal."
+        },
+        {
+          "w": "KARBON",
+          "d": 1,
+          "s": "element",
+          "c": "Hem elması hem grafiti oluşturan, tüm organik moleküllerin omurga elementi."
+        },
+        {
+          "w": "KÜKÜRT",
+          "d": 1,
+          "s": "element",
+          "c": "Yanardağ ağızlarında doğal biriken, barut ve sülfürik asit üretimindeki sarı ametal."
+        },
+        {
+          "w": "KAYNAMA",
+          "d": 1,
+          "s": "madde",
+          "c": "Sıvının buhar basıncının dış basınca eşitlendiği anda her yerinde oluşan hızlı gazlaşma."
+        },
+        {
+          "w": "PROTON",
+          "d": 2,
+          "s": "atom",
+          "c": "Atom çekirdeğinde bulunan ve elementin kimliğini belirleyen artı yüklü parçacık."
+        },
+        {
+          "w": "NÖTRON",
+          "d": 2,
+          "s": "atom",
+          "c": "Çekirdekte protonlarla birlikte yer alan, elektrik yükü sıfır olan parçacık."
+        },
+        {
+          "w": "ELEMENT",
+          "d": 2,
+          "s": "atom",
+          "c": "Aynı proton sayısına sahip atomlardan oluşan, kimyasal yolla parçalanamayan saf madde."
+        },
+        {
+          "w": "MOLEKÜL",
+          "d": 2,
+          "s": "atom",
+          "c": "İki veya daha fazla atomun kovalent bağlarla bir araya gelerek kurduğu birim."
+        },
+        {
+          "w": "BİLEŞİK",
+          "d": 2,
+          "s": "madde",
+          "c": "Farklı elementlerin belirli oranlarda kimyasal bağ kurarak oluşturduğu yeni madde."
+        },
+        {
+          "w": "KARIŞIM",
+          "d": 2,
+          "s": "madde",
+          "c": "Birden fazla maddenin kendi kimliğini kaybetmeden fiziksel olarak bir arada bulunması."
+        },
+        {
+          "w": "ÇÖZELTİ",
+          "d": 2,
+          "s": "madde",
+          "c": "Bir maddenin başka bir madde içinde gözle ayrılmayacak biçimde homojen dağılması."
+        },
+        {
+          "w": "DERİŞİM",
+          "d": 2,
+          "s": "madde",
+          "c": "Birim hacimdeki çözeltide çözünmüş madde miktarının ölçüsü."
+        },
+        {
+          "w": "ÇÖZÜNEN",
+          "d": 2,
+          "s": "madde",
+          "c": "Bir sıvı veya gaz ortam içinde dağılarak homojen yapıya katılan madde."
+        },
+        {
+          "w": "NÖTRAL",
+          "d": 2,
+          "s": "tepkime",
+          "c": "pH değeri yedi olan, ne asidik ne de bazik özellik gösteren denge durumu."
+        },
+        {
+          "w": "GLİKOZ",
+          "d": 2,
+          "s": "organik",
+          "c": "Canlıların temel enerji kaynağı olan altı karbonlu basit şeker molekülü."
+        },
+        {
+          "w": "DETERJAN",
+          "d": 2,
+          "s": "organik",
+          "c": "Sert sularda bile köpürüp kirleri uzaklaştırabilen petrol türevli yüzey aktif madde."
+        },
+        {
+          "w": "SELÜLOZ",
+          "d": 2,
+          "s": "organik",
+          "c": "Bitki hücre duvarının ana yapısını oluşturan ve kâğıt üretiminde kullanılan lifli polimer."
+        },
+        {
+          "w": "DAMITMA",
+          "d": 2,
+          "s": "lab",
+          "c": "Sıvı karışımları kaynama noktası farkından yararlanarak ayırma yöntemi."
+        },
+        {
+          "w": "KRİSTAL",
+          "d": 2,
+          "s": "madde",
+          "c": "Atom veya iyonların üç boyutlu düzenli geometrik kafes kurduğu katı."
+        },
+        {
+          "w": "YOĞUNLUK",
+          "d": 2,
+          "s": "madde",
+          "c": "Bir maddenin birim hacmine düşen kütle miktarını veren ayırt edici özellik."
+        },
+        {
+          "w": "SOYGAZ",
+          "d": 2,
+          "s": "atom",
+          "c": "Son katmanı tam dolu olduğu için tepkimeye girme isteği çok düşük kararlı gaz grubu."
+        },
+        {
+          "w": "KATYON",
+          "d": 2,
+          "s": "atom",
+          "c": "Bir atomun elektron vermesiyle oluşan pozitif elektrik yüklü iyon."
+        },
+        {
+          "w": "ANYON",
+          "d": 2,
+          "s": "atom",
+          "c": "Bir atomun dışarıdan elektron almasıyla oluşan negatif elektrik yüklü iyon."
+        },
+        {
+          "w": "KATOT",
+          "d": 2,
+          "s": "tepkime",
+          "c": "Elektrokimyasal hücrede indirgenme tepkimesinin gerçekleştiği elektrot."
+        },
+        {
+          "w": "OKSİJEN",
+          "d": 2,
+          "s": "element",
+          "c": "Yanma ve solunumun temel gazı olan, atmosferin yaklaşık beşte birini oluşturan ametal."
+        },
+        {
+          "w": "HİDROJEN",
+          "d": 2,
+          "s": "element",
+          "c": "Evrende en bol bulunan, çekirdeğinde tek proton taşıyan en hafif element."
+        },
+        {
+          "w": "SODYUM",
+          "d": 2,
+          "s": "element",
+          "c": "Suyla temas ettiğinde şiddetli tepkime veren, sofra tuzundaki yumuşak metal."
+        },
+        {
+          "w": "HELYUM",
+          "d": 2,
+          "s": "element",
+          "c": "Yanıcı olmadığı için zeplin ve balonları kaldırmada tercih edilen hafif gaz."
+        },
+        {
+          "w": "KOROZYON",
+          "d": 2,
+          "s": "tepkime",
+          "c": "Metallerin çevresel kimyasal etkilerle zaman içinde aşınıp bozunması."
+        },
+        {
+          "w": "İZOTOP",
+          "d": 3,
+          "s": "atom",
+          "c": "Proton sayıları aynı, nötron sayıları farklı olduğu için kütleleri değişen atomlar."
+        },
+        {
+          "w": "VALANS",
+          "d": 3,
+          "s": "atom",
+          "c": "Bir atomun kimyasal bağ yapımında kullandığı en dış katman elektronlarına verilen ad."
+        },
+        {
+          "w": "ESTER",
+          "d": 3,
+          "s": "organik",
+          "c": "Karboksilik asit ile alkol tepkimesinden doğan, meyvelere hoş koku veren bileşik."
+        },
+        {
+          "w": "ALKAN",
+          "d": 3,
+          "s": "organik",
+          "c": "Karbon atomları arasında yalnızca tekli bağ bulunan doymuş organik zincir."
+        },
+        {
+          "w": "ALKEN",
+          "d": 3,
+          "s": "organik",
+          "c": "Yapısında en az bir karbon-karbon ikili bağı içeren doymamış organik aile."
+        },
+        {
+          "w": "KETON",
+          "d": 3,
+          "s": "organik",
+          "c": "Karbonil grubunun iki karbon atomu arasında yer aldığı, asetonun da dahil olduğu sınıf."
+        },
+        {
+          "w": "BENZEN",
+          "d": 3,
+          "s": "organik",
+          "c": "Altı karbonlu düzlemsel halkasıyla aromatik bileşiklerin temel yapı taşı."
+        },
+        {
+          "w": "HALOJEN",
+          "d": 3,
+          "s": "atom",
+          "c": "Periyodik tablonun 7A grubunda yer alan, metallerle kolayca tuz oluşturan tepkimeci grup."
+        },
+        {
+          "w": "POLİMER",
+          "d": 3,
+          "s": "madde",
+          "c": "Çok sayıda küçük monomer biriminin zincir gibi tekrarlanmasıyla oluşan dev molekül."
+        },
+        {
+          "w": "MONOMER",
+          "d": 3,
+          "s": "madde",
+          "c": "Birbirine eklenerek uzun zincirli makromolekülleri kuran küçük temel birim."
+        },
+        {
+          "w": "AEROZOL",
+          "d": 3,
+          "s": "madde",
+          "c": "Katı veya sıvı minik parçacıkların bir gaz ortamı içinde asılı kalmasıyla oluşan sistem."
+        },
+        {
+          "w": "KOLOİT",
+          "d": 3,
+          "s": "madde",
+          "c": "Çıplak gözle homojen görünen ancak ışığı saçan ara boyutlu parçacık dağılımı."
+        },
+        {
+          "w": "ORBİTAL",
+          "d": 3,
+          "s": "atom",
+          "c": "Bir elektronun çekirdek çevresinde bulunma olasılığının en yüksek olduğu üç boyutlu bölge."
+        },
+        {
+          "w": "ELEKTRON",
+          "d": 3,
+          "s": "atom",
+          "c": "Çekirdek etrafındaki enerji katmanlarında bulunan ve kimyasal bağları kuran eksi parçacık."
+        },
+        {
+          "w": "KOVALENT",
+          "d": 3,
+          "s": "atom",
+          "c": "Ametal atomlarının elektronlarını ortaklaşa kullanmasıyla oluşan güçlü kimyasal bağ."
+        },
+        {
+          "w": "İYONİK",
+          "d": 3,
+          "s": "atom",
+          "c": "Zıt elektrik yüklü parçacıklar arasındaki elektrostatik çekimle kurulan bağ türü."
+        },
+        {
+          "w": "EMÜLSİYON",
+          "d": 3,
+          "s": "madde",
+          "c": "Birbiri içinde çözünmeyen yağ ve su gibi iki sıvının damlacıklar hâlinde dağılması."
+        },
+        {
+          "w": "İNDİKATÖR",
+          "d": 3,
+          "s": "lab",
+          "c": "Ortamın asitlik veya bazlık derecesine göre renk değiştirerek bilgi veren belirteç."
+        },
+        {
+          "w": "KATALİZÖR",
+          "d": 3,
+          "s": "tepkime",
+          "c": "Aktivasyon enerjisini düşürerek tepkimeyi hızlandıran ancak sonunda değişmeden çıkan madde."
+        },
+        {
+          "w": "TİTRASYON",
+          "d": 3,
+          "s": "lab",
+          "c": "Derişimi bilinen çözelti damlatarak bilinmeyen çözeltinin derişimini ölçme analizi."
+        },
+        {
+          "w": "HİDROLİZ",
+          "d": 3,
+          "s": "tepkime",
+          "c": "Su molekülünün katılımıyla büyük kimyasal bağların parçalanarak küçük birimlere ayrılması."
+        },
+        {
+          "w": "VİSKOZİTE",
+          "d": 3,
+          "s": "madde",
+          "c": "Bir sıvının akmaya karşı gösterdiği iç sürtünme direncinin ölçüsü."
+        },
+        {
+          "w": "FOSFOR",
+          "d": 3,
+          "s": "element",
+          "c": "Kibrit üretiminde ve hücrenin enerji taşıyıcısı ATP molekülünde bulunan ametal."
+        },
+        {
+          "w": "KALSİYUM",
+          "d": 3,
+          "s": "element",
+          "c": "Kireç taşının, mermerin ve canlı iskeletinin temelini kuran toprak alkali metali."
+        },
+        {
+          "w": "SANTRİFÜJ",
+          "d": 3,
+          "s": "lab",
+          "c": "Yüksek hızda döndürerek yoğunluğu farklı karışım bileşenlerini ayıran laboratuvar cihazı."
+        },
+        {
+          "w": "İZOMER",
+          "d": 4,
+          "s": "organik",
+          "c": "Kapalı formülleri aynı ancak atom dizilimleri farklı olduğu için özellikleri değişen bileşikler."
+        },
+        {
+          "w": "AMFOTER",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Karşısındaki maddeye göre hem asit hem de baz gibi davranabilen özel yapı."
+        },
+        {
+          "w": "ALLOTROP",
+          "d": 4,
+          "s": "atom",
+          "c": "Aynı elementin atomlarının uzayda farklı dizilmesiyle ortaya çıkan değişik biçimleri."
+        },
+        {
+          "w": "MOLARİTE",
+          "d": 4,
+          "s": "madde",
+          "c": "Bir litre çözeltide çözünmüş maddenin mol sayısını ifade eden derişim birimi."
+        },
+        {
+          "w": "ENTROPİ",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Bir sistemdeki düzensizlik ve enerji dağılımının nicel ölçüsü."
+        },
+        {
+          "w": "ENTALPİ",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Sabit basınç altında gerçekleşen bir tepkimenin toplam ısı içeriği değişimi."
+        },
+        {
+          "w": "REAKSİYON",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Kimyasal bağların kopup yenilerinin kurulmasıyla maddelerin dönüşüm süreci."
+        },
+        {
+          "w": "EKZOTERMİK",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Gerçekleşirken dış ortama ısı enerjisi salarak çevreyi ısıtan tepkime türü."
+        },
+        {
+          "w": "ENDOTERMİK",
+          "d": 4,
+          "s": "tepkime",
+          "c": "İlerleyebilmek için çevresinden sürekli ısı soğuran tepkime türü."
+        },
+        {
+          "w": "ELEKTROLİZ",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Doğru akım enerjisiyle bir bileşiği anot ve katot uçlarında bileşenlerine ayırma işlemi."
+        },
+        {
+          "w": "OKSİDASYON",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Bir atomun ya da iyonun elektron vererek yükseltgenme basamağının artması olayı."
+        },
+        {
+          "w": "REDÜKSİYON",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Bir taneciğin dışarıdan elektron kazanarak indirgenme basamağının düşmesi."
+        },
+        {
+          "w": "SÜSPANSİYON",
+          "d": 4,
+          "s": "madde",
+          "c": "Çözünmeyen katı parçacıkların sıvı içinde zamanla dibe çökebilecek biçimde dağılması."
+        },
+        {
+          "w": "SÜBLİMASYON",
+          "d": 4,
+          "s": "madde",
+          "c": "Bir katının sıvı hâle hiç uğramadan doğrudan gaz fazına geçmesi olayı."
+        },
+        {
+          "w": "HİDROKARBON",
+          "d": 4,
+          "s": "organik",
+          "c": "Yalnızca 1 ve 6 atom numaralı elementlerden oluşan, petrol ve yakıtların temelini kuran aile."
+        },
+        {
+          "w": "DESİKATÖR",
+          "d": 4,
+          "s": "lab",
+          "c": "Nem çekici maddelerle numuneleri kuru ortamda muhafaza eden hava sızdırmaz kap."
+        },
+        {
+          "w": "KALORİMETRE",
+          "d": 4,
+          "s": "lab",
+          "c": "Kimyasal tepkimelerde açığa çıkan veya soğurulan ısı miktarını ölçen yalıtımlı düzenek."
+        },
+        {
+          "w": "KROMATOGRAFİ",
+          "d": 4,
+          "s": "lab",
+          "c": "Karışım bileşenlerini sabit ve hareketli fazlar arasındaki ilerleme hızı farkıyla ayırır."
+        },
+        {
+          "w": "TERMODİNAMİK",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Isı, iş, entropi ve enerji dönüşümlerinin evrensel yasalarını inceleyen bilim dalı."
+        },
+        {
+          "w": "STOKİYOMETRİ",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Kimyasal tepkimelerde girenler ile ürünler arasındaki nicel kütle ve mol hesaplamaları."
+        },
+        {
+          "w": "ELEKTROKİMYA",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Akım enerjisi ile kimyasal değişimler arasındaki karşılıklı dönüşümü inceleyen bilim dalı."
+        },
+        {
+          "w": "TAMPONLAMA",
+          "d": 4,
+          "s": "tepkime",
+          "c": "Az miktarda asit veya baz eklense bile çözeltinin pH değerini sabit tutma mekanizması."
+        },
+        {
+          "w": "TİTANYUM",
+          "d": 4,
+          "s": "element",
+          "c": "Hafifliği, yüksek dayanımı ve biyouyumluluğuyla uzay ve protezlerde seçilen metal."
+        },
+        {
+          "w": "MAGNEZYUM",
+          "d": 4,
+          "s": "element",
+          "c": "Klorofil molekülünün merkezinde yer alan ve yakıldığında parlak beyaz ışık saçan metal."
+        },
+        {
+          "w": "ALÜMİNYUM",
+          "d": 4,
+          "s": "element",
+          "c": "Yer kabuğunda en bol bulunan, hafifliği nedeniyle havacılıkta vazgeçilmez metal."
+        }
       ]
     },
     {
@@ -291,56 +3051,608 @@
       "name": "Coğrafya",
       "icon": "◎",
       "accent": "#6be585",
-      "desc": "Yeryüzü şekilleri, iklim, haritalar ve doğa olayları",
+      "desc": "Yeryüzü şekilleri, iklim, su bilimi, haritalar, jeoloji ve beşerî coğrafya",
       "words": [
-        {"w": "DENİZ", "d": 1, "c": "Kıtaların kenarlarında yer alan, okyanuslardan küçük tuzlu su kütlesi."},
-        {"w": "NEHİR", "d": 1, "c": "Yüksek yerlerden doğup yatak boyunca akarak deniz veya göle dökülen büyük akarsu."},
-        {"w": "ORMAN", "d": 1, "c": "Ağaçların ve alt bitki örtüsünün geniş alanlarda yoğunlaşarak oluşturduğu örtü."},
-        {"w": "BOĞAZ", "d": 1, "c": "İki deniz parçasını birbirine bağlayan doğal ve dar su geçidi."},
-        {"w": "İKLİM", "d": 1, "c": "Bir bölgede uzun yıllar boyunca gözlenen hava olaylarının ortalama karakteri."},
-        {"w": "KUZEY", "d": 1, "c": "Pusula ibresinin yöneldiği ve haritalarda genellikle üst tarafı gösteren ana yön."},
-        {"w": "GÜNEY", "d": 1, "c": "Antarktika kıtasının bulunduğu, öğle güneşinin Türkiye'de yöneldiği ana yön."},
-        {"w": "BULUT", "d": 1, "c": "Yükselen su buharının soğuyup yoğunlaşmasıyla gökyüzünde asılı kalan damlacık kümesi."},
-        {"w": "KÖRFEZ", "d": 1, "c": "Denizin karanın içine doğru genişçe sokulduğu, koydaki girintiden büyük su alanı."},
-        {"w": "TOPRAK", "d": 1, "c": "Kayaçların ayrışması ve organik kalıntılarla oluşan, bitkileri besleyen ince üst katman."},
-        {"w": "ŞELALE", "d": 1, "c": "Akarsuyun yatağındaki dik bir basamaktan yüksekten dökülmesiyle oluşan çağlayan."},
-
-        {"w": "YAYLA", "d": 2, "c": "Dağlık bölgelerde yüksekte bulunan, yazın serinliğiyle bilinen düz otlak alanı."},
-        {"w": "PLATO", "d": 2, "c": "Akarsularla derin biçimde yarılmış, çevresine göre yüksekte kalan geniş düzlük."},
-        {"w": "DELTA", "d": 2, "c": "Akarsuyun taşıdığı alüvyonları denize döküldüğü ağızda biriktirerek oluşturduğu verimli ova."},
-        {"w": "BUZUL", "d": 2, "c": "Kutup ve yüksek zirvelerde karların sıkışıp ağır ağır hareket eden dev buz kütlesi."},
-        {"w": "MUSON", "d": 2, "c": "Güney ve Doğu Asya'da mevsimsel yön değiştirerek yazın bol yağış getiren rüzgâr."},
-        {"w": "HARİTA", "d": 2, "c": "Yeryüzünün tümünün ya da bir bölümünün ölçekli biçimde düzleme aktarılması."},
-        {"w": "DEPREM", "d": 2, "c": "Yer kabuğundaki fay hatlarında biriken enerjinin ani kırılmayla sarsıntı üretmesi."},
-        {"w": "OKYANUS", "d": 2, "c": "Kıtaları birbirinden ayıran, gezegen yüzeyinin büyük bölümünü örten dev tuzlu su havzası."},
-        {"w": "EKVATOR", "d": 2, "c": "Dünya'yı Kuzey ve Güney yarımküre olarak iki eşit parçaya bölen hayali çember."},
-        {"w": "YANARDAĞ", "d": 2, "c": "Yer altındaki magmanın yüzeye lav, kül ve gaz olarak püskürdüğü dağ yapısı."},
-        {"w": "YARIMADA", "d": 2, "c": "Üç tarafı sularla çevrili olup bir kenarıyla ana karaya bağlı kara parçası."},
-
-        {"w": "ENLEM", "d": 3, "c": "Bir noktanın Ekvator'a olan açısal uzaklığını derece cinsinden belirten değer."},
-        {"w": "SAVAN", "d": 3, "c": "Tropikal kuşakta uzun otlar ve seyrek ağaçlarla kaplı geniş iklim bölgesi."},
-        {"w": "LAGÜN", "d": 3, "c": "Kıyı oku tarafından denizden ayrılarak sığ göle dönüşen kıyı set oluşumu."},
-        {"w": "BOYLAM", "d": 3, "c": "Bir yerin başlangıç meridyenine olan doğu veya batı yönlü açısal mesafesi."},
-        {"w": "TUNDRA", "d": 3, "c": "Kutup altına yakın, yılın çoğu donmuş topraklı ve ağaçsız yosunsu bitki bölgesi."},
-        {"w": "FİYORT", "d": 3, "c": "Eski buzul vadilerinin deniz suları altında kalmasıyla oluşan dik yamaçlı dar körfez."},
-        {"w": "KRATER", "d": 3, "c": "Volkanik patlama veya gök taşı çarpması sonucu oluşan huni biçimli çukur."},
-        {"w": "PARALEL", "d": 3, "c": "Ekvator'a eş uzaklıkta uzanan, kutuplara doğru boyları kısalan hayali yatay çember."},
-        {"w": "EROZYON", "d": 3, "c": "Verimli üst toprağın rüzgâr ve akarsular tarafından yavaşça aşındırılıp taşınması."},
-        {"w": "HEYELAN", "d": 3, "c": "Eğimli ve suya doymuş yamaçlardaki toprak ve kaya kütlesinin kütlece kayması."},
-        {"w": "MERİDYEN", "d": 3, "c": "İki kutup noktasını birleştiren ve yerel saat farklarını belirleyen hayali yay."},
-
-        {"w": "İZOBAR", "d": 4, "c": "Hava haritalarında aynı atmosfer basıncına sahip noktaları birleştiren eğri."},
-        {"w": "ALÜVYON", "d": 4, "c": "Akarsuların taşıyıp eğimin azaldığı yerlerde biriktirdiği mineralce zengin tortul malzeme."},
-        {"w": "İZOHİPS", "d": 4, "c": "Topoğrafya haritalarında deniz seviyesinden aynı yükseklikteki noktaları birleştiren çizgi."},
-        {"w": "KALDERA", "d": 4, "c": "Şiddetli volkanik patlama sonrası magma odasının çökmesiyle oluşan dev çanak."},
-        {"w": "TSUNAMİ", "d": 4, "c": "Deniz tabanındaki deprem veya heyelanların tetiklediği yıkıcı uzun dalga dizisi."},
-        {"w": "TAKIMADA", "d": 4, "c": "Bir deniz ya da okyanus bölgesinde birbirine yakın kümelenmiş adalar grubu."},
-        {"w": "TEKTONİK", "d": 4, "c": "Yer kabuğunu oluşturan levhaların hareket ve çarpışmalarıyla ilişkili süreç."},
-        {"w": "MENDERES", "d": 4, "c": "Eğimi çok azalmış akarsuların geniş S biçimli kıvrımlar çizerek akmasıyla oluşan şekil."},
-        {"w": "JEOTERMAL", "d": 4, "c": "Yerin derinliklerindeki doğal ısı kaynaklarından elde edilen yenilenebilir enerji türü."},
-        {"w": "TROPOSFER", "d": 4, "c": "Atmosferin yeryüzüne en yakın, yağış ve rüzgâr gibi tüm hava olaylarının yaşandığı katmanı."},
-        {"w": "STRATOSFER", "d": 4, "c": "Ozon tabakasını barındıran ve ultraviyole ışınları süzerek yaşamı koruyan atmosfer katmanı."},
-        {"w": "KARTOGRAFYA", "d": 4, "c": "Harita tasarımını, projeksiyon yöntemlerini ve mekânsal gösterimi inceleyen bilim dalı."}
+        {
+          "w": "DENİZ",
+          "d": 1,
+          "s": "su",
+          "c": "Kıtaların kenarlarında yer alan, okyanuslardan küçük tuzlu su kütlesi."
+        },
+        {
+          "w": "NEHİR",
+          "d": 1,
+          "s": "su",
+          "c": "Yüksek yerlerden doğup yatak boyunca akarak deniz veya göle dökülen büyük akarsu."
+        },
+        {
+          "w": "ORMAN",
+          "d": 1,
+          "s": "iklim",
+          "c": "Ağaçların ve alt bitki örtüsünün geniş alanlarda yoğunlaşarak oluşturduğu örtü."
+        },
+        {
+          "w": "BOĞAZ",
+          "d": 1,
+          "s": "su",
+          "c": "İki deniz parçasını birbirine bağlayan doğal ve dar su geçidi."
+        },
+        {
+          "w": "İKLİM",
+          "d": 1,
+          "s": "iklim",
+          "c": "Bir bölgede uzun yıllar boyunca gözlenen hava olaylarının ortalama karakteri."
+        },
+        {
+          "w": "KUZEY",
+          "d": 1,
+          "s": "harita",
+          "c": "Pusula ibresinin yöneldiği ve haritalarda genellikle üst tarafı gösteren ana yön."
+        },
+        {
+          "w": "GÜNEY",
+          "d": 1,
+          "s": "harita",
+          "c": "Antarktika kıtasının bulunduğu, öğle güneşinin Türkiye'de yöneldiği ana yön."
+        },
+        {
+          "w": "BULUT",
+          "d": 1,
+          "s": "iklim",
+          "c": "Yükselen su buharının soğuyup yoğunlaşmasıyla gökyüzünde asılı kalan damlacık kümesi."
+        },
+        {
+          "w": "IRMAK",
+          "d": 1,
+          "s": "su",
+          "c": "Genellikle yıl boyunca su taşıyan ve denize ulaşan büyük akarsu."
+        },
+        {
+          "w": "YAMAÇ",
+          "d": 1,
+          "s": "yeryuzu",
+          "c": "Bir dağın veya tepenin doruktan eteklere doğru eğimli inen yan yüzeyi."
+        },
+        {
+          "w": "KUMUL",
+          "d": 1,
+          "s": "yeryuzu",
+          "c": "Çöl ve kıyılarda rüzgârın savurduğu ince tanelerin oluşturduğu hareketli tepecik."
+        },
+        {
+          "w": "NÜFUS",
+          "d": 1,
+          "s": "beseri",
+          "c": "Belirli bir sınır içinde yaşayan toplam insan sayısı."
+        },
+        {
+          "w": "ŞEHİR",
+          "d": 1,
+          "s": "beseri",
+          "c": "Tarım dışı ekonomik etkinliklerin yoğunlaştığı kalabalık yerleşim merkezi."
+        },
+        {
+          "w": "TARIM",
+          "d": 1,
+          "s": "beseri",
+          "c": "Toprağı işleyip bitki yetiştirerek gıda ve ham madde üretme faaliyeti."
+        },
+        {
+          "w": "KÖRFEZ",
+          "d": 1,
+          "s": "su",
+          "c": "Denizin karanın içine doğru genişçe sokulduğu, koydaki girintiden büyük su alanı."
+        },
+        {
+          "w": "TOPRAK",
+          "d": 1,
+          "s": "yeryuzu",
+          "c": "Kayaçların ayrışması ve organik kalıntılarla oluşan, bitkileri besleyen ince üst katman."
+        },
+        {
+          "w": "ŞELALE",
+          "d": 1,
+          "s": "su",
+          "c": "Akarsuyun yatağındaki dik bir basamaktan yüksekten dökülmesiyle oluşan çağlayan."
+        },
+        {
+          "w": "RÜZGAR",
+          "d": 1,
+          "s": "iklim",
+          "c": "Havanın yüksek basınç alanından alçak basınç alanına doğru yatay hareketi."
+        },
+        {
+          "w": "YAĞMUR",
+          "d": 1,
+          "s": "iklim",
+          "c": "Yoğunlaşan bulut damlacıklarının ağırlaşıp sıvı hâlde yeryüzüne düşmesi."
+        },
+        {
+          "w": "MAĞARA",
+          "d": 1,
+          "s": "yeryuzu",
+          "c": "Yer altındaki suların kayaçları eritmesiyle veya dalgalarla oluşan doğal oyuk."
+        },
+        {
+          "w": "KAYNAK",
+          "d": 1,
+          "s": "su",
+          "c": "Yer altı sularının doğal olarak yeryüzüne çıkıp akışa geçtiği nokta."
+        },
+        {
+          "w": "KANYON",
+          "d": 1,
+          "s": "yeryuzu",
+          "c": "Akarsuyun yüzyıllar boyu sert kayaları derin ve dik duvarlarla yarmasıyla oluşan vadi."
+        },
+        {
+          "w": "LİMAN",
+          "d": 1,
+          "s": "beseri",
+          "c": "Gemilerin dalgalardan korunarak yanaşıp yük ve yolcu indirdiği kıyı tesisi."
+        },
+        {
+          "w": "MADEN",
+          "d": 1,
+          "s": "jeoloji",
+          "c": "Yer kabuğundan ekonomik değer taşıdığı için çıkarılan doğal mineral yatağı."
+        },
+        {
+          "w": "BOZKIR",
+          "d": 1,
+          "s": "iklim",
+          "c": "Yarı kurak karasal bölgelerde ilkbaharda yeşerip yazın sararan kısa ot topluluğu."
+        },
+        {
+          "w": "YAYLA",
+          "d": 2,
+          "s": "yeryuzu",
+          "c": "Dağlık bölgelerde yüksekte bulunan, yazın serinliğiyle bilinen düz otlak alanı."
+        },
+        {
+          "w": "PLATO",
+          "d": 2,
+          "s": "yeryuzu",
+          "c": "Akarsularla derin biçimde yarılmış, çevresine göre yüksekte kalan geniş düzlük."
+        },
+        {
+          "w": "DELTA",
+          "d": 2,
+          "s": "yeryuzu",
+          "c": "Akarsuyun taşıdığı alüvyonları denize döküldüğü ağızda biriktirerek oluşturduğu ova."
+        },
+        {
+          "w": "BUZUL",
+          "d": 2,
+          "s": "su",
+          "c": "Kutup ve yüksek zirvelerde karların sıkışıp ağır ağır hareket eden dev buz kütlesi."
+        },
+        {
+          "w": "MUSON",
+          "d": 2,
+          "s": "iklim",
+          "c": "Güney ve Doğu Asya'da mevsimsel yön değiştirerek yazın bol yağış getiren rüzgâr."
+        },
+        {
+          "w": "POYRAZ",
+          "d": 2,
+          "s": "iklim",
+          "c": "Türkiye'ye kuzeydoğu yönünden eserek özellikle kışın soğuk ve kuru hava getiren rüzgâr."
+        },
+        {
+          "w": "LODOS",
+          "d": 2,
+          "s": "iklim",
+          "c": "Güneybatıdan eserek sıcaklıkları yükselten ve deniz ulaşımını etkileyen sıcak rüzgâr."
+        },
+        {
+          "w": "HARİTA",
+          "d": 2,
+          "s": "harita",
+          "c": "Yeryüzünün tümünün ya da bir bölümünün ölçekli biçimde düzleme aktarılması."
+        },
+        {
+          "w": "DEPREM",
+          "d": 2,
+          "s": "jeoloji",
+          "c": "Yer kabuğundaki fay hatlarında biriken enerjinin ani kırılmayla sarsıntı üretmesi."
+        },
+        {
+          "w": "BASINÇ",
+          "d": 2,
+          "s": "iklim",
+          "c": "Atmosferi oluşturan gazların ağırlıkları nedeniyle yeryüzüne uyguladığı kuvvet."
+        },
+        {
+          "w": "GELGİT",
+          "d": 2,
+          "s": "su",
+          "c": "Ay ve Güneş'in çekim etkisiyle okyanus sularının günde iki kez alçalıp yükselmesi."
+        },
+        {
+          "w": "OKYANUS",
+          "d": 2,
+          "s": "su",
+          "c": "Kıtaları birbirinden ayıran, gezegen yüzeyinin büyük bölümünü örten dev tuzlu su havzası."
+        },
+        {
+          "w": "EKVATOR",
+          "d": 2,
+          "s": "harita",
+          "c": "Dünya'yı Kuzey ve Güney yarımküre olarak iki eşit parçaya bölen hayali çember."
+        },
+        {
+          "w": "RAKIM",
+          "d": 2,
+          "s": "harita",
+          "c": "Herhangi bir noktanın ortalama deniz seviyesinden metre cinsinden yüksekliği."
+        },
+        {
+          "w": "YANARDAĞ",
+          "d": 2,
+          "s": "jeoloji",
+          "c": "Yer altındaki magmanın yüzeye lav, kül ve gaz olarak püskürdüğü dağ yapısı."
+        },
+        {
+          "w": "YARIMADA",
+          "d": 2,
+          "s": "yeryuzu",
+          "c": "Üç tarafı sularla çevrili olup bir kenarıyla ana karaya bağlı kara parçası."
+        },
+        {
+          "w": "AKINTI",
+          "d": 2,
+          "s": "su",
+          "c": "Deniz ve okyanus sularının sıcaklık, tuzluluk ve rüzgârla belirli yönde akışı."
+        },
+        {
+          "w": "KIRAĞI",
+          "d": 2,
+          "s": "iklim",
+          "c": "Soğuk gecelerde su buharının sıfırın altında doğrudan buz kristallerine dönüşmesi."
+        },
+        {
+          "w": "GÖÇMEN",
+          "d": 2,
+          "s": "beseri",
+          "c": "Ekonomik, doğal veya toplumsal nedenlerle yaşadığı yeri kalıcı değiştiren kişi."
+        },
+        {
+          "w": "TURİZM",
+          "d": 2,
+          "s": "beseri",
+          "c": "Dinlenme, gezi ve kültür amacıyla yapılan, ülke ekonomisine katkı sağlayan hareketlilik."
+        },
+        {
+          "w": "HAVZA",
+          "d": 2,
+          "s": "su",
+          "c": "Bir akarsuyun tüm kollarıyla birlikte sularını topladığı coğrafi alan."
+        },
+        {
+          "w": "KUTUP",
+          "d": 2,
+          "s": "harita",
+          "c": "Dünya'nın dönme ekseninin yüzeyi deldiği en kuzey ve en güney uç noktaları."
+        },
+        {
+          "w": "FALEZ",
+          "d": 2,
+          "s": "yeryuzu",
+          "c": "Dağların kıyıya paralel uzandığı yerlerde dalga aşındırmasıyla oluşan dik uçurum."
+        },
+        {
+          "w": "SİRKÜLASYON",
+          "d": 2,
+          "s": "iklim",
+          "c": "Atmosferdeki hava kütlelerinin küresel ölçekte sürekli dolaşım düzeni."
+        },
+        {
+          "w": "DÖNENCE",
+          "d": 2,
+          "s": "harita",
+          "c": "Güneş ışınlarının yıl içinde dik açıyla ulaşabildiği en son enlem sınırları."
+        },
+        {
+          "w": "ENLEM",
+          "d": 3,
+          "s": "harita",
+          "c": "Bir noktanın Ekvator'a olan açısal uzaklığını derece cinsinden belirten değer."
+        },
+        {
+          "w": "SAVAN",
+          "d": 3,
+          "s": "iklim",
+          "c": "Tropikal kuşakta uzun otlar ve seyrek ağaçlarla kaplı geniş iklim bölgesi."
+        },
+        {
+          "w": "LAGÜN",
+          "d": 3,
+          "s": "su",
+          "c": "Kıyı oku tarafından denizden ayrılarak sığ göle dönüşen kıyı set oluşumu."
+        },
+        {
+          "w": "KARST",
+          "d": 3,
+          "s": "yeryuzu",
+          "c": "Kireç taşı gibi eriyebilen kayaçların suyla şekillendirdiği özel arazi yapısı."
+        },
+        {
+          "w": "MAGMA",
+          "d": 3,
+          "s": "jeoloji",
+          "c": "Yer kabuğunun altında yüksek sıcaklık ve basınçla erimiş hâlde bulunan kayaç kütlesi."
+        },
+        {
+          "w": "BOYLAM",
+          "d": 3,
+          "s": "harita",
+          "c": "Bir yerin başlangıç meridyenine olan doğu veya batı yönlü açısal mesafesi."
+        },
+        {
+          "w": "TUNDRA",
+          "d": 3,
+          "s": "iklim",
+          "c": "Kutup altına yakın, yılın çoğu donmuş topraklı ve ağaçsız yosunsu bitki bölgesi."
+        },
+        {
+          "w": "FİYORT",
+          "d": 3,
+          "s": "yeryuzu",
+          "c": "Eski buzul vadilerinin deniz suları altında kalmasıyla oluşan dik yamaçlı dar körfez."
+        },
+        {
+          "w": "KRATER",
+          "d": 3,
+          "s": "jeoloji",
+          "c": "Volkanik patlama veya gök taşı çarpması sonucu oluşan huni biçimli çukur."
+        },
+        {
+          "w": "TAYGA",
+          "d": 3,
+          "s": "iklim",
+          "c": "Kuzey Yarımküre'nin soğuk kuşağını saran geniş iğne yapraklı orman kuşağı."
+        },
+        {
+          "w": "LEJANT",
+          "d": 3,
+          "s": "harita",
+          "c": "Bir haritada kullanılan renk, çizgi ve simgelerin ne anlama geldiğini açıklayan kutu."
+        },
+        {
+          "w": "GAYZER",
+          "d": 3,
+          "s": "jeoloji",
+          "c": "Volkanik alanlarda yer altındaki sıcak su ve buharın aralıklarla fışkırdığı kaynak."
+        },
+        {
+          "w": "EROZYON",
+          "d": 3,
+          "s": "yeryuzu",
+          "c": "Verimli üst toprağın rüzgâr ve akarsular tarafından yavaşça aşındırılıp taşınması."
+        },
+        {
+          "w": "HEYELAN",
+          "d": 3,
+          "s": "yeryuzu",
+          "c": "Eğimli ve suya doymuş yamaçlardaki toprak ve kaya kütlesinin kütlece kayması."
+        },
+        {
+          "w": "YÖRÜNGE",
+          "d": 3,
+          "s": "harita",
+          "c": "Dünya'nın Güneş çevresinde yıllık dolanımını tamamlarken izlediği eliptik yol."
+        },
+        {
+          "w": "MERİDYEN",
+          "d": 3,
+          "s": "harita",
+          "c": "İki kutup noktasını birleştiren ve yerel saat farklarını belirleyen hayali yay."
+        },
+        {
+          "w": "ATMOSFER",
+          "d": 3,
+          "s": "iklim",
+          "c": "Gezegeni çepeçevre sararak yaşamı ve iklim dengesini mümkün kılan gaz örtüsü."
+        },
+        {
+          "w": "EKİNOKS",
+          "d": 3,
+          "s": "harita",
+          "c": "Güneş ışınlarının Ekvator'a dik düştüğü ve dünyanın her yerinde gece-gündüzün eşitlendiği gün."
+        },
+        {
+          "w": "METROPOL",
+          "d": 3,
+          "s": "beseri",
+          "c": "Çevresindeki yerleşimleri ekonomik ve kültürel olarak kendine bağlayan dev anakent."
+        },
+        {
+          "w": "TRAVERTEN",
+          "d": 3,
+          "s": "yeryuzu",
+          "c": "Kalsiyumca zengin termal suların çökelmesiyle oluşan basamaklı beyaz kayaç."
+        },
+        {
+          "w": "OBRUK",
+          "d": 3,
+          "s": "yeryuzu",
+          "c": "Yer altı mağara tavanlarının çökmesiyle oluşan derin, kuyu biçimli karstik çukur."
+        },
+        {
+          "w": "TOMBOLO",
+          "d": 3,
+          "s": "yeryuzu",
+          "c": "Kıyıdaki bir adanın dalga biriktirmesiyle oluşan kum dili üzerinden anakaraya bağlanması."
+        },
+        {
+          "w": "ALİZELER",
+          "d": 3,
+          "s": "iklim",
+          "c": "30 derece enlemlerinden Ekvator'a doğru yıl boyu düzenli esen sürekli rüzgârlar."
+        },
+        {
+          "w": "KURAKLIK",
+          "d": 3,
+          "s": "iklim",
+          "c": "Yağışların uzun süre ortalamanın altında kalmasıyla su kaynaklarının hızla azalması."
+        },
+        {
+          "w": "KENTLEŞME",
+          "d": 3,
+          "s": "beseri",
+          "c": "Sanayi ve hizmet sektörlerinin büyümesiyle nüfusun şehirlerde yoğunlaşması süreci."
+        },
+        {
+          "w": "İZOBAR",
+          "d": 4,
+          "s": "harita",
+          "c": "Hava haritalarında aynı atmosfer basıncına sahip noktaları birleştiren eğri."
+        },
+        {
+          "w": "İZOTERM",
+          "d": 4,
+          "s": "harita",
+          "c": "Harita üzerinde aynı ortalama sıcaklığa sahip noktaları birleştiren eş sıcaklık eğrisi."
+        },
+        {
+          "w": "ALÜVYON",
+          "d": 4,
+          "s": "yeryuzu",
+          "c": "Akarsuların taşıyıp eğimin azaldığı yerlerde biriktirdiği mineralce zengin tortul malzeme."
+        },
+        {
+          "w": "İZOHİPS",
+          "d": 4,
+          "s": "harita",
+          "c": "Topoğrafya haritalarında deniz seviyesinden aynı yükseklikteki noktaları birleştiren çizgi."
+        },
+        {
+          "w": "KALDERA",
+          "d": 4,
+          "s": "jeoloji",
+          "c": "Şiddetli volkanik patlama sonrası magma odasının çökmesiyle oluşan dev çanak."
+        },
+        {
+          "w": "TSUNAMİ",
+          "d": 4,
+          "s": "su",
+          "c": "Deniz tabanındaki deprem veya heyelanların tetiklediği yıkıcı uzun dalga dizisi."
+        },
+        {
+          "w": "MOREN",
+          "d": 4,
+          "s": "yeryuzu",
+          "c": "Hareket eden buzulların koparıp sürükleyerek eridiği yerde yığdığı taş-toprak birikintisi."
+        },
+        {
+          "w": "ESTUAR",
+          "d": 4,
+          "s": "su",
+          "c": "Gelgit genliğinin yüksek olduğu kıyılarda akarsu ağzının huni gibi genişlemesi."
+        },
+        {
+          "w": "TAKIMADA",
+          "d": 4,
+          "s": "yeryuzu",
+          "c": "Bir deniz ya da okyanus bölgesinde birbirine yakın kümelenmiş adalar grubu."
+        },
+        {
+          "w": "TEKTONİK",
+          "d": 4,
+          "s": "jeoloji",
+          "c": "Yer kabuğunu oluşturan levhaların hareket ve çarpışmalarıyla ilişkili süreç."
+        },
+        {
+          "w": "MENDERES",
+          "d": 4,
+          "s": "su",
+          "c": "Eğimi çok azalmış akarsuların geniş S biçimli kıvrımlar çizerek akmasıyla oluşan şekil."
+        },
+        {
+          "w": "SİSMOLOJİ",
+          "d": 4,
+          "s": "jeoloji",
+          "c": "Deprem dalgalarının yayılımını ve yerin iç katman yapısını inceleyen yer bilimi."
+        },
+        {
+          "w": "JEOTERMAL",
+          "d": 4,
+          "s": "jeoloji",
+          "c": "Yerin derinliklerindeki doğal ısı kaynaklarından elde edilen yenilenebilir enerji türü."
+        },
+        {
+          "w": "TROPOSFER",
+          "d": 4,
+          "s": "iklim",
+          "c": "Atmosferin yeryüzüne en yakın, yağış ve rüzgâr gibi tüm hava olaylarının yaşandığı katmanı."
+        },
+        {
+          "w": "LİTOSFER",
+          "d": 4,
+          "s": "jeoloji",
+          "c": "Yer kabuğu ile üst mantonun katı bölümünden oluşan taş küre katmanı."
+        },
+        {
+          "w": "PERMAFROST",
+          "d": 4,
+          "s": "iklim",
+          "c": "Kutup çevresinde en az iki yıl üst üste donmuş hâlde kalan kalıcı buzlu toprak."
+        },
+        {
+          "w": "STRATOSFER",
+          "d": 4,
+          "s": "iklim",
+          "c": "Ozon tabakasını barındıran ve ultraviyole ışınları süzerek yaşamı koruyan atmosfer katmanı."
+        },
+        {
+          "w": "DEMOGRAFİ",
+          "d": 4,
+          "s": "beseri",
+          "c": "Doğum, ölüm, göç ve yaş dağılımı üzerinden nüfus dinamiklerini inceleyen bilim."
+        },
+        {
+          "w": "OROJENEZ",
+          "d": 4,
+          "s": "jeoloji",
+          "c": "Levha çarpışmaları sonucu tortul tabakaların kıvrılıp yükselerek sıra dağları kurması."
+        },
+        {
+          "w": "KARTOGRAFYA",
+          "d": 4,
+          "s": "harita",
+          "c": "Harita tasarımını, projeksiyon yöntemlerini ve mekânsal gösterimi inceleyen bilim dalı."
+        },
+        {
+          "w": "HİDROGRAFYA",
+          "d": 4,
+          "s": "su",
+          "c": "Okyanus, deniz, göl ve akarsuların fiziksel dağılışını ve özelliklerini inceler."
+        },
+        {
+          "w": "KLİMATOLOJİ",
+          "d": 4,
+          "s": "iklim",
+          "c": "Uzun dönemli hava rejimlerini ve küresel iklim değişikliklerini araştıran bilim dalı."
+        },
+        {
+          "w": "JEOMORFOLOJİ",
+          "d": 4,
+          "s": "yeryuzu",
+          "c": "Yeryüzündeki dağ, vadi ve ova gibi yer şekillerinin oluşum süreçlerini inceler."
+        },
+        {
+          "w": "PROJEKSİYON",
+          "d": 4,
+          "s": "harita",
+          "c": "Küresel yeryüzünü en az bozulmayla düz harita kâğıdına aktarma matematik yöntemi."
+        },
+        {
+          "w": "EPİROJENEZ",
+          "d": 4,
+          "s": "jeoloji",
+          "c": "Geniş kara parçalarının çok yavaş biçimde toptan alçalıp yükselmesi hareketi."
+        }
       ]
     },
     {
@@ -348,56 +3660,608 @@
       "name": "Tarih",
       "icon": "⚑",
       "accent": "#ff8fa3",
-      "desc": "Uygarlıklar, devletler, dönüm noktaları ve tarihsel kavramlar",
+      "desc": "İlk Çağ, Türk-İslam, Osmanlı, dünya tarihi, yönetim ve tarihsel kaynaklar",
       "words": [
-        {"w": "SAVAŞ", "d": 1, "c": "Devletler veya topluluklar arasında silahlı güç kullanılarak yürütülen çatışma."},
-        {"w": "BARIŞ", "d": 1, "c": "Çatışmaların sona erdiği, anlaşma ve güven ortamının hâkim olduğu dönem."},
-        {"w": "SARAY", "d": 1, "c": "Hükümdarların yaşadığı ve devlet işlerinin yönetildiği görkemli yapı kompleksi."},
-        {"w": "HAKAN", "d": 1, "c": "Eski Türk devletlerinde en yüksek yöneticiye verilen hükümdar unvanı."},
-        {"w": "FETİH", "d": 1, "c": "Bir bölgenin veya kentin askerî sefer sonucunda yeni bir yönetime katılması."},
-        {"w": "TUĞRA", "d": 1, "c": "Osmanlı padişahlarının ferman ve belgelerde imza yerine kullandığı hat sanatı simgesi."},
-        {"w": "DEVLET", "d": 1, "c": "Belirli bir toprak ve halk üzerinde egemenlik kuran örgütlü siyasi yapı."},
-        {"w": "SULTAN", "d": 1, "c": "İslam ve Türk tarihinde hükümdarlık yetkisi taşıyan yönetici unvanı."},
-        {"w": "KERVAN", "d": 1, "c": "Tarihî ticaret yollarında güvenlik için birlikte ilerleyen tüccar kafilesi."},
-        {"w": "FERMAN", "d": 1, "c": "Padişahın emir ve kararlarını bildiren, tuğralı resmî yazılı buyruk."},
-        {"w": "MECLİS", "d": 1, "c": "Halk temsilcilerinin yasama ve yönetim kararlarını almak üzere toplandığı kurul."},
-
-        {"w": "VEZİR", "d": 2, "c": "Türk-İslam devletlerinde hükümdarın en yakın yardımcısı ve yüksek devlet görevlisi."},
-        {"w": "SÜMER", "d": 2, "c": "Çivi yazısını icat ederek tarihin yazılı dönemini başlatan Mezopotamya uygarlığı."},
-        {"w": "HİTİT", "d": 2, "c": "Başkenti Hattuşa olan ve Mısır ile Kadeş Antlaşması'nı imzalayan Anadolu devleti."},
-        {"w": "ANTİK", "d": 2, "c": "İlk Çağ'ın klasik Yunan ve Roma dünyasına ait kültürel ve tarihî dönem."},
-        {"w": "MUMYA", "d": 2, "c": "Eski Mısır'da ölümden sonraki yaşam inancıyla bozulmaması için ilaçlanan beden."},
-        {"w": "BİZANS", "d": 2, "c": "Merkezi Konstantinopolis olan ve bin yılı aşkın süren Doğu Roma devleti."},
-        {"w": "OSMANLI", "d": 2, "c": "Üç kıtaya yayılarak altı yüzyıldan fazla hüküm süren büyük Türk devleti."},
-        {"w": "PADİŞAH", "d": 2, "c": "Osmanlı yönetim sisteminde devletin mutlak başı olan hükümdar unvanı."},
-        {"w": "PİRAMİT", "d": 2, "c": "Eski Mısır firavunları için taş bloklarla inşa edilen anıtsal mezar yapısı."},
-        {"w": "KUŞATMA", "d": 2, "c": "Bir kalenin ya da kentin dış bağlantısını keserek teslim almaya yönelik askerî harekât."},
-        {"w": "DONANMA", "d": 2, "c": "Bir devletin denizlerdeki güvenliğini ve seferlerini yürüten savaş gemileri filosu."},
-
-        {"w": "PAPİRÜS", "d": 3, "c": "Nil kıyısındaki sazlıklardan üretilen, Eski Mısır'ın temel yazı malzemesi."},
-        {"w": "MONARŞİ", "d": 3, "c": "Egemenliğin kalıtsal olarak tek bir hanedan veya hükümdarda toplandığı yönetim biçimi."},
-        {"w": "SELÇUKLU", "d": 3, "c": "Malazgirt Zaferi ile Anadolu'nun kapılarını Türklere açan büyük devlet."},
-        {"w": "YENİÇERİ", "d": 3, "c": "Osmanlı ordusunda doğrudan padişaha bağlı, daimi ve maaşlı yaya asker ocağı."},
-        {"w": "TANZİMAT", "d": 3, "c": "1839'da ilan edilen fermanla hukuk, yönetim ve toplumda modernleşme başlatan dönem."},
-        {"w": "KURULTAY", "d": 3, "c": "Eski Türk devletlerinde siyasi, askerî ve ekonomik kararların görüşüldüğü yüksek meclis."},
-        {"w": "DEVŞİRME", "d": 3, "c": "Osmanlı'da devlet adamı ve asker yetiştirmek için uygulanan eğitim ve seçim sistemi."},
-        {"w": "PARŞÖMEN", "d": 3, "c": "Bergama'da geliştirilen, işlenmiş hayvan derisinden yapılan dayanıklı yazı sayfası."},
-        {"w": "KRONOLOJİ", "d": 3, "c": "Tarihsel olayları oluş sırasına göre zaman çizelgesine yerleştiren yardımcı bilim."},
-        {"w": "MEDENİYET", "d": 3, "c": "Şehirleşme, yazı, hukuk ve sanat kurumlarıyla gelişmiş yüksek toplum düzeni."},
-        {"w": "CUMHURİYET", "d": 3, "c": "Egemenliğin millete ait olduğu, yöneticilerin seçimle belirlendiği devlet rejimi."},
-
-        {"w": "ISLAHAT", "d": 4, "c": "Bozulan devlet kurumlarını çağın gereklerine göre iyileştirmeyi amaçlayan düzenleme."},
-        {"w": "İLTİZAM", "d": 4, "c": "Osmanlı'da vergi toplama hakkının açık artırmayla peşin bedel karşılığı devredilmesi."},
-        {"w": "MÜTAREKE", "d": 4, "c": "Savaşan tarafların kesin barış antlaşması öncesinde çatışmaları durdurma sözleşmesi."},
-        {"w": "OLİGARŞİ", "d": 4, "c": "Siyasi gücün yalnızca ayrıcalıklı küçük bir zümrenin elinde bulunduğu yönetim düzeni."},
-        {"w": "TEOKRASİ", "d": 4, "c": "Devlet otoritesinin ve yasaların doğrudan dinî kurallara dayandırıldığı rejim."},
-        {"w": "FEODALİTE", "d": 4, "c": "Orta Çağ Avrupa'sında toprak mülkiyeti ve derebeylik sadakatine dayalı düzen."},
-        {"w": "MEŞRUTİYET", "d": 4, "c": "Hükümdar yetkilerinin bir anayasa ve seçilmiş meclisle sınırlandırıldığı yönetim şekli."},
-        {"w": "HİYEROGLİF", "d": 4, "c": "Nesne ve sesleri stilize resim sembolleriyle aktaran Eski Mısır yazı sistemi."},
-        {"w": "VAKAYİNAME", "d": 4, "c": "Devlet tarihçilerinin yaşanan olayları yıl sırasıyla kaydettiği resmî tarih kitabı."},
-        {"w": "MEZOPOTAMYA", "d": 4, "c": "Dicle ile Fırat nehirleri arasında ilk şehirlerin ve yazının doğduğu bereketli bölge."},
-        {"w": "KAPİTÜLASYON", "d": 4, "c": "Bir devletin yabancı uyruklulara tanıdığı tek taraflı ticari ve hukuki ayrıcalıklar."},
-        {"w": "İMPARATORLUK", "d": 4, "c": "Farklı etnik ve kültürel toplulukları tek bir merkezî egemenlik altında toplayan dev devlet."}
+        {
+          "w": "SAVAŞ",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Devletler veya topluluklar arasında silahlı güç kullanılarak yürütülen çatışma."
+        },
+        {
+          "w": "BARIŞ",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Çatışmaların sona erdiği, anlaşma ve güven ortamının hâkim olduğu dönem."
+        },
+        {
+          "w": "SARAY",
+          "d": 1,
+          "s": "osmanli",
+          "c": "Hükümdarların yaşadığı ve devlet işlerinin yönetildiği görkemli yapı kompleksi."
+        },
+        {
+          "w": "HAKAN",
+          "d": 1,
+          "s": "turk",
+          "c": "Eski Türk devletlerinde en yüksek yöneticiye verilen hükümdar unvanı."
+        },
+        {
+          "w": "FETİH",
+          "d": 1,
+          "s": "osmanli",
+          "c": "Bir bölgenin veya kentin askerî sefer sonucunda yeni bir yönetime katılması."
+        },
+        {
+          "w": "TUĞRA",
+          "d": 1,
+          "s": "osmanli",
+          "c": "Osmanlı padişahlarının ferman ve belgelerde imza yerine kullandığı hat sanatı simgesi."
+        },
+        {
+          "w": "ZAFER",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Askerî veya siyasi bir mücadelenin üstünlük ve başarıyla sonuçlanması."
+        },
+        {
+          "w": "DESTE",
+          "d": 1,
+          "s": "kaynak",
+          "c": "Eski arşivlerde belirli düzenle bağlanıp korunan belge grubu."
+        },
+        {
+          "w": "SİKKE",
+          "d": 1,
+          "s": "kaynak",
+          "c": "Devletlerin bağımsızlık simgesi olarak darphanede bastırdığı eski madeni para."
+        },
+        {
+          "w": "KERVANSARAY",
+          "d": 1,
+          "s": "turk",
+          "c": "Tarihî ticaret yollarında tüccarların güvenle konaklaması için yapılan han kompleksi."
+        },
+        {
+          "w": "YAZIT",
+          "d": 1,
+          "s": "kaynak",
+          "c": "Taş veya anıt üzerine kazınarak gelecek çağlara bırakılan kalıcı tarihî metin."
+        },
+        {
+          "w": "MÜHÜR",
+          "d": 1,
+          "s": "kaynak",
+          "c": "Resmî belgelerin doğruluğunu onaylamak için basılan kişisel veya resmî damga."
+        },
+        {
+          "w": "DEVLET",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Belirli bir toprak ve halk üzerinde egemenlik kuran örgütlü siyasi yapı."
+        },
+        {
+          "w": "SULTAN",
+          "d": 1,
+          "s": "turk",
+          "c": "İslam ve Türk tarihinde hükümdarlık yetkisi taşıyan yönetici unvanı."
+        },
+        {
+          "w": "KERVAN",
+          "d": 1,
+          "s": "dunya",
+          "c": "Tarihî ticaret yollarında güvenlik için birlikte ilerleyen tüccar kafilesi."
+        },
+        {
+          "w": "FERMAN",
+          "d": 1,
+          "s": "osmanli",
+          "c": "Padişahın emir ve kararlarını bildiren, tuğralı resmî yazılı buyruk."
+        },
+        {
+          "w": "MECLİS",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Halk temsilcilerinin yasama ve yönetim kararlarını almak üzere toplandığı kurul."
+        },
+        {
+          "w": "MİLLET",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Ortak tarih, dil ve kültür bilinci etrafında kenetlenmiş insan topluluğu."
+        },
+        {
+          "w": "YÜZYIL",
+          "d": 1,
+          "s": "kaynak",
+          "c": "Tarihsel dönemleri ölçmede kullanılan yüz yıllık zaman dilimi."
+        },
+        {
+          "w": "KALKAN",
+          "d": 1,
+          "s": "ilkcag",
+          "c": "Eski ordularda ok ve kılıç darbelerinden korunmak için taşınan savunma donanımı."
+        },
+        {
+          "w": "SEFER",
+          "d": 1,
+          "s": "osmanli",
+          "c": "Bir ordunun belirli bir hedef doğrultusunda uzun mesafeli askerî harekete çıkması."
+        },
+        {
+          "w": "HAZİNE",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Devletin vergi gelirlerinin ve değerli varlıklarının saklandığı mali merkez."
+        },
+        {
+          "w": "ANAYASA",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Bir devletin temel yönetim düzenini ve yurttaş haklarını belirleyen en üst yasa."
+        },
+        {
+          "w": "HANEDAN",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Aynı soydan gelerek kuşaklar boyu ülke yönetimini sürdüren hükümdar ailesi."
+        },
+        {
+          "w": "BAŞKENT",
+          "d": 1,
+          "s": "siyaset",
+          "c": "Bir devletin yönetim organlarının ve hükümetinin yerleşik bulunduğu ana kent."
+        },
+        {
+          "w": "VEZİR",
+          "d": 2,
+          "s": "turk",
+          "c": "Türk-İslam devletlerinde hükümdarın en yakın yardımcısı ve yüksek devlet görevlisi."
+        },
+        {
+          "w": "SÜMER",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "Çivi yazısını icat ederek tarihin yazılı dönemini başlatan Mezopotamya uygarlığı."
+        },
+        {
+          "w": "HİTİT",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "Başkenti Hattuşa olan ve Mısır ile Kadeş Antlaşması'nı imzalayan Anadolu devleti."
+        },
+        {
+          "w": "ANTİK",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "İlk Çağ'ın klasik Yunan ve Roma dünyasına ait kültürel ve tarihî dönem."
+        },
+        {
+          "w": "MUMYA",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "Eski Mısır'da ölümden sonraki yaşam inancıyla bozulmaması için ilaçlanan beden."
+        },
+        {
+          "w": "TİMAR",
+          "d": 2,
+          "s": "osmanli",
+          "c": "Osmanlı'da devlet topraklarının vergi geliri karşılığında asker besleme düzeni."
+        },
+        {
+          "w": "DİVAN",
+          "d": 2,
+          "s": "osmanli",
+          "c": "Devletin en önemli siyasi ve hukuki kararlarının görüşüldüğü yüksek danışma kurulu."
+        },
+        {
+          "w": "BİZANS",
+          "d": 2,
+          "s": "dunya",
+          "c": "Merkezi Konstantinopolis olan ve bin yılı aşkın süren Doğu Roma devleti."
+        },
+        {
+          "w": "FRİGYA",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "Başkenti Gordion olan, tarım yasaları ve dokumacılığıyla ünlü Anadolu uygarlığı."
+        },
+        {
+          "w": "URARTU",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "Van Gölü çevresinde kurulan, taş işçiliği ve sulama kanallarıyla tanınan krallık."
+        },
+        {
+          "w": "OSMANLI",
+          "d": 2,
+          "s": "osmanli",
+          "c": "Üç kıtaya yayılarak altı yüzyıldan fazla hüküm süren büyük Türk devleti."
+        },
+        {
+          "w": "PADİŞAH",
+          "d": 2,
+          "s": "osmanli",
+          "c": "Osmanlı yönetim sisteminde devletin mutlak başı olan hükümdar unvanı."
+        },
+        {
+          "w": "PİRAMİT",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "Eski Mısır firavunları için taş bloklarla inşa edilen anıtsal mezar yapısı."
+        },
+        {
+          "w": "KUŞATMA",
+          "d": 2,
+          "s": "dunya",
+          "c": "Bir kalenin ya da kentin dış bağlantısını keserek teslim almaya yönelik askerî harekât."
+        },
+        {
+          "w": "DONANMA",
+          "d": 2,
+          "s": "osmanli",
+          "c": "Bir devletin denizlerdeki güvenliğini ve seferlerini yürüten savaş gemileri filosu."
+        },
+        {
+          "w": "MEDRESE",
+          "d": 2,
+          "s": "turk",
+          "c": "Selçuklu ve Osmanlı dönemlerinde bilim ve hukuk eğitimi verilen yüksek okul."
+        },
+        {
+          "w": "KÜLLİYE",
+          "d": 2,
+          "s": "osmanli",
+          "c": "Merkezinde cami bulunan; aşevi, hamam, okul ve kütüphaneyi toplayan yapı bütünü."
+        },
+        {
+          "w": "ARŞİV",
+          "d": 2,
+          "s": "kaynak",
+          "c": "Devlet ve kurumlara ait tarihî belgelerin sınıflandırılıp korunduğu bilgi hazinesi."
+        },
+        {
+          "w": "FİRAVUN",
+          "d": 2,
+          "s": "ilkcag",
+          "c": "Eski Mısır'da hem siyasi hem dinî otoriteyi elinde tutan mutlak hükümdar."
+        },
+        {
+          "w": "GÖKTÜRK",
+          "d": 2,
+          "s": "turk",
+          "c": "Türk adını resmî devlet adı olarak ilk kez kullanan ve Orhun Yazıtları'nı bırakan devlet."
+        },
+        {
+          "w": "UYGURLAR",
+          "d": 2,
+          "s": "turk",
+          "c": "Yerleşik yaşama geçip kentler kuran ve matbaa tekniğini kullanan eski Türk devleti."
+        },
+        {
+          "w": "ANLAŞMA",
+          "d": 2,
+          "s": "siyaset",
+          "c": "Devletlerin barış, sınır veya ticaret koşullarını belirlediği resmî yazılı metin."
+        },
+        {
+          "w": "İHTİLAL",
+          "d": 2,
+          "s": "dunya",
+          "c": "Mevcut siyasi ve toplumsal düzeni kökten ve hızlı biçimde değiştiren büyük hareket."
+        },
+        {
+          "w": "KEŞİFLER",
+          "d": 2,
+          "s": "dunya",
+          "c": "15. ve 16. yüzyıllarda yeni okyanus yolları ve kıtaların bulunmasıyla başlayan çağ."
+        },
+        {
+          "w": "MATBAA",
+          "d": 2,
+          "s": "dunya",
+          "c": "Kitapların hızla çoğaltılmasını sağlayarak bilginin yayılmasında çığır açan icat."
+        },
+        {
+          "w": "YABGU",
+          "d": 3,
+          "s": "turk",
+          "c": "Eski Türk devletlerinde kağandan sonra gelen ve batı kanadını yöneten yüksek unvan."
+        },
+        {
+          "w": "ATABEY",
+          "d": 3,
+          "s": "turk",
+          "c": "Selçuklularda şehzadelerin devlet yönetiminde yetişmesinden sorumlu deneyimli eğitmen."
+        },
+        {
+          "w": "PAPİRÜS",
+          "d": 3,
+          "s": "kaynak",
+          "c": "Nil kıyısındaki sazlıklardan üretilen, Eski Mısır'ın temel yazı malzemesi."
+        },
+        {
+          "w": "MONARŞİ",
+          "d": 3,
+          "s": "siyaset",
+          "c": "Egemenliğin kalıtsal olarak tek bir hanedan veya hükümdarda toplandığı yönetim biçimi."
+        },
+        {
+          "w": "LONCA",
+          "d": 3,
+          "s": "osmanli",
+          "c": "Aynı meslekten esnaf ve zanaatkârların kalite ve fiyat denetimi yaptığı örgüt."
+        },
+        {
+          "w": "AHİLİK",
+          "d": 3,
+          "s": "turk",
+          "c": "Anadolu'da mesleki eğitim ile ahlaki dayanışmayı birleştiren esnaf kurumu."
+        },
+        {
+          "w": "SELÇUKLU",
+          "d": 3,
+          "s": "turk",
+          "c": "Malazgirt Zaferi ile Anadolu'nun kapılarını Türklere açan büyük devlet."
+        },
+        {
+          "w": "YENİÇERİ",
+          "d": 3,
+          "s": "osmanli",
+          "c": "Osmanlı ordusunda doğrudan padişaha bağlı, daimi ve maaşlı yaya asker ocağı."
+        },
+        {
+          "w": "TANZİMAT",
+          "d": 3,
+          "s": "osmanli",
+          "c": "1839'da ilan edilen fermanla hukuk, yönetim ve toplumda modernleşme başlatan dönem."
+        },
+        {
+          "w": "KURULTAY",
+          "d": 3,
+          "s": "turk",
+          "c": "Eski Türk devletlerinde siyasi, askerî ve ekonomik kararların görüşüldüğü yüksek meclis."
+        },
+        {
+          "w": "DEVŞİRME",
+          "d": 3,
+          "s": "osmanli",
+          "c": "Osmanlı'da devlet adamı ve asker yetiştirmek için uygulanan eğitim ve seçim sistemi."
+        },
+        {
+          "w": "PARŞÖMEN",
+          "d": 3,
+          "s": "kaynak",
+          "c": "Bergama'da geliştirilen, işlenmiş hayvan derisinden yapılan dayanıklı yazı sayfası."
+        },
+        {
+          "w": "ZİGGURAT",
+          "d": 3,
+          "s": "ilkcag",
+          "c": "Mezopotamya'da tapınak, depo ve gözlemevi olarak kullanılan basamaklı kule."
+        },
+        {
+          "w": "SİPAHİ",
+          "d": 3,
+          "s": "osmanli",
+          "c": "Eyaletlerde tımar gelirleriyle beslenen ve sefer zamanı orduya katılan atlı asker."
+        },
+        {
+          "w": "KRONOLOJİ",
+          "d": 3,
+          "s": "kaynak",
+          "c": "Tarihsel olayları oluş sırasına göre zaman çizelgesine yerleştiren yardımcı bilim."
+        },
+        {
+          "w": "MEDENİYET",
+          "d": 3,
+          "s": "dunya",
+          "c": "Şehirleşme, yazı, hukuk ve sanat kurumlarıyla gelişmiş yüksek toplum düzeni."
+        },
+        {
+          "w": "CUMHURİYET",
+          "d": 3,
+          "s": "siyaset",
+          "c": "Egemenliğin millete ait olduğu, yöneticilerin seçimle belirlendiği devlet rejimi."
+        },
+        {
+          "w": "REFORM",
+          "d": 3,
+          "s": "dunya",
+          "c": "16. yüzyıl Avrupa'sında kilise otoritesini sarsıp yeni mezhepleri doğuran hareket."
+        },
+        {
+          "w": "SKOLASTİK",
+          "d": 3,
+          "s": "dunya",
+          "c": "Orta Çağ Avrupa'sında deney ve gözlem yerine dogmalara dayalı düşünce sistemi."
+        },
+        {
+          "w": "KAPIKULU",
+          "d": 3,
+          "s": "osmanli",
+          "c": "Merkezde üç ayda bir ulufe maaşı alan daimi Osmanlı ordu sınıfı."
+        },
+        {
+          "w": "ŞEHZADE",
+          "d": 3,
+          "s": "osmanli",
+          "c": "Tahta geçmeden önce sancaklarda yönetim deneyimi kazanan padişah oğlu."
+        },
+        {
+          "w": "KONGRE",
+          "d": 3,
+          "s": "siyaset",
+          "c": "Millî Mücadele döneminde ulusal kararların alındığı bölgesel ve genel toplantı."
+        },
+        {
+          "w": "MANDACILIK",
+          "d": 3,
+          "s": "dunya",
+          "c": "Birinci Dünya Savaşı sonrası büyük devletlerin başka ülkeleri himaye adı altında yönetmesi."
+        },
+        {
+          "w": "SANAYİLEŞME",
+          "d": 3,
+          "s": "dunya",
+          "c": "Buhar gücü ve fabrikalarla el emeğinden seri üretime geçişi sağlayan büyük dönüşüm."
+        },
+        {
+          "w": "ANAKRONİZM",
+          "d": 3,
+          "s": "kaynak",
+          "c": "Bir döneme ait olmayan nesne veya fikri yanlışlıkla başka bir çağa yerleştirme hatası."
+        },
+        {
+          "w": "ISLAHAT",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Bozulan devlet kurumlarını çağın gereklerine göre iyileştirmeyi amaçlayan düzenleme."
+        },
+        {
+          "w": "İLTİZAM",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Osmanlı'da vergi toplama hakkının açık artırmayla peşin bedel karşılığı devredilmesi."
+        },
+        {
+          "w": "MÜTAREKE",
+          "d": 4,
+          "s": "siyaset",
+          "c": "Savaşan tarafların kesin barış antlaşması öncesinde çatışmaları durdurma sözleşmesi."
+        },
+        {
+          "w": "OLİGARŞİ",
+          "d": 4,
+          "s": "siyaset",
+          "c": "Siyasi gücün yalnızca ayrıcalıklı küçük bir zümrenin elinde bulunduğu yönetim düzeni."
+        },
+        {
+          "w": "TEOKRASİ",
+          "d": 4,
+          "s": "siyaset",
+          "c": "Devlet otoritesinin ve yasaların doğrudan dinî kurallara dayandırıldığı rejim."
+        },
+        {
+          "w": "FEODALİTE",
+          "d": 4,
+          "s": "dunya",
+          "c": "Orta Çağ Avrupa'sında toprak mülkiyeti ve derebeylik sadakatine dayalı düzen."
+        },
+        {
+          "w": "SATRAPLIK",
+          "d": 4,
+          "s": "ilkcag",
+          "c": "Pers İmparatorluğu'nda geniş toprakları yönetmek için kurulan eyalet valiliği düzeni."
+        },
+        {
+          "w": "MEŞRUTİYET",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Hükümdar yetkilerinin bir anayasa ve seçilmiş meclisle sınırlandırıldığı yönetim şekli."
+        },
+        {
+          "w": "HİYEROGLİF",
+          "d": 4,
+          "s": "kaynak",
+          "c": "Nesne ve sesleri stilize resim sembolleriyle aktaran Eski Mısır yazı sistemi."
+        },
+        {
+          "w": "VAKAYİNAME",
+          "d": 4,
+          "s": "kaynak",
+          "c": "Devlet tarihçilerinin yaşanan olayları yıl sırasıyla kaydettiği resmî tarih kitabı."
+        },
+        {
+          "w": "MÜSADERE",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Devletin haksız kazanç veya görev suistimali hâlinde bir yetkilinin mallarına el koyması."
+        },
+        {
+          "w": "EKBERİYET",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Taht kavgalarını azaltmak için hanedanın en yaşlı ve olgun üyesinin tahta çıkması kuralı."
+        },
+        {
+          "w": "MEZOPOTAMYA",
+          "d": 4,
+          "s": "ilkcag",
+          "c": "Dicle ile Fırat nehirleri arasında ilk şehirlerin ve yazının doğduğu bereketli bölge."
+        },
+        {
+          "w": "KAPİTÜLASYON",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Bir devletin yabancı uyruklulara tanıdığı tek taraflı ticari ve hukuki ayrıcalıklar."
+        },
+        {
+          "w": "İMPARATORLUK",
+          "d": 4,
+          "s": "siyaset",
+          "c": "Farklı etnik ve kültürel toplulukları tek bir merkezî egemenlik altında toplayan dev devlet."
+        },
+        {
+          "w": "SÖMÜRGECİLİK",
+          "d": 4,
+          "s": "dunya",
+          "c": "Güçlü devletlerin başka coğrafyaların kaynak ve pazarlarını kendi çıkarına bağlaması."
+        },
+        {
+          "w": "KRONİKÇİLİK",
+          "d": 4,
+          "s": "kaynak",
+          "c": "Olayları derin neden-sonuç analizi yapmadan yalnızca yıl sırasıyla kaydetme geleneği."
+        },
+        {
+          "w": "HELENİZM",
+          "d": 4,
+          "s": "ilkcag",
+          "c": "Büyük İskender seferleriyle Doğu ve Yunan kültürlerinin kaynaştığı tarihî dönem."
+        },
+        {
+          "w": "MERKANTİLİZM",
+          "d": 4,
+          "s": "dunya",
+          "c": "Bir ülkenin zenginliğini elindeki altın ve gümüş birikimine bağlayan ekonomi anlayışı."
+        },
+        {
+          "w": "İLMİYE",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Osmanlı devlet düzeninde eğitim, hukuk ve din hizmetlerini yürüten yönetici sınıf."
+        },
+        {
+          "w": "DİPLOMATİK",
+          "d": 4,
+          "s": "kaynak",
+          "c": "Ferman, berat ve antlaşma gibi resmî belgelerin biçim ve gerçekliğini inceleyen bilim."
+        },
+        {
+          "w": "SEYAHATNAME",
+          "d": 4,
+          "s": "kaynak",
+          "c": "Gezginlerin farklı ülke ve kentlerdeki gözlemlerini aktardığı tarihî gezi eseri."
+        },
+        {
+          "w": "FEDERASYON",
+          "d": 4,
+          "s": "siyaset",
+          "c": "Birden fazla özerk eyaletin ortak bir anayasa altında birleştiği devlet modeli."
+        },
+        {
+          "w": "ŞERİYE",
+          "d": 4,
+          "s": "osmanli",
+          "c": "Osmanlı kadılarının karar ve kayıtlarını tuttuğu yerel mahkeme sicillerinin adı."
+        },
+        {
+          "w": "SİCİLLER",
+          "d": 4,
+          "s": "kaynak",
+          "c": "Mahkeme ve devlet dairelerinde yüzyıllarca biriken resmî karar defterleri."
+        }
       ]
     },
     {
@@ -405,56 +4269,608 @@
       "name": "Teknoloji",
       "icon": "⚡",
       "accent": "#64dfdf",
-      "desc": "Bilgisayar, yazılım, ağlar, elektronik ve geleceğin bilimi",
+      "desc": "Donanım, yazılım, ağ güvenliği, veri bilimi, elektronik ve uzay teknolojisi",
       "words": [
-        {"w": "EKRAN", "d": 1, "c": "Cihazların görsel bilgiyi kullanıcıya yansıttığı görüntüleme yüzeyi."},
-        {"w": "ROBOT", "d": 1, "c": "Programlanarak belirli görevleri otonom ya da kontrollü biçimde yapan makine."},
-        {"w": "RADYO", "d": 1, "c": "Elektromanyetik dalgalarla ses yayınlarını uzak mesafelere taşıyan iletişim aracı."},
-        {"w": "LAZER", "d": 1, "c": "Aynı faz ve dalga boyunda yoğunlaştırılmış, sapmadan ilerleyen güçlü ışık demeti."},
-        {"w": "MODEM", "d": 1, "c": "Sayısal verileri iletişim hattı sinyallerine çevirip internet bağlantısı kuran aygıt."},
-        {"w": "DOSYA", "d": 1, "c": "Bilgisayarda belirli bir adla saklanan veri, belge veya program birimi."},
-        {"w": "ŞİFRE", "d": 1, "c": "Yetkisiz erişimi engellemek için kimlik doğrulamada kullanılan gizli karakter dizisi."},
-        {"w": "KABLO", "d": 1, "c": "Elektrik enerjisini veya veri sinyallerini ileten yalıtılmış tel demeti."},
-        {"w": "KLAVYE", "d": 1, "c": "Harf, rakam ve komutları tuşlar aracılığıyla bilgisayara aktaran giriş birimi."},
-        {"w": "BELLEK", "d": 1, "c": "İşlenen veri ve komutların geçici ya da kalıcı olarak tutulduğu depolama alanı."},
-        {"w": "KAMERA", "d": 1, "c": "Işığı lens ve algılayıcı yardımıyla fotoğraf veya hareketli görüntüye dönüştüren aygıt."},
-
-        {"w": "OPTİK", "d": 2, "c": "Veri aktarımında veya okumada elektrik yerine ışık ışınlarını kullanan teknoloji."},
-        {"w": "SUNUCU", "d": 2, "c": "Ağ üzerindeki diğer cihazların isteklerine yanıt verip hizmet sağlayan güçlü bilgisayar."},
-        {"w": "PİKSEL", "d": 2, "c": "Dijital bir görüntüyü oluşturan en küçük renkli nokta birimi."},
-        {"w": "SENSÖR", "d": 2, "c": "Sıcaklık, ışık veya hareket gibi fiziksel değişimleri elektronik sinyale çeviren algılayıcı."},
-        {"w": "YAZICI", "d": 2, "c": "Dijital metin ve grafikleri kâğıt ya da üç boyutlu nesne olarak üreten çevre birimi."},
-        {"w": "YAZILIM", "d": 2, "c": "Donanımın hangi işleri nasıl yapacağını belirleyen kod ve programların bütünü."},
-        {"w": "DONANIM", "d": 2, "c": "Bir bilişim sisteminin elle tutulabilen tüm fiziksel ve elektronik parçaları."},
-        {"w": "İŞLEMCİ", "d": 2, "c": "Komutları yorumlayıp aritmetik ve mantıksal hesaplamaları yürüten bilgisayar beyni."},
-        {"w": "BATARYA", "d": 2, "c": "Kimyasal enerjiyi depolayarak taşınabilir cihazlara elektrik gücü sağlayan birim."},
-        {"w": "İNTERNET", "d": 2, "c": "Dünya genelindeki bilgisayar ağlarını ortak kurallarla birbirine bağlayan küresel ağ."},
-        {"w": "TARAYICI", "d": 2, "c": "Web sayfalarını indirip kullanıcıya etkileşimli biçimde gösteren temel uygulama."},
-
-        {"w": "OTONOM", "d": 3, "c": "İnsan müdahalesi olmadan çevresini algılayıp kendi kararlarıyla hareket edebilen sistem."},
-        {"w": "ANAKART", "d": 3, "c": "İşlemci, bellek ve tüm bileşenlerin birbiriyle haberleşmesini sağlayan temel devre levhası."},
-        {"w": "FREKANS", "d": 3, "c": "Bir sinyalin veya işlemci saatinin saniyedeki titreşim ya da döngü sayısı."},
-        {"w": "KUANTUM", "d": 3, "c": "Klasik bitler yerine süperpozisyon hâlindeki kübitlerle hesaplama yapan yeni nesil yaklaşım."},
-        {"w": "PROTOKOL", "d": 3, "c": "Ağ üzerindeki cihazların birbirini doğru anlaması için uyduğu iletişim kuralları bütünü."},
-        {"w": "MİKROÇİP", "d": 3, "c": "Yarı iletken yonga üzerine milyonlarca devrenin sığdırıldığı minyatür elektronik parça."},
-        {"w": "HOLOGRAM", "d": 3, "c": "Lazer girişimi sayesinde üç boyutlu derinlik hissi veren gelişmiş ışık görüntüsü."},
-        {"w": "ALGORİTMA", "d": 3, "c": "Bir problemi çözmek için sonlu ve kesin adımlarla tanımlanan mantıksal yöntem."},
-        {"w": "ŞİFRELEME", "d": 3, "c": "Verileri yalnızca doğru anahtara sahip kişilerin okuyabileceği gizli biçime dönüştürme."},
-        {"w": "DERLEYİCİ", "d": 3, "c": "İnsanların yazdığı kaynak kodu bilgisayarın doğrudan çalıştıracağı makine diline çevirir."},
-        {"w": "OTOMASYON", "d": 3, "c": "Tekrarlayan üretim veya yazılım süreçlerinin insan emeği en aza indirilerek yürütülmesi."},
-
-        {"w": "YEDEKLEME", "d": 4, "c": "Veri kaybına karşı dosyaların başka bir depolama ortamında kopyasını saklama süreci."},
-        {"w": "TELEMETRİ", "d": 4, "c": "Uzaktaki araç veya uydulardan ölçüm verilerinin kablosuz olarak merkeze aktarılması."},
-        {"w": "SİMÜLASYON", "d": 4, "c": "Gerçek bir sistemin davranışını bilgisayar ortamında matematiksel modelle canlandırma."},
-        {"w": "TRANSİSTÖR", "d": 4, "c": "Elektrik akımını anahtarlayıp yükselten, modern dijital elektroniğin temel yapı taşı."},
-        {"w": "BİYOMETRİK", "d": 4, "c": "Parmak izi veya iris gibi kişiye özgü fiziksel izlerle kimlik doğrulayan teknoloji."},
-        {"w": "SİBERNETİK", "d": 4, "c": "Canlılar ile makinelerdeki geri bildirim, iletişim ve kontrol mekanizmalarını inceleyen bilim."},
-        {"w": "SANALLAŞMA", "d": 4, "c": "Tek bir fiziksel sunucu üzerinde birbirinden yalıtılmış birden fazla bağımsız işletim sistemi çalıştırma tekniği."},
-        {"w": "BLOKZİNCİR", "d": 4, "c": "İşlemlerin kriptografik özetlerle birbirine bağlanıp dağıtık defterde tutulduğu yapı."},
-        {"w": "FİBEROPTİK", "d": 4, "c": "İnce cam lifler içinden ışık darbeleri göndererek çok yüksek hızda veri ileten hat."},
-        {"w": "YARIİLETKEN", "d": 4, "c": "İletkenliği sıcaklık veya katkı maddesiyle hassas biçimde ayarlanabilen silisyum tabanlı malzeme."},
-        {"w": "KRİPTOGRAFİ", "d": 4, "c": "Bilgi güvenliğini ve gizliliğini matematiksel yöntemlerle sağlamayı inceleyen uzmanlık alanı."},
-        {"w": "MİKROİŞLEMCİ", "d": 4, "c": "Merkezî işlem biriminin tüm işlevlerini tek bir tümleşik devre yongasında birleştiren parça."}
+        {
+          "w": "EKRAN",
+          "d": 1,
+          "s": "donanim",
+          "c": "Cihazların görsel bilgiyi kullanıcıya yansıttığı görüntüleme yüzeyi."
+        },
+        {
+          "w": "ROBOT",
+          "d": 1,
+          "s": "elektronik",
+          "c": "Programlanarak belirli görevleri otonom ya da kontrollü biçimde yapan makine."
+        },
+        {
+          "w": "RADYO",
+          "d": 1,
+          "s": "iletisim",
+          "c": "Elektromanyetik dalgalarla ses yayınlarını uzak mesafelere taşıyan iletişim aracı."
+        },
+        {
+          "w": "LAZER",
+          "d": 1,
+          "s": "elektronik",
+          "c": "Aynı faz ve dalga boyunda yoğunlaştırılmış, sapmadan ilerleyen güçlü ışık demeti."
+        },
+        {
+          "w": "MODEM",
+          "d": 1,
+          "s": "ag",
+          "c": "Sayısal verileri iletişim hattı sinyallerine çevirip internet bağlantısı kuran aygıt."
+        },
+        {
+          "w": "DOSYA",
+          "d": 1,
+          "s": "yazilim",
+          "c": "Bilgisayarda belirli bir adla saklanan veri, belge veya program birimi."
+        },
+        {
+          "w": "ŞİFRE",
+          "d": 1,
+          "s": "ag",
+          "c": "Yetkisiz erişimi engellemek için kimlik doğrulamada kullanılan gizli karakter dizisi."
+        },
+        {
+          "w": "KABLO",
+          "d": 1,
+          "s": "donanim",
+          "c": "Elektrik enerjisini veya veri sinyallerini ileten yalıtılmış tel demeti."
+        },
+        {
+          "w": "ROKET",
+          "d": 1,
+          "s": "iletisim",
+          "c": "Yakıt tepkimesiyle itki üreterek yükleri atmosfer dışına taşıyan uzay aracı."
+        },
+        {
+          "w": "RADAR",
+          "d": 1,
+          "s": "iletisim",
+          "c": "Yansıyan radyo dalgalarıyla uzaktaki cisimlerin yön ve hızını saptayan sistem."
+        },
+        {
+          "w": "ANTEN",
+          "d": 1,
+          "s": "iletisim",
+          "c": "Elektromanyetik dalgaları havaya yayan veya havadan yakalayan metal yapı."
+        },
+        {
+          "w": "SİNYAL",
+          "d": 1,
+          "s": "iletisim",
+          "c": "Bilgiyi elektrik akımı veya dalga biçiminde bir noktadan diğerine taşıyan işaret."
+        },
+        {
+          "w": "KLAVYE",
+          "d": 1,
+          "s": "donanim",
+          "c": "Harf, rakam ve komutları tuşlar aracılığıyla bilgisayara aktaran giriş birimi."
+        },
+        {
+          "w": "BELLEK",
+          "d": 1,
+          "s": "donanim",
+          "c": "İşlenen veri ve komutların geçici ya da kalıcı olarak tutulduğu depolama alanı."
+        },
+        {
+          "w": "KAMERA",
+          "d": 1,
+          "s": "donanim",
+          "c": "Işığı lens ve algılayıcı yardımıyla fotoğraf veya hareketli görüntüye dönüştüren aygıt."
+        },
+        {
+          "w": "KLASÖR",
+          "d": 1,
+          "s": "yazilim",
+          "c": "Bilgisayardaki belgeleri düzenli gruplar hâlinde bir arada tutan sanal dizin."
+        },
+        {
+          "w": "TABLET",
+          "d": 1,
+          "s": "donanim",
+          "c": "Fiziksel klavye olmadan dokunmatik ekranla yönetilen ince taşınabilir bilgisayar."
+        },
+        {
+          "w": "KULAKLIK",
+          "d": 1,
+          "s": "donanim",
+          "c": "Elektrik sinyallerini doğrudan kulağa yakın küçük hoparlörle sese çeviren aksesuar."
+        },
+        {
+          "w": "BAĞLANTI",
+          "d": 1,
+          "s": "ag",
+          "c": "İki cihazın veya bir web adresinin başka bir kaynağa erişim kurması."
+        },
+        {
+          "w": "KODLAMA",
+          "d": 1,
+          "s": "yazilim",
+          "c": "Bilgisayarın uygulayacağı komutları belirli bir programlama diliyle yazma işi."
+        },
+        {
+          "w": "SÜRÜCÜ",
+          "d": 1,
+          "s": "yazilim",
+          "c": "İşletim sisteminin yazıcı veya ekran kartı gibi bir donanımla konuşmasını sağlayan yazılım."
+        },
+        {
+          "w": "MİKROFON",
+          "d": 1,
+          "s": "donanim",
+          "c": "Havadaki ses titreşimlerini elektrik sinyaline dönüştüren kayıt birimi."
+        },
+        {
+          "w": "HOPARLÖR",
+          "d": 1,
+          "s": "donanim",
+          "c": "Elektriksel ses verisini titreşim yoluyla duyulabilir ses dalgalarına çeviren aygıt."
+        },
+        {
+          "w": "TARAYICI",
+          "d": 1,
+          "s": "yazilim",
+          "c": "Web sayfalarını indirip kullanıcıya etkileşimli biçimde gösteren temel uygulama."
+        },
+        {
+          "w": "GÜNCELLEME",
+          "d": 1,
+          "s": "yazilim",
+          "c": "Mevcut bir programa yeni özellikler ekleyen veya güvenlik açıklarını kapatan sürüm."
+        },
+        {
+          "w": "OPTİK",
+          "d": 2,
+          "s": "elektronik",
+          "c": "Veri aktarımında veya okumada elektrik yerine ışık ışınlarını kullanan teknoloji."
+        },
+        {
+          "w": "DİJİTAL",
+          "d": 2,
+          "s": "yazilim",
+          "c": "Bilgiyi sürekli dalga yerine sıfır ve birlerden oluşan ayrık değerlerle işleyen sistem."
+        },
+        {
+          "w": "SUNUCU",
+          "d": 2,
+          "s": "ag",
+          "c": "Ağ üzerindeki diğer cihazların isteklerine yanıt verip hizmet sağlayan güçlü bilgisayar."
+        },
+        {
+          "w": "PİKSEL",
+          "d": 2,
+          "s": "donanim",
+          "c": "Dijital bir görüntüyü oluşturan en küçük renkli nokta birimi."
+        },
+        {
+          "w": "SENSÖR",
+          "d": 2,
+          "s": "elektronik",
+          "c": "Sıcaklık, ışık veya hareket gibi fiziksel değişimleri elektronik sinyale çeviren algılayıcı."
+        },
+        {
+          "w": "YAZICI",
+          "d": 2,
+          "s": "donanim",
+          "c": "Dijital metin ve grafikleri kâğıt ya da üç boyutlu nesne olarak üreten çevre birimi."
+        },
+        {
+          "w": "DİYOT",
+          "d": 2,
+          "s": "elektronik",
+          "c": "Elektrik akımının devre içinde yalnızca tek yönde geçmesine izin veren eleman."
+        },
+        {
+          "w": "DRONE",
+          "d": 2,
+          "s": "iletisim",
+          "c": "İçinde pilot bulunmadan uzaktan ya da otonom yönetilen çok pervaneli hava aracı."
+        },
+        {
+          "w": "YAZILIM",
+          "d": 2,
+          "s": "yazilim",
+          "c": "Donanımın hangi işleri nasıl yapacağını belirleyen kod ve programların bütünü."
+        },
+        {
+          "w": "DONANIM",
+          "d": 2,
+          "s": "donanim",
+          "c": "Bir bilişim sisteminin elle tutulabilen tüm fiziksel ve elektronik parçaları."
+        },
+        {
+          "w": "İŞLEMCİ",
+          "d": 2,
+          "s": "donanim",
+          "c": "Komutları yorumlayıp aritmetik ve mantıksal hesaplamaları yürüten bilgisayar beyni."
+        },
+        {
+          "w": "BATARYA",
+          "d": 2,
+          "s": "elektronik",
+          "c": "Kimyasal enerjiyi depolayarak taşınabilir cihazlara elektrik gücü sağlayan birim."
+        },
+        {
+          "w": "İNTERNET",
+          "d": 2,
+          "s": "ag",
+          "c": "Dünya genelindeki bilgisayar ağlarını ortak kurallarla birbirine bağlayan küresel ağ."
+        },
+        {
+          "w": "UYGULAMA",
+          "d": 2,
+          "s": "yazilim",
+          "c": "Son kullanıcının telefon veya bilgisayarda belirli bir işi yapması için geliştirilen program."
+        },
+        {
+          "w": "ARAYÜZ",
+          "d": 2,
+          "s": "yazilim",
+          "c": "İnsan ile yazılım ya da iki farklı sistem arasında etkileşimi sağlayan tasarım katmanı."
+        },
+        {
+          "w": "GÜVENLİK",
+          "d": 2,
+          "s": "ag",
+          "c": "Bilişim sistemlerini yetkisiz erişim, veri hırsızlığı ve saldırılara karşı koruma alanı."
+        },
+        {
+          "w": "ÖNBELLEK",
+          "d": 2,
+          "s": "donanim",
+          "c": "Sık erişilen verileri çok daha hızlı okumak için işlemciye yakın tutan geçici depo."
+        },
+        {
+          "w": "ÇÖZÜNÜRLÜK",
+          "d": 2,
+          "s": "donanim",
+          "c": "Bir ekranın yatay ve dikey eksende gösterebildiği toplam nokta yoğunluğu."
+        },
+        {
+          "w": "KABLOSUZ",
+          "d": 2,
+          "s": "ag",
+          "c": "Fiziksel iletken olmadan radyo veya kızılötesi dalgalarla veri aktaran bağlantı türü."
+        },
+        {
+          "w": "YÖNLENDİRİCİ",
+          "d": 2,
+          "s": "ag",
+          "c": "Veri paketlerini birden fazla ağ arasında en uygun yoldan hedefe ileten cihaz."
+        },
+        {
+          "w": "VERİTABANI",
+          "d": 2,
+          "s": "yapay",
+          "c": "Büyük miktardaki düzenli bilginin hızlı sorgulanmak üzere depolandığı sistem."
+        },
+        {
+          "w": "GÖRÜNTÜLEME",
+          "d": 2,
+          "s": "donanim",
+          "c": "Verilerin ekran, projektör veya tıbbi tarayıcıyla görsel çıktıya dönüştürülmesi."
+        },
+        {
+          "w": "YÜKLEME",
+          "d": 2,
+          "s": "ag",
+          "c": "Yerel cihazdaki bir dosya veya verinin uzak bir sunucuya aktarılması işlemi."
+        },
+        {
+          "w": "İNDİRME",
+          "d": 2,
+          "s": "ag",
+          "c": "Uzak bir sunucudan gelen yazılım veya dosyaların yerel depolamaya kopyalanması."
+        },
+        {
+          "w": "SENKRON",
+          "d": 2,
+          "s": "yazilim",
+          "c": "Birden fazla cihazdaki veri veya saat akışının aynı anda birebir uyumlu tutulması."
+        },
+        {
+          "w": "OTONOM",
+          "d": 3,
+          "s": "yapay",
+          "c": "İnsan müdahalesi olmadan çevresini algılayıp kendi kararlarıyla hareket edebilen sistem."
+        },
+        {
+          "w": "ANAKART",
+          "d": 3,
+          "s": "donanim",
+          "c": "İşlemci, bellek ve tüm bileşenlerin birbiriyle haberleşmesini sağlayan temel devre levhası."
+        },
+        {
+          "w": "FREKANS",
+          "d": 3,
+          "s": "elektronik",
+          "c": "Bir sinyalin veya işlemci saatinin saniyedeki titreşim ya da döngü sayısı."
+        },
+        {
+          "w": "KUANTUM",
+          "d": 3,
+          "s": "yapay",
+          "c": "Klasik bitler yerine süperpozisyon hâlindeki kübitlerle hesaplama yapan yeni nesil yaklaşım."
+        },
+        {
+          "w": "PROTOKOL",
+          "d": 3,
+          "s": "ag",
+          "c": "Ağ üzerindeki cihazların birbirini doğru anlaması için uyduğu iletişim kuralları bütünü."
+        },
+        {
+          "w": "MİKROÇİP",
+          "d": 3,
+          "s": "elektronik",
+          "c": "Yarı iletken yonga üzerine milyonlarca devrenin sığdırıldığı minyatür elektronik parça."
+        },
+        {
+          "w": "HOLOGRAM",
+          "d": 3,
+          "s": "elektronik",
+          "c": "Lazer girişimi sayesinde üç boyutlu derinlik hissi veren gelişmiş ışık görüntüsü."
+        },
+        {
+          "w": "MODÜLERLİK",
+          "d": 3,
+          "s": "yazilim",
+          "c": "Büyük bir yazılımı bağımsız, değiştirilebilir parçalara bölerek tasarlama ilkesi."
+        },
+        {
+          "w": "ALGORİTMA",
+          "d": 3,
+          "s": "yazilim",
+          "c": "Bir problemi çözmek için sonlu ve kesin adımlarla tanımlanan mantıksal yöntem."
+        },
+        {
+          "w": "ŞİFRELEME",
+          "d": 3,
+          "s": "ag",
+          "c": "Verileri yalnızca doğru anahtara sahip kişilerin okuyabileceği gizli biçime dönüştürme."
+        },
+        {
+          "w": "DERLEYİCİ",
+          "d": 3,
+          "s": "yazilim",
+          "c": "İnsanların yazdığı kaynak kodu bilgisayarın doğrudan çalıştıracağı makine diline çevirir."
+        },
+        {
+          "w": "YORUMLAYICI",
+          "d": 3,
+          "s": "yazilim",
+          "c": "Kaynak kodu önceden makine dosyasına çevirmeden satır satır anında yürüten program."
+        },
+        {
+          "w": "OTOMASYON",
+          "d": 3,
+          "s": "elektronik",
+          "c": "Tekrarlayan üretim veya yazılım süreçlerinin insan emeği en aza indirilerek yürütülmesi."
+        },
+        {
+          "w": "YEDEKLEME",
+          "d": 3,
+          "s": "ag",
+          "c": "Veri kaybına karşı dosyaların başka bir depolama ortamında kopyasını saklama süreci."
+        },
+        {
+          "w": "GECİKME",
+          "d": 3,
+          "s": "ag",
+          "c": "Bir veri paketinin gönderildiği andan hedefe ulaştığı ana kadar geçen bekleme süresi."
+        },
+        {
+          "w": "VERİYOLU",
+          "d": 3,
+          "s": "donanim",
+          "c": "İşlemci, bellek ve çevre birimleri arasında bitlerin taşındığı anakart iletişim hattı."
+        },
+        {
+          "w": "DOĞRULAMA",
+          "d": 3,
+          "s": "ag",
+          "c": "Kullanıcının veya verinin gerçekten iddia edilen kaynağa ait olduğunu kanıtlama adımı."
+        },
+        {
+          "w": "SÜRÜMLEME",
+          "d": 3,
+          "s": "yazilim",
+          "c": "Yazılım kodundaki değişiklik geçmişini dallar ve kayıtlarla düzenli takip etme sistemi."
+        },
+        {
+          "w": "KÜMELEME",
+          "d": 3,
+          "s": "yapay",
+          "c": "Etiketsiz verileri benzerlik özelliklerine göre otomatik gruplara ayıran öğrenme yöntemi."
+        },
+        {
+          "w": "KONDANSATÖR",
+          "d": 3,
+          "s": "elektronik",
+          "c": "Elektrik yükünü elektrik alanında kısa süreli depolayıp gerektiğinde boşaltan devre elemanı."
+        },
+        {
+          "w": "DİRENÇLER",
+          "d": 3,
+          "s": "elektronik",
+          "c": "Devreden geçen elektrik akımını sınırlayıp gerilim bölünmesi sağlayan temel bileşenler."
+        },
+        {
+          "w": "İŞARETÇİ",
+          "d": 3,
+          "s": "yazilim",
+          "c": "Doğrudan veriyi değil, o verinin bellek içindeki adres konumunu saklayan değişken."
+        },
+        {
+          "w": "KONTEYNER",
+          "d": 3,
+          "s": "yazilim",
+          "c": "Bir uygulamayı tüm bağımlılıklarıyla birlikte yalıtılmış paket hâlinde çalıştıran yapı."
+        },
+        {
+          "w": "YAPILANDIRMA",
+          "d": 3,
+          "s": "yazilim",
+          "c": "Bir sistemin çalışma parametrelerini ortama göre ayarlayıp yönetme süreci."
+        },
+        {
+          "w": "JİROSKOP",
+          "d": 3,
+          "s": "elektronik",
+          "c": "Telefon, uçak ve uydularda açısal dönüş ve denge yönelimini ölçen sensör."
+        },
+        {
+          "w": "TELEMETRİ",
+          "d": 4,
+          "s": "iletisim",
+          "c": "Uzaktaki araç veya uydulardan ölçüm verilerinin kablosuz olarak merkeze aktarılması."
+        },
+        {
+          "w": "SİMÜLASYON",
+          "d": 4,
+          "s": "yapay",
+          "c": "Gerçek bir sistemin davranışını bilgisayar ortamında matematiksel modelle canlandırma."
+        },
+        {
+          "w": "TRANSİSTÖR",
+          "d": 4,
+          "s": "elektronik",
+          "c": "Elektrik akımını anahtarlayıp yükselten, modern dijital elektroniğin temel yapı taşı."
+        },
+        {
+          "w": "BİYOMETRİK",
+          "d": 4,
+          "s": "ag",
+          "c": "Parmak izi veya iris gibi kişiye özgü fiziksel izlerle kimlik doğrulayan teknoloji."
+        },
+        {
+          "w": "SİBERNETİK",
+          "d": 4,
+          "s": "yapay",
+          "c": "Canlılar ile makinelerdeki geri bildirim, iletişim ve kontrol mekanizmalarını inceleyen bilim."
+        },
+        {
+          "w": "SANALLAŞMA",
+          "d": 4,
+          "s": "yazilim",
+          "c": "Tek bir fiziksel sunucu üzerinde birbirinden yalıtılmış birden fazla işletim sistemi çalıştırma."
+        },
+        {
+          "w": "BLOKZİNCİR",
+          "d": 4,
+          "s": "ag",
+          "c": "İşlemlerin kriptografik özetlerle birbirine bağlanıp dağıtık defterde tutulduğu yapı."
+        },
+        {
+          "w": "FİBEROPTİK",
+          "d": 4,
+          "s": "iletisim",
+          "c": "İnce cam lifler içinden ışık darbeleri göndererek çok yüksek hızda veri ileten hat."
+        },
+        {
+          "w": "YARIİLETKEN",
+          "d": 4,
+          "s": "elektronik",
+          "c": "İletkenliği sıcaklık veya katkı maddesiyle hassas biçimde ayarlanabilen silisyum tabanlı malzeme."
+        },
+        {
+          "w": "KRİPTOGRAFİ",
+          "d": 4,
+          "s": "ag",
+          "c": "Bilgi güvenliğini ve gizliliğini matematiksel yöntemlerle sağlamayı inceleyen uzmanlık alanı."
+        },
+        {
+          "w": "MİKROİŞLEMCİ",
+          "d": 4,
+          "s": "donanim",
+          "c": "Merkezî işlem biriminin tüm işlevlerini tek bir tümleşik devre yongasında birleştiren parça."
+        },
+        {
+          "w": "HEURİSTİK",
+          "d": 4,
+          "s": "yapay",
+          "c": "Kesin çözüm çok yavaş olduğunda yeterince iyi sonuca hızla ulaşan sezgisel yöntem."
+        },
+        {
+          "w": "MODÜLASYON",
+          "d": 4,
+          "s": "iletisim",
+          "c": "Bilgi sinyalini uzaklara taşımak için yüksek frekanslı taşıyıcı dalgaya bindirme işlemi."
+        },
+        {
+          "w": "DEMODÜLASYON",
+          "d": 4,
+          "s": "iletisim",
+          "c": "Taşıyıcı radyo dalgasından orijinal ses veya veri bilgisini yeniden ayıklama süreci."
+        },
+        {
+          "w": "PARALELİZM",
+          "d": 4,
+          "s": "yazilim",
+          "c": "Bir hesaplama işini aynı anda birden fazla işlemci çekirdeğine bölerek hızlandırma."
+        },
+        {
+          "w": "ASENKRON",
+          "d": 4,
+          "s": "yazilim",
+          "c": "Uzun süren bir işlemin bitmesini beklemeden diğer görevlerin akmasını sağlayan yürütme."
+        },
+        {
+          "w": "HİPERVİZÖR",
+          "d": 4,
+          "s": "yazilim",
+          "c": "Fiziksel donanım kaynaklarını sanal makineler arasında yönetip paylaştıran yazılım katmanı."
+        },
+        {
+          "w": "MİKRODENETİM",
+          "d": 4,
+          "s": "elektronik",
+          "c": "İşlemci, bellek ve giriş-çıkış pinlerini tek gömülü çipte toplayan kompakt kontrol birimi."
+        },
+        {
+          "w": "FOTOVOLTAİK",
+          "d": 4,
+          "s": "elektronik",
+          "c": "Güneş ışığını hareketli parça olmadan doğrudan elektrik akımına dönüştüren hücre etkisi."
+        },
+        {
+          "w": "SÜPERİLETKEN",
+          "d": 4,
+          "s": "elektronik",
+          "c": "Çok düşük sıcaklıklarda elektrik direnci sıfıra inen ve manyetik alan iten özel malzeme."
+        },
+        {
+          "w": "ÖZYİNELEME",
+          "d": 4,
+          "s": "yazilim",
+          "c": "Bir fonksiyonun daha küçük alt problemleri çözmek için kendi kendini çağırması tekniği."
+        },
+        {
+          "w": "POLİMORFİZM",
+          "d": 4,
+          "s": "yazilim",
+          "c": "Farklı nesne türlerinin aynı arayüz çağrısına kendi davranışlarıyla yanıt verebilmesi."
+        },
+        {
+          "w": "SOYUTLAMA",
+          "d": 4,
+          "s": "yazilim",
+          "c": "Karmaşık uygulama ayrıntılarını gizleyip kullanıcıya yalnızca temel işlevleri sunma ilkesi."
+        },
+        {
+          "w": "DEŞİFRE",
+          "d": 4,
+          "s": "ag",
+          "c": "Gizlenmiş veriyi doğru anahtar kullanarak tekrar okunabilir açık metne dönüştürme."
+        },
+        {
+          "w": "İNDEKSLEME",
+          "d": 4,
+          "s": "yapay",
+          "c": "Milyonlarca kayıt arasında arama süresini milisaniyelere indiren hızlı erişim yapısı."
+        }
       ]
     }
   ]

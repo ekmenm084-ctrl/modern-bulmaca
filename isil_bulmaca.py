@@ -1320,6 +1320,532 @@ class ScrollableFrame(tk.Frame):
             self.canvas.yview_scroll(1, "units")
 
 
+class RoadmapView(tk.Frame):
+    """
+    Tüm kategoriler için kıvrımlı gece feneri yol haritası.
+    Tamamlanan bölümlerden sıradakine ışıklı geçiş animasyonu destekler.
+    """
+
+    WAVE = [0.26, 0.50, 0.74, 0.50]
+
+    def __init__(
+        self,
+        parent: tk.Widget,
+        nodes: list[dict],
+        accent: str,
+        *,
+        transition: Optional[tuple[int, int]] = None,
+        on_arrive: Optional[Callable[[], None]] = None,
+        seed_key: str = "road",
+    ) -> None:
+        super().__init__(parent, bg=THEME["bg"])
+        self.nodes = nodes
+        self.accent = accent
+        self.transition = transition
+        self.on_arrive = on_arrive
+        self.seed_key = seed_key
+
+        self.hover_idx: Optional[int] = None
+        self.positions: list[tuple[float, float]] = []
+        self.radii: list[float] = []
+        self.total_height = 400
+        self.canvas_w = 400
+
+        self.trans_t = 0.0 if transition else 1.0
+        self.ripple_t = 0.0
+        self.pulse_phase = 0.0
+        self._anim_job: Optional[str] = None
+        self._scrolled_once = False
+        self._drag_y: Optional[int] = None
+
+        self.canvas = tk.Canvas(
+            self, bg=THEME["bg"], highlightthickness=0, bd=0, cursor="arrow"
+        )
+        self.canvas.pack(fill="both", expand=True)
+
+        self.canvas.bind("<Configure>", self._on_configure)
+        self.canvas.bind("<Motion>", self._on_motion)
+        self.canvas.bind("<Leave>", self._on_leave)
+        self.canvas.bind("<ButtonPress-1>", self._on_press)
+        self.canvas.bind("<B1-Motion>", self._on_drag)
+        self.canvas.bind("<ButtonRelease-1>", self._on_release)
+        self.canvas.bind("<Destroy>", self._on_destroy)
+
+        self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
+        self.canvas.bind_all("<Button-4>", self._on_linux_up)
+        self.canvas.bind_all("<Button-5>", self._on_linux_down)
+
+        self._schedule_anim()
+
+    @staticmethod
+    def _cubic_pt(
+        p0: tuple[float, float],
+        p1: tuple[float, float],
+        p2: tuple[float, float],
+        p3: tuple[float, float],
+        t: float,
+    ) -> tuple[float, float]:
+        u = 1.0 - t
+        x = (
+            u * u * u * p0[0]
+            + 3 * u * u * t * p1[0]
+            + 3 * u * t * t * p2[0]
+            + t * t * t * p3[0]
+        )
+        y = (
+            u * u * u * p0[1]
+            + 3 * u * u * t * p1[1]
+            + 3 * u * t * t * p2[1]
+            + t * t * t * p3[1]
+        )
+        return x, y
+
+    def _segment_points(
+        self, a: tuple[float, float], b: tuple[float, float], max_t: float = 1.0, steps: int = 20
+    ) -> list[float]:
+        dy = b[1] - a[1]
+        c1 = (a[0], a[1] + dy * 0.54)
+        c2 = (b[0], b[1] - dy * 0.54)
+        pts: list[float] = []
+        n_steps = max(2, int(steps * max_t))
+        for k in range(n_steps + 1):
+            t = (k / n_steps) * max_t
+            px, py = self._cubic_pt(a, c1, c2, b, t)
+            pts.extend((px, py))
+        return pts
+
+    def _compute_layout(self, width: int) -> None:
+        self.canvas_w = max(width, 280)
+        y = 52.0
+        self.positions = []
+        self.radii = []
+        for idx, node in enumerate(self.nodes):
+            if node.get("milestone"):
+                y += 30.0 if idx > 0 else 16.0
+            is_gate = node.get("status") in ("gate_open", "gate_locked")
+            if is_gate:
+                x = self.canvas_w * 0.50
+                r = 30.0
+            else:
+                frac = self.WAVE[idx % len(self.WAVE)]
+                x = self.canvas_w * frac
+                r = 28.0 if node.get("status") == "current" else 25.0
+            self.positions.append((x, y))
+            self.radii.append(r)
+            y += 92.0
+        self.total_height = max(int(y + 24), 320)
+        self.canvas.configure(scrollregion=(0, 0, self.canvas_w, self.total_height))
+
+    def _scroll_to_focus(self) -> None:
+        if not self.positions:
+            return
+        focus_idx = 0
+        if self.transition:
+            focus_idx = min(self.transition[1], len(self.positions) - 1)
+        else:
+            for idx, node in enumerate(self.nodes):
+                if node.get("status") in ("current", "gate_open"):
+                    focus_idx = idx
+                    break
+            else:
+                focus_idx = len(self.positions) - 1
+        view_h = max(self.canvas.winfo_height(), 300)
+        if self.total_height <= view_h:
+            self.canvas.yview_moveto(0.0)
+            return
+        fy = self.positions[focus_idx][1]
+        top_y = max(0.0, min(self.total_height - view_h, fy - view_h * 0.45))
+        self.canvas.yview_moveto(top_y / self.total_height)
+
+    def _on_configure(self, e: tk.Event) -> None:
+        self._compute_layout(e.width)
+        self.redraw()
+        if not self._scrolled_once:
+            self._scrolled_once = True
+            self.after(20, self._scroll_to_focus)
+
+    def _can_scroll(self) -> bool:
+        return self.total_height > self.canvas.winfo_height()
+
+    def _on_mousewheel(self, e: tk.Event) -> None:
+        if self.winfo_exists() and self._can_scroll():
+            self.canvas.yview_scroll(int(-1 * (e.delta / 120)), "units")
+
+    def _on_linux_up(self, _e: tk.Event) -> None:
+        if self.winfo_exists() and self._can_scroll():
+            self.canvas.yview_scroll(-1, "units")
+
+    def _on_linux_down(self, _e: tk.Event) -> None:
+        if self.winfo_exists() and self._can_scroll():
+            self.canvas.yview_scroll(1, "units")
+
+    def _hit_node(self, cx: float, cy: float) -> Optional[int]:
+        for idx, ((nx, ny), r) in enumerate(zip(self.positions, self.radii)):
+            if math.hypot(cx - nx, cy - ny) <= r + 8:
+                return idx
+        return None
+
+    def _on_motion(self, e: tk.Event) -> None:
+        cx = self.canvas.canvasx(e.x)
+        cy = self.canvas.canvasy(e.y)
+        idx = self._hit_node(cx, cy)
+        clickable = (
+            idx is not None
+            and self.nodes[idx].get("status") not in ("locked", "gate_locked")
+            and self.nodes[idx].get("on_click") is not None
+        )
+        self.canvas.configure(cursor="hand2" if clickable else "arrow")
+        if idx != self.hover_idx:
+            self.hover_idx = idx
+            self.redraw()
+
+    def _on_leave(self, _e: tk.Event) -> None:
+        if self.hover_idx is not None:
+            self.hover_idx = None
+            self.redraw()
+
+    def _on_press(self, e: tk.Event) -> None:
+        self._drag_y = e.y
+        self._drag_moved = False
+
+    def _on_drag(self, e: tk.Event) -> None:
+        if self._drag_y is None or not self._can_scroll():
+            return
+        dy = e.y - self._drag_y
+        if abs(dy) > 4:
+            self._drag_moved = True
+            self.canvas.yview_scroll(int(-dy / 3), "units")
+            self._drag_y = e.y
+
+    def _on_release(self, e: tk.Event) -> None:
+        moved = getattr(self, "_drag_moved", False)
+        self._drag_y = None
+        if moved:
+            return
+        cx = self.canvas.canvasx(e.x)
+        cy = self.canvas.canvasy(e.y)
+        idx = self._hit_node(cx, cy)
+        if idx is None:
+            return
+        node = self.nodes[idx]
+        if node.get("status") in ("locked", "gate_locked"):
+            return
+        cb = node.get("on_click")
+        if cb:
+            cb()
+
+    def _on_destroy(self, _e: tk.Event) -> None:
+        if self._anim_job is not None:
+            try:
+                self.after_cancel(self._anim_job)
+            except Exception:
+                pass
+            self._anim_job = None
+
+    def _schedule_anim(self) -> None:
+        if not self.winfo_exists():
+            return
+        self._anim_job = self.after(32, self._step_anim)
+
+    def _step_anim(self) -> None:
+        if not self.winfo_exists():
+            return
+        self.pulse_phase = (self.pulse_phase + 0.14) % (math.pi * 2)
+        if self.transition and self.trans_t < 1.0:
+            self.trans_t = min(1.0, self.trans_t + 0.045)
+            if self.trans_t >= 1.0:
+                self.ripple_t = 0.01
+                if self.on_arrive:
+                    self.on_arrive()
+        elif self.ripple_t > 0.0:
+            self.ripple_t += 0.06
+            if self.ripple_t >= 1.0:
+                self.ripple_t = 0.0
+        self.redraw()
+        self._schedule_anim()
+
+    def redraw(self) -> None:
+        if not self.positions:
+            return
+        cv = self.canvas
+        cv.delete("all")
+        w = self.canvas_w
+
+        # Hafif gece yıldızları (arka plan dokusu)
+        h0 = _deterministic_hash(self.seed_key)
+        star_count = max(12, self.total_height // 45)
+        for s_idx in range(star_count):
+            sx = ((h0 + s_idx * 9781) % max(40, w - 24)) + 12
+            sy = ((h0 // 7 + s_idx * 4999) % max(40, self.total_height - 24)) + 12
+            sr = 1.2 if (s_idx % 3) else 2.0
+            scol = "#263561" if (s_idx % 2) else "#31447a"
+            cv.create_oval(sx - sr, sy - sr, sx + sr, sy + sr, fill=scol, outline="")
+
+        # 1. Kıvrımlı yol segmentleri
+        for idx in range(len(self.positions) - 1):
+            a = self.positions[idx]
+            b = self.positions[idx + 1]
+            pts = self._segment_points(a, b, 1.0)
+            # Koyu yol tabanı
+            cv.create_line(
+                *pts,
+                fill="#192547",
+                width=14,
+                capstyle="round",
+                joinstyle="round",
+                smooth=True,
+            )
+            cv.create_line(
+                *pts,
+                fill="#293968",
+                width=3,
+                dash=(6, 7),
+                capstyle="round",
+                smooth=True,
+            )
+
+            # Işıklı segment mi?
+            is_trans_seg = (
+                self.transition is not None
+                and self.transition[0] == idx
+                and self.transition[1] == idx + 1
+            )
+            node_a_done = self.nodes[idx].get("status") == "done"
+            node_b_open = self.nodes[idx + 1].get("status") not in ("locked", "gate_locked")
+
+            if is_trans_seg:
+                eased = 1 - pow(1 - self.trans_t, 3)
+                if eased > 0.02:
+                    lit_pts = self._segment_points(a, b, eased)
+                    cv.create_line(
+                        *lit_pts,
+                        fill=THEME["lit_glow"],
+                        width=12,
+                        capstyle="round",
+                        smooth=True,
+                    )
+                    cv.create_line(
+                        *lit_pts,
+                        fill=self.accent,
+                        width=5,
+                        capstyle="round",
+                        smooth=True,
+                    )
+            elif node_a_done and node_b_open:
+                cv.create_line(
+                    *pts,
+                    fill=THEME["lit_glow"],
+                    width=11,
+                    capstyle="round",
+                    smooth=True,
+                )
+                cv.create_line(
+                    *pts,
+                    fill=self.accent,
+                    width=4,
+                    capstyle="round",
+                    smooth=True,
+                )
+
+        # 2. Aşama başlıkları (milestone şeritleri)
+        for idx, node in enumerate(self.nodes):
+            ms = node.get("milestone")
+            if not ms:
+                continue
+            _nx, ny = self.positions[idx]
+            my = ny - 46
+            cv.create_line(24, my, w - 24, my, fill="#22305c", width=1)
+            pill_w = min(w - 60, max(130, len(ms) * 7 + 26))
+            draw_rounded_rect(
+                cv,
+                w / 2 - pill_w / 2,
+                my - 11,
+                w / 2 + pill_w / 2,
+                my + 11,
+                r=10,
+                fill="#192547",
+                outline="#2f3f70",
+                width=1,
+            )
+            cv.create_text(
+                w / 2,
+                my,
+                text=ms,
+                fill=THEME["mut"],
+                font=(FONT_FAMILY, 9, "bold"),
+            )
+
+        # 3. Yol üzerindeki bölüm düğümleri
+        pulse = 0.5 + 0.5 * math.sin(self.pulse_phase)
+        for idx, (node, (nx, ny), r) in enumerate(
+            zip(self.nodes, self.positions, self.radii)
+        ):
+            status = node.get("status", "locked")
+            is_hover = idx == self.hover_idx and status not in ("locked", "gate_locked")
+            is_dest_anim = (
+                self.transition is not None
+                and self.transition[1] == idx
+                and self.trans_t < 1.0
+            )
+
+            # Aktif düğüm nefes alan ışık halkası
+            if status in ("current", "gate_open") and not is_dest_anim:
+                pr = r + 6 + pulse * 5
+                cv.create_oval(
+                    nx - pr,
+                    ny - pr,
+                    nx + pr,
+                    ny + pr,
+                    fill="",
+                    outline=self.accent,
+                    width=2,
+                )
+
+            # Varış dalgası (ripple)
+            if (
+                self.transition is not None
+                and self.transition[1] == idx
+                and self.ripple_t > 0.0
+            ):
+                rr = r + 6 + self.ripple_t * 28
+                cv.create_oval(
+                    nx - rr,
+                    ny - rr,
+                    nx + rr,
+                    ny + rr,
+                    fill="",
+                    outline=THEME["lit"],
+                    width=max(1, int(4 * (1 - self.ripple_t))),
+                )
+
+            # Düğüm renkleri
+            if status == "done":
+                edge_col = THEME["lit_edge"]
+                fill_col = "#2b3b6e" if is_hover else "#22305c"
+                ring_col = self.accent
+                txt_col = THEME["ink"]
+            elif status == "current":
+                edge_col = THEME["lit_edge"]
+                fill_col = THEME["lit_hi"] if is_hover else THEME["lit"]
+                ring_col = THEME["white"]
+                txt_col = THEME["ink_dark"]
+            elif status == "gate_open":
+                edge_col = THEME["lit_edge"]
+                fill_col = THEME["lit_hi"] if is_hover else THEME["lit"]
+                ring_col = THEME["white"]
+                txt_col = THEME["ink_dark"]
+            elif status == "unlocked":
+                edge_col = THEME["edge"]
+                fill_col = THEME["card_hover"] if is_hover else THEME["card"]
+                ring_col = self.accent
+                txt_col = THEME["ink"]
+            else:
+                edge_col = "#0d1429"
+                fill_col = THEME["card_disabled"]
+                ring_col = "#26335e"
+                txt_col = "#59648a"
+
+            # 3B alt gölge dairesi
+            cv.create_oval(
+                nx - r, ny - r + 5, nx + r, ny + r + 5, fill=edge_col, outline=""
+            )
+            # Ana madalyon
+            cv.create_oval(
+                nx - r,
+                ny - r,
+                nx + r,
+                ny + r,
+                fill=fill_col,
+                outline=ring_col,
+                width=3 if status in ("done", "current", "gate_open") else 2,
+            )
+
+            # İç metin / kilit
+            if status in ("locked", "gate_locked"):
+                cv.create_text(
+                    nx,
+                    ny - 5,
+                    text="🔒",
+                    fill="#59648a",
+                    font=(FONT_FAMILY, 10),
+                )
+                cv.create_text(
+                    nx,
+                    ny + 10,
+                    text=node.get("label", ""),
+                    fill="#59648a",
+                    font=(FONT_FAMILY, 9, "bold"),
+                )
+            else:
+                cv.create_text(
+                    nx,
+                    ny,
+                    text=node.get("label", ""),
+                    fill=txt_col,
+                    font=(FONT_FAMILY, 14 if status != "gate_open" else 15, "bold"),
+                )
+
+            # Düğüm altı yıldızlar veya bilgi etiketi
+            stars = int(node.get("stars", 0))
+            sub = node.get("sub", "")
+            if status == "done" and stars > 0:
+                st_str = "★" * stars + "☆" * (3 - stars)
+                cv.create_text(
+                    nx,
+                    ny + r + 15,
+                    text=st_str,
+                    fill=THEME["lit"],
+                    font=(FONT_FAMILY, 11, "bold"),
+                )
+            elif sub:
+                sub_col = (
+                    self.accent
+                    if status in ("current", "gate_open", "unlocked")
+                    else "#546089"
+                )
+                cv.create_text(
+                    nx,
+                    ny + r + 14,
+                    text=sub,
+                    fill=sub_col,
+                    font=(FONT_FAMILY, 9, "bold" if status in ("current", "gate_open") else "normal"),
+                )
+
+            # Yan bilgi rozeti (aktif veya kapı düğümü için)
+            side_tag = node.get("tag", "")
+            if side_tag and status in ("current", "gate_open", "done"):
+                on_left = nx > w * 0.58
+                tx = nx - r - 12 if on_left else nx + r + 12
+                anchor = "e" if on_left else "w"
+                tag_col = THEME["lit"] if status in ("current", "gate_open") else THEME["mut"]
+                cv.create_text(
+                    tx,
+                    ny,
+                    text=side_tag,
+                    fill=tag_col,
+                    anchor=anchor,
+                    font=(FONT_FAMILY, 9, "bold"),
+                )
+
+        # 4. Geçiş anında yol üzerinde kayan ışıklı fener küresi
+        if self.transition and self.trans_t < 1.0:
+            i_from, i_to = self.transition
+            if 0 <= i_from < len(self.positions) and 0 <= i_to < len(self.positions):
+                a = self.positions[i_from]
+                b = self.positions[i_to]
+                dy = b[1] - a[1]
+                eased = 1 - pow(1 - self.trans_t, 3)
+                ox, oy = self._cubic_pt(
+                    a, (a[0], a[1] + dy * 0.54), (b[0], b[1] - dy * 0.54), b, eased
+                )
+                cv.create_oval(
+                    ox - 16, oy - 16, ox + 16, oy + 16, fill=THEME["lit_glow"], outline=""
+                )
+                cv.create_oval(
+                    ox - 9, oy - 9, ox + 9, oy + 9, fill=THEME["lit"], outline=THEME["white"], width=2
+                )
+
+
 # ---------------------------------------------------------------------------
 # Ana Uygulama
 # ---------------------------------------------------------------------------
@@ -1609,39 +2135,153 @@ class IsilApp:
             btn.pack(fill="x", pady=(0, 10))
 
     # ------------------------------------------------------------------
-    # Ekran 3: Bölüm Seçimi (Kare Bulmacalar 0..4)
+    # Ekran 3: Yol Haritası — Kare Bulmacalar (0..4)
     # ------------------------------------------------------------------
-    def show_levels(self, c: int) -> None:
+    def show_levels(
+        self, c: int, transition: Optional[tuple[int, int]] = None
+    ) -> None:
         if c == 5:
             self.show_word_topics()
             return
         self._clear_screen(back_action=self.show_categories)
         self._header(CATS[c][0], self.show_categories)
 
-        scroll = ScrollableFrame(self.container)
-        scroll.pack(fill="both", expand=True)
+        accent = CAT_ACCENTS[c]
+        done_cnt = self.state.count(c)
+        cat_stars = sum(
+            int(v.get("s", 0))
+            for k, v in self.state.data["lv"].items()
+            if k.startswith(f"{c}-")
+        )
 
-        grid = tk.Frame(scroll.inner, bg=THEME["bg"])
-        grid.pack(fill="x", pady=(4, 8))
-        for col in range(5):
-            grid.columnconfigure(col, weight=1, uniform="lvcol")
+        # Üst özet kartı
+        info = self._card_frame(self.container, accent=accent, pady=(0, 8))
+        top_r = tk.Frame(info, bg=THEME["card"])
+        top_r.pack(fill="x")
+        tk.Label(
+            top_r,
+            text=f"Yol Haritası  •  {done_cnt}/{LEVELS_PER_CAT} Bölüm",
+            bg=THEME["card"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 11, "bold"),
+            anchor="w",
+        ).pack(side="left")
+        tk.Label(
+            top_r,
+            text=f"★ {cat_stars}/{LEVELS_PER_CAT * 3}",
+            bg=THEME["card"],
+            fg=THEME["lit"],
+            font=(FONT_FAMILY, 11, "bold"),
+            anchor="e",
+        ).pack(side="right")
+        tk.Label(
+            info,
+            text=CATS[c][1],
+            bg=THEME["card"],
+            fg=THEME["mut"],
+            font=(FONT_FAMILY, 9),
+            anchor="w",
+        ).pack(fill="x", pady=(2, 0))
 
+        # 30 bölüm + final kapısı yol düğümleri
+        milestones = {
+            0: "🌱 Kolay • 3×3 Tahta",
+            8: "✨ Orta • 4×4 Tahta",
+            19: "🔥 Zor & Usta • 5×5 Tahta",
+        }
+        nodes: list[dict] = []
+        next_level: Optional[int] = None
         for i in range(LEVELS_PER_CAT):
             rec = self.state.data["lv"].get(f"{c}-{i}")
             unlocked = (i == 0) or (f"{c}-{i - 1}" in self.state.data["lv"])
-            stars_txt = "★" * int(rec["s"]) if rec else ""
-            btn = RoundedButton(
-                grid,
-                str(i + 1),
-                command=(lambda cat=c, lv=i: self.play_level(cat, lv)),
-                subtitle=stars_txt,
-                disabled=not unlocked,
-                height=62,
-                radius=14,
-                font_size=13,
-                sub_fg_override=THEME["lit"] if stars_txt else None,
+            is_timed = (i % 5 == 4)
+            size_lbl = "3×3" if i < 8 else ("4×4" if i < 19 else "5×5")
+            if rec:
+                status = "done"
+                stars = int(rec["s"])
+                sub = ""
+                tag = "⏱" if is_timed else ""
+            elif unlocked:
+                if next_level is None:
+                    next_level = i
+                    status = "current"
+                    tag = "◀ Sıradaki" if (i % 4 == 2) else "Sıradaki ▶"
+                else:
+                    status = "unlocked"
+                    tag = ""
+                stars = 0
+                sub = f"{size_lbl} ⏱" if is_timed else size_lbl
+            else:
+                status = "locked"
+                stars = 0
+                sub = "⏱ Süreli" if is_timed else "Kilitli"
+                tag = ""
+
+            nodes.append(
+                {
+                    "label": str(i + 1),
+                    "status": status,
+                    "stars": stars,
+                    "sub": sub,
+                    "tag": tag,
+                    "milestone": milestones.get(i),
+                    "on_click": (lambda cat=c, lv=i: self.play_level(cat, lv)),
+                }
             )
-            btn.grid(row=i // 5, column=i % 5, sticky="nsew", padx=4, pady=4)
+
+        # Son kategori kapısı
+        all_done = done_cnt >= LEVELS_PER_CAT
+        next_cat_open = c < 4 and self.state.cat_open(c + 1)
+        gate_label = "🏆"
+        gate_sub = (
+            f"{CATS[c + 1][0]} Yoluna Geç →"
+            if (all_done and next_cat_open)
+            else ("Kategori Tamamlandı!" if all_done else "30. Bölüm Finali")
+        )
+        nodes.append(
+            {
+                "label": gate_label,
+                "status": "gate_open" if all_done else "gate_locked",
+                "stars": 0,
+                "sub": gate_sub,
+                "tag": "FİNAL" if all_done else "",
+                "milestone": "🏆 Kategori Finali",
+                "on_click": (
+                    (lambda: self.show_levels(c + 1))
+                    if (all_done and next_cat_open)
+                    else self.show_categories
+                ),
+            }
+        )
+
+        road = RoadmapView(
+            self.container,
+            nodes,
+            accent=accent,
+            transition=transition,
+            on_arrive=lambda: self._beep(880, 0.09),
+            seed_key=f"grid-{c}",
+        )
+        road.pack(fill="both", expand=True, pady=(0, 8))
+
+        if next_level is not None:
+            RoundedButton(
+                self.container,
+                f"Bölüm {next_level + 1}'i Oyna",
+                command=(lambda cat=c, lv=next_level: self.play_level(cat, lv)),
+                primary=True,
+                height=52,
+                font_size=14,
+            ).pack(fill="x")
+        elif next_cat_open:
+            RoundedButton(
+                self.container,
+                f"{CATS[c + 1][0]} Yoluna Geç →",
+                command=(lambda: self.show_levels(c + 1)),
+                primary=True,
+                height=52,
+                font_size=14,
+            ).pack(fill="x")
 
     # ------------------------------------------------------------------
     # Ekran 4: Kare Bulmaca Oynanışı (Mevcut Mekanik Aynen Korundu)
@@ -1953,34 +2593,38 @@ class IsilApp:
         tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
 
         if won:
-            if i < LEVELS_PER_CAT - 1:
-                next_fn: Callable[[], None] = lambda: self.play_level(c, i + 1)
-            elif c < 4 and self.state.cat_open(c + 1):
-                next_fn = lambda: self.play_level(c + 1, 0)
-            else:
-                next_fn = self.show_categories
+            next_idx = i + 1 if i < LEVELS_PER_CAT - 1 else LEVELS_PER_CAT
             RoundedButton(
                 self.container,
-                "Sonraki bölüm",
-                next_fn,
+                f"Yolda İlerle → (Bölüm {i + 2})" if i < LEVELS_PER_CAT - 1 else "Yolda Finali Gör 🏆",
+                command=(lambda: self.show_levels(c, transition=(i, next_idx))),
                 primary=True,
                 height=54,
                 font_size=14,
             ).pack(fill="x", pady=(0, 10))
+
+            if i < LEVELS_PER_CAT - 1:
+                RoundedButton(
+                    self.container,
+                    f"Hemen Oyna (Bölüm {i + 2})",
+                    command=(lambda: self.play_level(c, i + 1)),
+                    height=48,
+                    font_size=12,
+                ).pack(fill="x", pady=(0, 8))
 
         RoundedButton(
             self.container,
             "Tekrar oyna",
             lambda: self.play_level(c, i),
             primary=not won,
-            height=52,
-        ).pack(fill="x", pady=(0, 10))
+            height=48,
+        ).pack(fill="x", pady=(0, 8))
 
         RoundedButton(
             self.container,
-            "Bölümler",
+            "Yol Haritası",
             lambda: self.show_levels(c),
-            height=50,
+            height=46,
         ).pack(fill="x")
 
     # ==================================================================
@@ -2053,8 +2697,13 @@ class IsilApp:
             )
             btn.pack(fill="x", pady=(0, 9))
 
-    # -- Ekran W2: Konu İçindeki Ana Bölüm ve 10 Bulmaca --
-    def show_word_chapter(self, topic_id: str, chapter: Optional[int] = None) -> None:
+    # -- Ekran W2: Konu İçindeki Ana Bölüm Yol Haritası (10 Bulmaca + Sonraki Bölüm Kapısı) --
+    def show_word_chapter(
+        self,
+        topic_id: str,
+        chapter: Optional[int] = None,
+        transition: Optional[tuple[int, int]] = None,
+    ) -> None:
         topic = WORD_TOPICS_BY_ID[topic_id]
         ts = self.state.topic_state(topic_id)
         unlocked = int(ts["unlocked"])
@@ -2074,9 +2723,8 @@ class IsilApp:
 
         # Bölüm seçim şeridi (Bölüm 1..unlocked + sonraki kilitli bölüm)
         nav_frame = tk.Frame(self.container, bg=THEME["bg"])
-        nav_frame.pack(fill="x", pady=(0, 10))
+        nav_frame.pack(fill="x", pady=(0, 8))
 
-        # Görüntülenecek bölüm penceresi (en fazla 4 buton + kilitli önizleme)
         start_ch = max(1, chapter - 2)
         end_ch = min(unlocked, start_ch + 3)
         start_ch = max(1, end_ch - 3)
@@ -2087,7 +2735,7 @@ class IsilApp:
                 "‹",
                 command=(lambda: self.show_word_chapter(topic_id, start_ch - 1)),
                 width=34,
-                height=38,
+                height=36,
                 radius=10,
                 font_size=13,
             ).pack(side="left", padx=(0, 4))
@@ -2101,21 +2749,20 @@ class IsilApp:
                 lbl,
                 command=(lambda n=ch_num: self.show_word_chapter(topic_id, n)),
                 primary=is_active,
-                width=78,
-                height=38,
+                width=76,
+                height=36,
                 radius=11,
                 font_size=10,
                 outline_override=topic["accent"] if (is_done and not is_active) else None,
             ).pack(side="left", padx=(0, 5))
 
-        # Sonraki kilitli sonsuz bölüm önizlemesi
         next_locked = unlocked + 1
         RoundedButton(
             nav_frame,
             f"🔒 Böl.{next_locked}",
             disabled=True,
-            width=84,
-            height=38,
+            width=82,
+            height=36,
             radius=11,
             font_size=10,
         ).pack(side="left")
@@ -2128,7 +2775,7 @@ class IsilApp:
         lens = [topic["by_word"][w]["len"] for w in words]
         min_l, max_l = min(lens), max(lens)
 
-        info_card = self._card_frame(self.container, accent=topic["accent"], pady=(0, 10))
+        info_card = self._card_frame(self.container, accent=topic["accent"], pady=(0, 8))
         top_r = tk.Frame(info_card, bg=THEME["card"])
         top_r.pack(fill="x")
         tk.Label(
@@ -2136,7 +2783,7 @@ class IsilApp:
             text=f"Bölüm {chapter}  •  {solved_cnt}/{PUZZLES_PER_CHAPTER} Bulmaca",
             bg=THEME["card"],
             fg=THEME["ink"],
-            font=(FONT_FAMILY, 12, "bold"),
+            font=(FONT_FAMILY, 11, "bold"),
             anchor="w",
         ).pack(side="left")
         tk.Label(
@@ -2149,99 +2796,99 @@ class IsilApp:
         ).pack(side="right")
 
         meta_r = tk.Frame(info_card, bg=THEME["card"])
-        meta_r.pack(fill="x", pady=(6, 0))
+        meta_r.pack(fill="x", pady=(5, 0))
         self._pill(meta_r, f"Zorluk: {tier_label}", fg=tier_color, bg=THEME["bg"])
         self._pill(meta_r, f"{min_l}–{max_l} harf", fg=THEME["ink"], bg=THEME["bg"])
-        self._pill(meta_r, f"Ödül: +3 ipucu", fg=THEME["teal"], bg=THEME["bg"])
+        self._pill(meta_r, "Ödül: +3 ipucu", fg=THEME["teal"], bg=THEME["bg"])
 
-        # Bölüm ilerleme çubuğu
-        bar_bg = tk.Canvas(info_card, height=8, bg=THEME["card"], highlightthickness=0)
-        bar_bg.pack(fill="x", pady=(8, 0))
-
-        def _draw_ch_bar(_e=None) -> None:
-            bar_bg.delete("all")
-            bw = max(bar_bg.winfo_width(), 40)
-            draw_rounded_rect(bar_bg, 0, 1, bw, 7, r=3, fill="#2e3b63", outline="")
-            if solved_cnt > 0:
-                fw = max(10, bw * (solved_cnt / PUZZLES_PER_CHAPTER))
-                draw_rounded_rect(bar_bg, 0, 1, fw, 7, r=3, fill=topic["accent"], outline="")
-
-        bar_bg.bind("<Configure>", _draw_ch_bar)
-
-        # 10 Bulmaca Izgarası (2 satır × 5 sütun)
-        grid = tk.Frame(self.container, bg=THEME["bg"])
-        grid.pack(fill="x", pady=(4, 10))
-        for col in range(5):
-            grid.columnconfigure(col, weight=1, uniform="wpcol")
-
+        # 10 Bulmaca + Bölüm Kapısı Yol Haritası
+        word_milestones = {
+            0: f"✨ Bölüm {chapter} Başlangıcı",
+            5: "⚡ Yarı Yol",
+            9: "🔥 Bölüm Finali",
+        }
+        nodes: list[dict] = []
         next_unsolved_slot: Optional[int] = None
         for slot in range(PUZZLES_PER_CHAPTER):
             rec = ts["solved"].get(f"{chapter}-{slot}")
             is_open = self.state.is_puzzle_unlocked(topic_id, chapter, slot)
             w_len = topic["by_word"][words[slot]]["len"]
 
-            if is_open and rec is None and next_unsolved_slot is None:
-                next_unsolved_slot = slot
-
             if rec:
-                sub = "★" * int(rec["s"])
-                sub_col = THEME["lit"]
-                title_txt = str(slot + 1)
-                outline = None
+                status = "done"
+                stars = int(rec["s"])
+                sub = ""
+                tag = f"{w_len} harf"
             elif is_open:
+                if next_unsolved_slot is None:
+                    next_unsolved_slot = slot
+                    status = "current"
+                    tag = "◀ Sıradaki" if (slot % 4 == 2) else "Sıradaki ▶"
+                else:
+                    status = "unlocked"
+                    tag = ""
+                stars = 0
                 sub = f"{w_len} harf"
-                sub_col = topic["accent"]
-                title_txt = str(slot + 1)
-                outline = topic["accent"] if slot == next_unsolved_slot else None
             else:
+                status = "locked"
+                stars = 0
                 sub = "Kilitli"
-                sub_col = "#495378"
-                title_txt = f"🔒 {slot + 1}"
-                outline = None
+                tag = ""
 
-            btn = RoundedButton(
-                grid,
-                title_txt,
-                command=(lambda s=slot: self.play_word_puzzle(topic_id, chapter, s)),
-                subtitle=sub,
-                disabled=not is_open,
-                height=72,
-                radius=14,
-                font_size=13,
-                sub_fg_override=sub_col,
-                outline_override=outline,
+            nodes.append(
+                {
+                    "label": str(slot + 1),
+                    "status": status,
+                    "stars": stars,
+                    "sub": sub,
+                    "tag": tag,
+                    "milestone": word_milestones.get(slot),
+                    "on_click": (lambda s=slot: self.play_word_puzzle(topic_id, chapter, s)),
+                }
             )
-            btn.grid(row=slot // 5, column=slot % 5, sticky="nsew", padx=4, pady=5)
 
-        tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
+        # Sonraki Bölüm Kapısı (10/10 sonrası açılır)
+        ch_done = solved_cnt >= PUZZLES_PER_CHAPTER
+        nodes.append(
+            {
+                "label": "🏆",
+                "status": "gate_open" if ch_done else "gate_locked",
+                "stars": 0,
+                "sub": f"Bölüm {chapter + 1}'e Geç →" if ch_done else f"Bölüm {chapter + 1} Kapısı",
+                "tag": "AÇILDI!" if ch_done else "",
+                "milestone": f"🏆 Bölüm {chapter} Ödülü (+3 İpucu)",
+                "on_click": (lambda: self.show_word_chapter(topic_id, chapter + 1)),
+            }
+        )
 
-        # Hızlı devam et veya sonraki bölüme geç butonu
+        road = RoadmapView(
+            self.container,
+            nodes,
+            accent=topic["accent"],
+            transition=transition,
+            on_arrive=lambda: self._beep(880, 0.09),
+            seed_key=f"word-{topic_id}-{chapter}",
+        )
+        road.pack(fill="both", expand=True, pady=(0, 8))
+
         if next_unsolved_slot is not None:
             RoundedButton(
                 self.container,
                 f"Bulmaca {next_unsolved_slot + 1}'i Oyna",
                 command=(lambda s=next_unsolved_slot: self.play_word_puzzle(topic_id, chapter, s)),
                 primary=True,
-                height=54,
+                height=52,
                 font_size=14,
-            ).pack(fill="x", pady=(0, 8))
+            ).pack(fill="x")
         elif unlocked > chapter:
             RoundedButton(
                 self.container,
-                f"Bölüm {chapter + 1}'e Geç →",
+                f"Bölüm {chapter + 1} Yoluna Geç →",
                 command=(lambda: self.show_word_chapter(topic_id, chapter + 1)),
                 primary=True,
-                height=54,
+                height=52,
                 font_size=14,
-            ).pack(fill="x", pady=(0, 8))
-
-        tk.Label(
-            self.container,
-            text="Her 10 bulmaca tamamlandığında yeni bölüm otomatik açılır.",
-            bg=THEME["bg"],
-            fg=THEME["mut"],
-            font=(FONT_FAMILY, 9),
-        ).pack()
+            ).pack(fill="x")
 
     # -- Ekran W3: Kelime Bulmacası Oynanışı --
     def play_word_puzzle(self, topic_id: str, chapter: int, slot: int) -> None:
@@ -2612,44 +3259,58 @@ class IsilApp:
                 next_ch = res["next_chapter"]
                 RoundedButton(
                     self.container,
-                    f"Bölüm {next_ch}'e Geç →",
-                    command=(lambda: self.play_word_puzzle(tid, next_ch, 0)),
+                    f"Yolda İlerle → (Bölüm {next_ch} Kapısı 🏆)",
+                    command=(lambda: self.show_word_chapter(tid, ch, transition=(slot, PUZZLES_PER_CHAPTER))),
                     primary=True,
                     height=54,
-                    font_size=14,
-                ).pack(fill="x", pady=(0, 10))
+                    font_size=13,
+                ).pack(fill="x", pady=(0, 8))
+                RoundedButton(
+                    self.container,
+                    f"Bölüm {next_ch} Yoluna Geç →",
+                    command=(lambda: self.show_word_chapter(tid, next_ch)),
+                    height=48,
+                    font_size=12,
+                ).pack(fill="x", pady=(0, 8))
             elif slot < PUZZLES_PER_CHAPTER - 1:
                 RoundedButton(
                     self.container,
-                    f"Sonraki Bulmaca ({slot + 2}/10)",
-                    command=(lambda: self.play_word_puzzle(tid, ch, slot + 1)),
+                    f"Yolda İlerle → ({slot + 2}/10)",
+                    command=(lambda: self.show_word_chapter(tid, ch, transition=(slot, slot + 1))),
                     primary=True,
                     height=54,
                     font_size=14,
-                ).pack(fill="x", pady=(0, 10))
+                ).pack(fill="x", pady=(0, 8))
+                RoundedButton(
+                    self.container,
+                    f"Hemen Oyna ({slot + 2}/10)",
+                    command=(lambda: self.play_word_puzzle(tid, ch, slot + 1)),
+                    height=48,
+                    font_size=12,
+                ).pack(fill="x", pady=(0, 8))
             else:
                 RoundedButton(
                     self.container,
-                    f"Bölüm {ch + 1}'e Geç →",
+                    f"Bölüm {ch + 1} Yoluna Geç →",
                     command=(lambda: self.show_word_chapter(tid, ch + 1)),
                     primary=True,
                     height=54,
                     font_size=14,
-                ).pack(fill="x", pady=(0, 10))
+                ).pack(fill="x", pady=(0, 8))
 
         RoundedButton(
             self.container,
             "Tekrar oyna",
             command=(lambda: self.play_word_puzzle(tid, ch, slot)),
             primary=not won,
-            height=50,
-        ).pack(fill="x", pady=(0, 10))
+            height=48,
+        ).pack(fill="x", pady=(0, 8))
 
         RoundedButton(
             self.container,
-            f"Bölüm {ch} Listesi",
+            f"Bölüm {ch} Yol Haritası",
             command=(lambda: self.show_word_chapter(tid, ch)),
-            height=48,
+            height=46,
         ).pack(fill="x")
 
     # -- Ekran W4: Kelime İstatistikleri --

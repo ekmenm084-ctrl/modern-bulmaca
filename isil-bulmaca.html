@@ -80,6 +80,27 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .kbox{background:var(--card);border:1px solid #ffffff14;border-radius:14px;padding:12px}
 .kbox strong{display:block;font-size:21px;line-height:1.2}.kbox small{color:var(--mut);font-size:12px}
 .slide{animation:slideIn .3s ease}@keyframes slideIn{from{opacity:0;transform:translateX(14px)}}
+
+/* ---- Kıvrımlı Yol Haritası (Tüm Kategoriler) ---- */
+.road-box{position:relative;flex:1;min-height:300px;overflow-y:auto;overflow-x:hidden;border-radius:18px;background:radial-gradient(100% 45% at 50% 10%,#1b2852,#111a33 75%);border:1px solid #ffffff12;padding:6px 0}
+.road-inner{position:relative;width:100%}
+.road-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.road-ms{position:absolute;left:50%;transform:translate(-50%,-50%);background:#192547;border:1px solid #2f3f70;color:var(--mut);font-size:11.5px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap;z-index:2;pointer-events:none}
+.rnode-wrap{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+.rnode{width:54px;height:54px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:17px;font-weight:800;border:3px solid #26335e;background:#17203e;color:#59648a;box-shadow:0 5px 0 #0d1429;position:relative;transition:transform .12s,box-shadow .2s}
+.rnode.done{background:#22305c;border-color:var(--a,var(--lit));color:var(--ink);box-shadow:0 5px 0 #141d3a,0 0 18px #ffc85733}
+.rnode.cur,.rnode.gate-open{width:60px;height:60px;background:linear-gradient(#ffe09a,var(--lit));border-color:#fff;color:#18233f;box-shadow:0 5px 0 #b9852a,0 0 24px #ffc85777;animation:nodePulse 1.8s infinite}
+.rnode.unlocked{background:var(--card);border-color:var(--a,var(--lit));color:var(--ink);box-shadow:0 5px 0 var(--edge)}
+.rnode.locked,.rnode.gate-locked{opacity:1;background:#161f3d;border-color:#26335e;color:#59648a;cursor:not-allowed}
+.rnode.locked small,.rnode.gate-locked small{font-size:10px;line-height:1;margin:0;color:#59648a}
+.rnode.ripple::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--lit);animation:rip .55s ease-out forwards}
+@keyframes nodePulse{0%,100%{box-shadow:0 5px 0 #b9852a,0 0 0 0 #ffc85766}50%{box-shadow:0 5px 0 #b9852a,0 0 0 10px #ffc85700}}
+@keyframes rip{from{transform:scale(.85);opacity:1}to{transform:scale(1.65);opacity:0}}
+.rsub{margin-top:4px;font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap;text-shadow:0 1px 4px #000}
+.rsub.stars-sub{color:var(--lit);font-size:13px;letter-spacing:1px}
+.rsub.acc-sub{color:var(--a,var(--lit))}
+.rtag{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--lit);white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
+.rtag.right{left:calc(100% + 10px)}.rtag.left{right:calc(100% + 10px)}
 </style>
 </head><body><main id="app"></main>
 <script>
@@ -236,7 +257,154 @@ function cats(){view(head("Kategoriler","menu()")+CATS.map((x,c)=>{
   return`<button class="left" style="--p:${count(c)/.3}%" ${catOpen(c)?"":"disabled"} onclick="levels(${c})">${x[0]} (${count(c)}/30)<small>${catOpen(c)?x[1]:"Önceki kategoride "+NEED+" bölüm bitir"}</small></button>`;
 }).join(""))}
 
-function levels(c){if(c===5)return wordTopics();view(head(CATS[c][0],"cats()")+`<div class="lv">${Array.from({length:30},(_,i)=>{const r=S.lv[c+"-"+i];return`<button ${i===0||S.lv[c+"-"+(i-1)]?"":"disabled"} onclick="play(${c},${i})">${i+1}<small>${r?"★".repeat(r.s):""}</small></button>`}).join("")}</div>`)}
+const CAT_ACCENTS=["#ffc857","#5fd9c2","#ff8fa3","#b9a1ff","#7cc4ff","#5fd9c2"];
+const ROAD_WAVE=[0.26,0.50,0.74,0.50];
+
+function cubicPt(p0,p1,p2,p3,t){
+  const u=1-t;
+  return[
+    u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],
+    u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]
+  ];
+}
+
+function buildRoadmapHTML(nodes,accent,seedKey,trans){
+  const W=380;let y=54;const pos=[];
+  nodes.forEach((nd,idx)=>{
+    if(nd.milestone)y+=idx>0?32:18;
+    const isGate=nd.status==="gate-open"||nd.status==="gate-locked";
+    const x=isGate?W*0.50:W*ROAD_WAVE[idx%ROAD_WAVE.length];
+    pos.push([x,y]);
+    y+=92;
+  });
+  const H=Math.max(y+26,320);
+
+  // Arka plan yıldızları
+  const h0=hashStr(seedKey);let starsSvg="";
+  const sc=Math.max(12,Math.floor(H/46));
+  for(let k=0;k<sc;k++){
+    const sx=((h0+k*9781)%(W-24))+12,sy=((Math.floor(h0/7)+k*4999)%(H-24))+12,sr=k%3?1.2:2;
+    starsSvg+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${k%2?"#263561":"#31447a"}"/>`;
+  }
+
+  // Kıvrımlı SVG yol segmentleri
+  let segsSvg="",transSeg=null;
+  for(let idx=0;idx<pos.length-1;idx++){
+    const a=pos[idx],b=pos[idx+1],dy=b[1]-a[1];
+    const c1=[a[0],a[1]+dy*0.54],c2=[b[0],b[1]-dy*0.54];
+    const d=`M ${a[0]} ${a[1]} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${b[0]} ${b[1]}`;
+    segsSvg+=`<path d="${d}" fill="none" stroke="#192547" stroke-width="14" stroke-linecap="round"/>`;
+    segsSvg+=`<path d="${d}" fill="none" stroke="#293968" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/>`;
+    const isTrans=trans&&trans[0]===idx&&trans[1]===idx+1;
+    const lit=nodes[idx].status==="done"&&nodes[idx+1].status!=="locked"&&nodes[idx+1].status!=="gate-locked";
+    if(isTrans){
+      transSeg={a,c1,c2,b,d,toIdx:idx+1};
+      segsSvg+=`<path id="road-trans-glow" d="${d}" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="12" stroke-linecap="round"/>`;
+      segsSvg+=`<path id="road-trans-line" d="${d}" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>`;
+    }else if(lit){
+      segsSvg+=`<path d="${d}" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="11" stroke-linecap="round"/>`;
+      segsSvg+=`<path d="${d}" fill="none" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>`;
+    }
+  }
+  if(transSeg){
+    segsSvg+=`<g id="road-orb"><circle cx="${transSeg.a[0]}" cy="${transSeg.a[1]}" r="14" fill="${accent}" fill-opacity="0.35"/><circle cx="${transSeg.a[0]}" cy="${transSeg.a[1]}" r="8" fill="#ffc857" stroke="#fff" stroke-width="2"/></g>`;
+  }
+
+  let msHtml="",nodesHtml="";
+  nodes.forEach((nd,idx)=>{
+    const[x,ny]=pos[idx],lp=(x/W)*100;
+    if(nd.milestone){
+      msHtml+=`<div class="road-ms" style="top:${ny-46}px">${nd.milestone}</div>`;
+    }
+    const disabled=nd.status==="locked"||nd.status==="gate-locked";
+    const inner=disabled?`<div>🔒<small>${nd.label}</small></div>`:nd.label;
+    const subHtml=nd.status==="done"&&nd.stars>0
+      ?`<div class="rsub stars-sub">${"★".repeat(nd.stars)}${"☆".repeat(3-nd.stars)}</div>`
+      :nd.sub?`<div class="rsub ${disabled?"":"acc-sub"}" style="--a:${accent}">${nd.sub}</div>`:"";
+    const tagSide=x>W*0.58?"left":"right";
+    const tagHtml=nd.tag?`<span class="rtag ${tagSide}">${nd.tag}</span>`:"";
+    nodesHtml+=`<div class="rnode-wrap" id="rnode-${idx}" style="left:${lp}%;top:${ny}px"><button class="rnode ${nd.status}" style="--a:${accent}" ${disabled?"disabled":""} onclick="${nd.onclick}">${inner}${tagHtml}</button>${subHtml}</div>`;
+  });
+
+  const html=`<div class="road-box" id="road-box"><div class="road-inner" style="height:${H}px"><svg class="road-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${starsSvg}${segsSvg}</svg>${msHtml}${nodesHtml}</div></div>`;
+  return{html,transSeg,pos};
+}
+
+function initRoadmapAnim(nodes,transSeg,trans){
+  const myTok=token;
+  let focusIdx=trans?trans[1]:nodes.findIndex(n=>n.status==="cur"||n.status==="gate-open");
+  if(focusIdx<0)focusIdx=nodes.length-1;
+  const focusEl=document.getElementById("rnode-"+focusIdx);
+  if(focusEl&&typeof focusEl.scrollIntoView==="function"){
+    try{focusEl.scrollIntoView({behavior:"auto",block:"center"})}catch(e){}
+  }
+  if(!transSeg)return;
+  const line=document.getElementById("road-trans-line"),glow=document.getElementById("road-trans-glow"),orb=document.getElementById("road-orb");
+  if(!line||!orb||typeof requestAnimationFrame!=="function")return;
+  const len=typeof line.getTotalLength==="function"?line.getTotalLength():180;
+  [line,glow].forEach(p=>{if(p){p.style.strokeDasharray=len;p.style.strokeDashoffset=len}});
+  const start=Date.now(),dur=680;
+  function step(){
+    if(myTok!==token)return;
+    const raw=Math.min(1,(Date.now()-start)/dur),eased=1-Math.pow(1-raw,3);
+    const off=len*(1-eased);
+    if(line)line.style.strokeDashoffset=off;
+    if(glow)glow.style.strokeDashoffset=off;
+    const[ox,oy]=cubicPt(transSeg.a,transSeg.c1,transSeg.c2,transSeg.b,eased);
+    orb.querySelectorAll("circle").forEach(c=>{c.setAttribute("cx",ox);c.setAttribute("cy",oy)});
+    if(raw<1){requestAnimationFrame(step)}else{
+      orb.remove();
+      const destBtn=document.querySelector(`#rnode-${transSeg.toIdx} .rnode`);
+      if(destBtn)destBtn.classList.add("ripple");
+      beep(880,.09);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+function levels(c,transFrom=null,transTo=null){
+  if(c===5)return wordTopics();
+  const accent=CAT_ACCENTS[c],doneCnt=count(c);
+  const catStars=Object.entries(S.lv).filter(([k])=>k.startsWith(c+"-")).reduce((a,[,x])=>a+x.s,0);
+  const ms={0:"🌱 Kolay • 3×3 Tahta",8:"✨ Orta • 4×4 Tahta",19:"🔥 Zor & Usta • 5×5 Tahta"};
+  const nodes=[];let nextLv=-1;
+  for(let i=0;i<30;i++){
+    const r=S.lv[c+"-"+i],open=i===0||!!S.lv[c+"-"+(i-1)],timed=i%5===4;
+    const sz=i<8?"3×3":i<19?"4×4":"5×5";
+    let status="locked",stars=0,sub=timed?"⏱ Süreli":"Kilitli",tag="";
+    if(r){status="done";stars=r.s;sub="";tag=timed?"⏱":""}
+    else if(open){
+      if(nextLv<0){nextLv=i;status="cur";tag=i%4===2?"◀ Sıradaki":"Sıradaki ▶"}
+      else{status="unlocked"}
+      sub=timed?`${sz} ⏱`:sz;
+    }
+    nodes.push({label:String(i+1),status,stars,sub,tag,milestone:ms[i]||"",onclick:`play(${c},${i})`});
+  }
+  const allDone=doneCnt>=30,nextCatOpen=c<4&&catOpen(c+1);
+  nodes.push({
+    label:"🏆",
+    status:allDone?"gate-open":"gate-locked",
+    stars:0,
+    sub:allDone&&nextCatOpen?`${CATS[c+1][0]} Yoluna Geç →`:allDone?"Kategori Tamamlandı!":"30. Bölüm Finali",
+    tag:allDone?"FİNAL":"",
+    milestone:"🏆 Kategori Finali",
+    onclick:allDone&&nextCatOpen?`levels(${c+1})`:"cats()"
+  });
+
+  const trans=transFrom!==null&&transTo!==null?[transFrom,transTo]:null;
+  const road=buildRoadmapHTML(nodes,accent,`grid-${c}`,trans);
+  const cta=nextLv>=0
+    ?`<button class="pri" onclick="play(${c},${nextLv})">Bölüm ${nextLv+1}'i Oyna</button>`
+    :nextCatOpen?`<button class="pri" onclick="levels(${c+1})">${CATS[c+1][0]} Yoluna Geç →</button>`:"";
+
+  view(
+    head(CATS[c][0],"cats()")+
+    `<div class="item chcard" style="--a:${accent}"><div class="chtop"><span>Yol Haritası • ${doneCnt}/30 Bölüm</span><span style="color:var(--lit)">★ ${catStars}/90</span></div><p style="font-size:12.5px">${CATS[c][1]}</p></div>`+
+    road.html+
+    cta
+  );
+  initRoadmapAnim(nodes,road.transSeg,trans);
+}
 </script>
 <script>
 /* Kare bulmaca oynanışı (mevcut sistem korundu) */
@@ -270,8 +438,8 @@ function end(won){G.over=1;clearInterval(timer);daily();const my=token,snap={...
 if(won){s=G.moves<=G.par?3:G.moves<=G.par+2?2:1;S.win++;S.best=Math.max(S.best,S.win);p=s*100+(G.limit-G.moves)*10+(G.time?G.left*5:0)+Math.min(S.win,10)*20;const key=G.c+"-"+G.i,o=S.lv[key]||{s:0,p:0};S.lv[key]={s:Math.max(o.s,s),p:Math.max(o.p,p)};S.day.w++;S.day.s+=s;if(!G.used)S.day.c++;msg=rewards();[523,659,784,1047].forEach((f,j)=>beep(f,.2,j*.09))}else{S.win=0;beep(160,.35)}
 save();setTimeout(()=>{if(my===token)result(snap,won,s,p,msg)},600)}
 
-function result(g,won,s,p,msg){const{c,i,moves,left,time}=g,next=i<29?`play(${c},${i+1})`:c<4&&catOpen(c+1)?`play(${c+1},0)`:"cats()";
-view(`<h2 class="push">${won?"Bölüm tamam":time&&left<=0?"Süre doldu":"Hamle bitti"}</h2>${won?`<div class="stars">${[0,1,2].map(j=>`<span style="animation-delay:${j*.18}s">${j<s?"★":"☆"}</span>`).join("")}</div><p>${moves} hamle, ${p} puan<br>Kazanma serisi: ${S.win}</p>${msg.map(m=>`<div class="item done">${m}</div>`).join("")}<button class="pri push" onclick="${next}">Sonraki bölüm</button>`:`<p>Kenar ve köşelerden başlayıp kalan deseni oku.</p><span class="push"></span>`}<button class="${won?"":"pri"}" onclick="play(${c},${i})">Tekrar oyna</button><button onclick="levels(${c})">Bölümler</button>`)}
+function result(g,won,s,p,msg){const{c,i,moves,left,time}=g,nextIdx=i<29?i+1:30;
+view(`<h2 class="push" style="text-align:center">${won?"Bölüm tamam":time&&left<=0?"Süre doldu":"Hamle bitti"}</h2>${won?`<div class="stars">${[0,1,2].map(j=>`<span style="animation-delay:${j*.18}s">${j<s?"★":"☆"}</span>`).join("")}</div><p style="text-align:center">${moves} hamle, ${p} puan<br>Kazanma serisi: ${S.win}</p>${msg.map(m=>`<div class="item done">${m}</div>`).join("")}<button class="pri push" onclick="levels(${c},${i},${nextIdx})">${i<29?`Yolda İlerle → (Bölüm ${i+2})`:"Yolda Finali Gör 🏆"}</button>${i<29?`<button onclick="play(${c},${i+1})">Hemen Oyna (Bölüm ${i+2})</button>`:""}`:`<p style="text-align:center">Kenar ve köşelerden başlayıp kalan deseni oku.</p><span class="push"></span>`}<button class="${won?"":"pri"}" onclick="play(${c},${i})">Tekrar oyna</button><button onclick="levels(${c})">Yol Haritası</button>`)}
 
 function tasks(){daily();rewards();save();view(head("Görevler","menu()")+QUESTS.map((q,j)=>`<div class="item ${S.day.got[j]?"done":""}">${q[0]}<p>${Math.min(S.day[q[1]],q[2])}/${q[2]}, ödül ${q[3]} ipucu</p></div>`).join("")+`<h2>Başarımlar</h2>`+ACH.map((a,j)=>`<div class="item ${S.ach[j]?"done":""}">${a[0]} ${S.ach[j]?"✓":""}<p>${a[1]}</p></div>`).join(""))}
 </script>
@@ -294,7 +462,7 @@ function wordTopics(){
   );
 }
 
-function wordChapter(tid,ch){
+function wordChapter(tid,ch,transFrom=null,transTo=null){
   ensureWordSchema();
   const topic=WORD_TOPICS_BY_ID[tid],ts=S.word.topics[tid],unlocked=ts.unlocked;
   ch=Math.max(1,Math.min(unlocked,ch||unlocked));
@@ -311,31 +479,49 @@ function wordChapter(tid,ch){
   }
   tabs+=`<button class="tab" disabled title="Önce Bölüm ${unlocked} tamamlanmalı">🔒 Bölüm ${unlocked+1}</button>`;
 
-  let nextSlot=-1;
-  const slots=words.map((w,slot)=>{
+  const wms={0:`✨ Bölüm ${ch} Başlangıcı`,5:"⚡ Yarı Yol",9:"🔥 Bölüm Finali"};
+  const nodes=[];let nextSlot=-1;
+  words.forEach((w,slot)=>{
     const rec=ts.solved[`${ch}-${slot}`],open=puzzleOpen(tid,ch,slot),len=topic.byWord[w].len;
-    if(open&&!rec&&nextSlot<0)nextSlot=slot;
-    const isNext=slot===nextSlot;
-    const sub=rec?"★".repeat(rec.s):open?`${len} harf`:"Kilitli";
-    const subCol=rec?"var(--lit)":open?topic.accent:"var(--mut)";
-    return`<button class="wslot ${isNext?"next":""}" style="--a:${topic.accent}" ${open?"":"disabled"} onclick="playWordPuzzle('${tid}',${ch},${slot})"><strong>${open?slot+1:"🔒"}</strong><small style="color:${subCol}">${sub}</small></button>`;
-  }).join("");
+    let status="locked",stars=0,sub="Kilitli",tag="";
+    if(rec){status="done";stars=rec.s;sub="";tag=`${len} harf`}
+    else if(open){
+      if(nextSlot<0){nextSlot=slot;status="cur";tag=slot%4===2?"◀ Sıradaki":"Sıradaki ▶"}
+      else{status="unlocked"}
+      sub=`${len} harf`;
+    }
+    nodes.push({label:String(slot+1),status,stars,sub,tag,milestone:wms[slot]||"",onclick:`playWordPuzzle('${tid}',${ch},${slot})`});
+  });
+
+  const chDone=solvedCnt>=PUZZLES_PER_CH;
+  nodes.push({
+    label:"🏆",
+    status:chDone?"gate-open":"gate-locked",
+    stars:0,
+    sub:chDone?`Bölüm ${ch+1}'e Geç →`:`Bölüm ${ch+1} Kapısı`,
+    tag:chDone?"AÇILDI!":"",
+    milestone:`🏆 Bölüm ${ch} Ödülü (+3 İpucu)`,
+    onclick:`wordChapter('${tid}',${ch+1})`
+  });
+
+  const trans=transFrom!==null&&transTo!==null?[transFrom,transTo]:null;
+  const road=buildRoadmapHTML(nodes,topic.accent,`word-${tid}-${ch}`,trans);
 
   const cta=nextSlot>=0
-    ?`<button class="pri push" onclick="playWordPuzzle('${tid}',${ch},${nextSlot})">Bulmaca ${nextSlot+1}'i Oyna</button>`
+    ?`<button class="pri" onclick="playWordPuzzle('${tid}',${ch},${nextSlot})">Bulmaca ${nextSlot+1}'i Oyna</button>`
     :unlocked>ch
-      ?`<button class="pri push" onclick="wordChapter('${tid}',${ch+1})">Bölüm ${ch+1}'e Geç →</button>`
+      ?`<button class="pri" onclick="wordChapter('${tid}',${ch+1})">Bölüm ${ch+1} Yoluna Geç →</button>`
       :"";
 
   view(
     head(`${topic.icon} ${topic.name}`,"wordTopics()",`<button class="smbtn" onclick="wordStats()">İstatistik</button>`)+
     `<div class="tabs">${tabs}</div>`+
-    `<div class="item chcard" style="--a:${topic.accent}"><div class="chtop"><span>Bölüm ${ch} • ${solvedCnt}/10 Bulmaca</span><span style="color:var(--lit)">★ ${starsCnt}/30</span></div><div class="pills"><span class="pill" style="color:${tierColor}">Zorluk: ${tierLabel}</span><span class="pill">${minL}–${maxL} harf</span><span class="pill" style="color:var(--c)">Ödül: +3 ipucu</span></div><div class="bar"><i style="width:${solvedCnt*10}%"></i></div></div>`+
-    `<div class="wgrid">${slots}</div>`+
-    cta+
-    `<p style="font-size:12.5px;text-align:center">Her 10 bulmaca tamamlandığında yeni bölüm otomatik açılır.</p>`,
+    `<div class="item chcard" style="--a:${topic.accent}"><div class="chtop"><span>Bölüm ${ch} • ${solvedCnt}/10 Bulmaca</span><span style="color:var(--lit)">★ ${starsCnt}/30</span></div><div class="pills"><span class="pill" style="color:${tierColor}">Zorluk: ${tierLabel}</span><span class="pill">${minL}–${maxL} harf</span><span class="pill" style="color:var(--c)">Ödül: +3 ipucu</span></div></div>`+
+    road.html+
+    cta,
     "slide"
   );
+  initRoadmapAnim(nodes,road.transSeg,trans);
 }
 
 function canWordHint(){return S.hint>0||(S.word.stats.points||0)>=HINT_COST}
@@ -457,10 +643,10 @@ function wordResult(g,won,info){
   const topic=WORD_TOPICS_BY_ID[g.tid];
   const heading=won&&info.chDone?`🏆 Bölüm ${g.ch} Tamamlandı!`:won?"Bulmaca Tamam!":"Hakların Bitti";
   const nextAction=info.chDone
-    ?`<button class="pri push" onclick="playWordPuzzle('${g.tid}',${info.nextCh},0)">Bölüm ${info.nextCh}'e Geç →</button>`
+    ?`<button class="pri push" onclick="wordChapter('${g.tid}',${g.ch},${g.slot},${PUZZLES_PER_CH})">Yolda İlerle → (Bölüm ${info.nextCh} Kapısı 🏆)</button><button onclick="wordChapter('${g.tid}',${info.nextCh})">Bölüm ${info.nextCh} Yoluna Geç →</button>`
     :g.slot<PUZZLES_PER_CH-1
-      ?`<button class="pri push" onclick="playWordPuzzle('${g.tid}',${g.ch},${g.slot+1})">Sonraki Bulmaca (${g.slot+2}/10)</button>`
-      :`<button class="pri push" onclick="wordChapter('${g.tid}',${g.ch+1})">Bölüm ${g.ch+1}'e Geç →</button>`;
+      ?`<button class="pri push" onclick="wordChapter('${g.tid}',${g.ch},${g.slot},${g.slot+1})">Yolda İlerle → (${g.slot+2}/10)</button><button onclick="playWordPuzzle('${g.tid}',${g.ch},${g.slot+1})">Hemen Oyna (${g.slot+2}/10)</button>`
+      :`<button class="pri push" onclick="wordChapter('${g.tid}',${g.ch+1})">Bölüm ${g.ch+1} Yoluna Geç →</button>`;
 
   const chRewardHtml=info.chDone
     ?`<div class="item celebrate"><h3>✨ ${topic.name} — Bölüm ${g.ch} Ödülü!</h3><p>Bölüm yıldızı: ★ ${chStars(g.tid,g.ch)}/30<br>+${info.chBonusHints} İpucu • +${info.chBonusPts} Bonus Puan<br>🔓 Bölüm ${info.nextCh} kilidi açıldı!</p></div>`
@@ -478,7 +664,7 @@ function wordResult(g,won,info){
       :`<p style="text-align:center">İpucu cümlesini dikkatle tekrar oku ve yeniden dene.<br>(Yanlış denemede kelime serisi sıfırlanır.)</p><span class="push"></span>`
     )+
     `<button class="${won?"":"pri"}" onclick="playWordPuzzle('${g.tid}',${g.ch},${g.slot})">Tekrar oyna</button>`+
-    `<button onclick="wordChapter('${g.tid}',${g.ch})">Bölüm ${g.ch} Listesi</button>`
+    `<button onclick="wordChapter('${g.tid}',${g.ch})">Bölüm ${g.ch} Yol Haritası</button>`
   );
 }
 

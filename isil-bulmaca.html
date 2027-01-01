@@ -107,12 +107,32 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .ans b.locked{color:var(--lit);border-color:var(--lit)!important}
 .ans b.active{border-color:#fff!important}
 .ans b.badslot{color:#ff8fa3;border-color:#c2536b!important;animation:bad .3s}
+
+/* ---- Çapraz Bulmaca (Crossword) ---- */
+.cw-bar{display:flex;flex-direction:column;gap:5px;border-left:4px solid var(--a,var(--c))}
+.cw-bar-top{display:flex;align-items:center;gap:6px}
+.cw-bar-top b{flex:1;font-size:13px;color:var(--a,var(--c))}
+.cw-mini{flex:0 0 auto;padding:5px 9px;font-size:12px;border-radius:9px;box-shadow:0 2px 0 var(--edge)}
+.cw-clue{font-size:13.5px;color:var(--ink);line-height:1.4}
+.cw-board-wrap{display:grid;place-items:center;flex:1;min-height:180px;width:100%}
+.cw-grid{display:grid;gap:3px;width:100%;max-width:390px;margin:auto}
+.cw-void{aspect-ratio:1}
+.cw-cell{aspect-ratio:1;position:relative;border-radius:6px;background:var(--card);border:1.5px solid #324375;color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:clamp(11px,3.6vw,17px);padding:0;box-shadow:none;cursor:pointer;transition:background .14s,border-color .14s}
+.cw-cell:active{transform:scale(.93);box-shadow:none}
+.cw-cell.act{background:#28396b;border-color:var(--a,var(--c))}
+.cw-cell.sol{background:#1c4a48;border-color:var(--c);color:#a2f0e0}
+.cw-cell.cur{background:#334780;border:2.5px solid var(--lit)!important;z-index:2}
+.cw-cell.lck{color:var(--lit)}
+.cw-cell.bad{background:#592234;border-color:#c2536b!important;color:#ff8fa3;animation:bad .3s}
+.cw-num{position:absolute;top:1px;left:3px;font-size:clamp(7px,2vw,10px);font-weight:700;color:var(--mut);line-height:1;pointer-events:none}
+.cw-cell.act .cw-num{color:var(--lit)}
+.cw-clue-item{cursor:pointer;text-align:left;width:100%;display:block;padding:10px 12px;margin-bottom:6px}
 </style>
 </head><body><main id="app"></main>
 <script>
 const CATS=[
   ["Artı","Dokunduğun kare ve 4 komşusu değişir",2],
-  ["Çapraz","Kare ve çapraz komşuları değişir",2],
+  ["Çapraz","Yatay ve dikey kesişen kelimelerle çengel bulmaca",0],
   ["Hat","Tüm satır ve sütun değişir",2],
   ["Üç renk","Artı şekli; sönük, sarı, yeşil sırayla döner",3],
   ["Karma","Her karenin işareti kendi etkisini gösterir",2],
@@ -146,6 +166,12 @@ function validateWordBank(raw){
 }
 const WORD_TOPICS=validateWordBank(RAW_WORD_BANK);
 const WORD_TOPICS_BY_ID=Object.fromEntries(WORD_TOPICS.map(t=>[t.id,t]));
+const CROSS_TOPICS=(()=>{
+  const all=[];WORD_TOPICS.forEach(t=>all.push(...t.words));
+  const karma={id:"karma",name:"Karma Çapraz",icon:"✚",accent:"#5fd9c2",desc:"Tüm 8 konudan karışık kesişen çapraz bulmacalar",words:all,byWord:Object.fromEntries(all.map(x=>[x.w,x]))};
+  return[karma,...WORD_TOPICS];
+})();
+const CROSS_TOPICS_BY_ID=Object.fromEntries(CROSS_TOPICS.map(t=>[t.id,t]));
 </script>
 <script>
 const KEY="isil-v1",NEED=8,app=document.getElementById("app");
@@ -175,7 +201,25 @@ function ensureWordSchema(){
     if(typeof st[k]!=="number")st[k]=0;
   }
 }
+function defaultCrossTopicState(){return{unlocked:1,completed:0,solved:{},rewarded:{},used:[],score:0,stars:0}}
+function ensureCrossSchema(){
+  if(!S.cross||typeof S.cross!=="object")S.cross={topics:{},stats:{}};
+  if(!S.cross.topics||typeof S.cross.topics!=="object")S.cross.topics={};
+  for(const t of CROSS_TOPICS){
+    const ts=S.cross.topics[t.id]||(S.cross.topics[t.id]=defaultCrossTopicState());
+    if(!ts.unlocked)ts.unlocked=1;
+    if(typeof ts.completed!=="number")ts.completed=0;
+    if(!ts.solved)ts.solved={};
+    if(!ts.rewarded)ts.rewarded={};
+    if(!Array.isArray(ts.used))ts.used=[];
+    if(typeof ts.score!=="number")ts.score=0;
+    if(typeof ts.stars!=="number")ts.stars=0;
+  }
+  const st=S.cross.stats||(S.cross.stats={});
+  for(const k of ["solved","points","total_stars","chapters_done"])if(typeof st[k]!=="number")st[k]=0;
+}
 ensureWordSchema();
+ensureCrossSchema();
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const date=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toDateString()};
@@ -211,15 +255,21 @@ function loseChapterLife(tid,ch){
 function daily(){ensureDailyWordHints();const t=date();if(S.day&&S.day.d===t)return;S.streak=S.last===date(-1)?S.streak+1:1;S.last=t;S.day={d:t,w:0,s:0,c:0,got:{}};S.hint+=Math.min(S.streak,5);save()}
 let ac;function beep(f,d=.09,w=0){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 
-const gridStars=()=>Object.entries(S.lv).filter(([k])=>!k.startsWith("5-")).reduce((a,[,x])=>a+x.s,0);
+const gridStars=()=>Object.entries(S.lv).filter(([k])=>!k.startsWith("5-")&&!k.startsWith("1-")).reduce((a,[,x])=>a+x.s,0);
+const crossStars=()=>{ensureCrossSchema();return Object.values(S.cross.topics).reduce((a,ts)=>a+(ts.stars||0),0)};
 const wordStars=()=>Object.values(S.word.topics).reduce((a,ts)=>a+(ts.stars||0),0);
-const stars=()=>gridStars()+wordStars();
-const gridScore=()=>Object.entries(S.lv).filter(([k])=>!k.startsWith("5-")).reduce((a,[,x])=>a+x.p,0);
+const stars=()=>gridStars()+crossStars()+wordStars();
+const gridScore=()=>Object.entries(S.lv).filter(([k])=>!k.startsWith("5-")&&!k.startsWith("1-")).reduce((a,[,x])=>a+x.p,0);
+const crossScore=()=>{ensureCrossSchema();return Object.values(S.cross.topics).reduce((a,ts)=>a+(ts.score||0),0)};
 const wordScore=()=>Object.values(S.word.topics).reduce((a,ts)=>a+(ts.score||0),0);
-const score=()=>gridScore()+wordScore();
-const count=c=>c===5?Object.values(S.word.topics).reduce((a,ts)=>a+Object.keys(ts.solved||{}).length,0):Object.keys(S.lv).filter(k=>k.startsWith(c+"-")).length;
-const totalCompleted=()=>Object.keys(S.lv).filter(k=>!k.startsWith("5-")).length+count(5);
-const catOpen=c=>c===0||c===5||count(c-1)>=NEED;
+const score=()=>gridScore()+crossScore()+wordScore();
+const count=c=>{
+  if(c===1){ensureCrossSchema();return Object.values(S.cross.topics).reduce((a,ts)=>a+Object.keys(ts.solved||{}).length,0)}
+  if(c===5)return Object.values(S.word.topics).reduce((a,ts)=>a+Object.keys(ts.solved||{}).length,0);
+  return Object.keys(S.lv).filter(k=>k.startsWith(c+"-")).length;
+};
+const totalCompleted=()=>Object.keys(S.lv).filter(k=>!k.startsWith("5-")&&!k.startsWith("1-")).length+count(1)+count(5);
+const catOpen=c=>c===0||c===1||c===5||(c===2?(count(0)>=NEED||count(1)>=NEED):count(c-1)>=NEED);
 
 function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 
@@ -349,14 +399,19 @@ const head=(t,back,right="")=>`<div class="row"><button class="back" onclick="${
 
 function menu(){daily();view(`<div class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h1>Işıl</h1><p>Karelere dokun, kelimeleri çöz, ışığı yak.</p><p>★ ${stars()} yıldız, puan ${score()}<br>${S.streak} günlük seri, ${S.hint} ipucu</p><button class="pri push" onclick="resume()">Oyna</button><button onclick="cats()">Kategoriler</button><button class="teal-btn" onclick="wordTopics()">Kelime Bulmacası (8 Konu)</button><button onclick="tasks()">Görevler ve başarımlar</button><button onclick="S.snd^=1;save();menu()">Ses: ${S.snd?"açık":"kapalı"}</button>`)}
 
-function resume(){for(let c=4;c>=0;c--)if(catOpen(c))for(let i=0;i<30;i++)if(!S.lv[c+"-"+i])return play(c,i);cats()}
+function resume(){for(const c of [4,3,2,0])if(catOpen(c))for(let i=0;i<30;i++)if(!S.lv[c+"-"+i])return play(c,i);cats()}
 
 function cats(){view(head("Kategoriler","menu()")+CATS.map((x,c)=>{
+  if(c===1){
+    const done=count(1),chd=S.cross.stats.chapters_done||0,p=done?((done%10)*10):0;
+    return`<button class="left" style="--p:${p}%;--a:var(--c)" onclick="crossTopics()">${x[0]} (${done} bulmaca)<small>Karma + 8 konu çengel bulmaca • ${chd} bölüm bitti</small></button>`;
+  }
   if(c===5){
     const done=count(5),chd=S.word.stats.chapters_done||0,p=done?((done%10)*10):0;
-    return`<button class="left" style="--p:${p}%;--a:var(--c)" onclick="wordTopics()">${x[0]} (${done} bulmaca)<small>8 konu, sonsuz bölüm • ${chd} bölüm tamamlandı</small></button>`;
+    return`<button class="left" style="--p:${p}%;--a:var(--lit)" onclick="wordTopics()">${x[0]} (${done} bulmaca)<small>8 konu, sonsuz bölüm • ${chd} bölüm tamamlandı</small></button>`;
   }
-  return`<button class="left" style="--p:${count(c)/.3}%" ${catOpen(c)?"":"disabled"} onclick="levels(${c})">${x[0]} (${count(c)}/30)<small>${catOpen(c)?x[1]:"Önceki kategoride "+NEED+" bölüm bitir"}</small></button>`;
+  const lockMsg=c===2?`Artı veya Çapraz'da ${NEED} bölüm bitir`:`Önceki kategoride ${NEED} bölüm bitir`;
+  return`<button class="left" style="--p:${count(c)/.3}%" ${catOpen(c)?"":"disabled"} onclick="levels(${c})">${x[0]} (${count(c)}/30)<small>${catOpen(c)?x[1]:lockMsg}</small></button>`;
 }).join(""))}
 
 const CAT_ACCENTS=["#ffc857","#5fd9c2","#ff8fa3","#b9a1ff","#7cc4ff","#5fd9c2"];
@@ -465,6 +520,7 @@ function initRoadmapAnim(nodes,transSeg,trans){
 }
 
 function levels(c,transFrom=null,transTo=null){
+  if(c===1)return crossTopics();
   if(c===5)return wordTopics();
   const accent=CAT_ACCENTS[c],doneCnt=count(c);
   const catStars=Object.entries(S.lv).filter(([k])=>k.startsWith(c+"-")).reduce((a,[,x])=>a+x.s,0);
@@ -510,7 +566,7 @@ function levels(c,transFrom=null,transTo=null){
 </script>
 <script>
 /* Kare bulmaca oynanışı (mevcut sistem korundu) */
-function play(c,i){if(c===5)return wordTopics();const L=level(c,i);
+function play(c,i){if(c===1)return crossTopics();if(c===5)return wordTopics();const L=level(c,i);
 view(head(`${CATS[c][0]} ${i+1}`,`levels(${c})`)+`<p>Hedef: tüm kareler <b>${L.goal?"sarı":"sönük"}</b>. ${["Kolay","Orta","Zor","Usta"][Math.min(3,i/8|0)]} seviye.<br>3 yıldız: en fazla ${L.par} hamle.</p><div class="row"><b id="mv"></b><b id="tm"></b></div><div id="board" style="grid-template-columns:repeat(${L.n},1fr)">${L.st.map((_,p)=>`<button class="t" aria-label="Kare ${p+1}" onclick="tap(${p})">${c===4?["+","×","","","―"][L.kind[p]]:""}</button>`).join("")}</div><p>${CATS[c][1]}.</p><div class="row"><button onclick="undo()">Geri al</button><button onclick="hint()">İpucu (<span id="hn">${S.hint}</span>)</button><button onclick="play(${c},${i})">Yenile</button></div>`);
 G={...L,moves:0,hist:[],used:0,over:0,left:L.time};
 draw();if(L.time)timer=setInterval(()=>{if(document.hidden||G.over)return;G.left--;draw();if(G.left<=0)end(false)},1000)}
@@ -883,9 +939,419 @@ function wordStats(){
   );
 }
 
+/* =========================================================================
+   ÇAPRAZ BULMACA (CROSSWORD — Karma + 8 Konu • Sonsuz Yol Haritası)
+   ========================================================================= */
+function crossChapterProfile(ch){
+  if(ch<=1)return[5,2,7,10,"Kolay",1];
+  if(ch===2)return[6,2,8,11,"Orta",2];
+  if(ch===3)return[7,3,9,11,"Orta-İleri",3];
+  if(ch===4)return[7,4,10,12,"İleri",3];
+  return[8,4,11,12,"Uzman • Sv."+(ch-4),4];
+}
+
+const crossSolvedCount=(tid,ch)=>{const sv=S.cross.topics[tid].solved;let n=0;for(let s=0;s<PUZZLES_PER_CH;s++)if(sv[`${ch}-${s}`])n++;return n};
+const crossChStars=(tid,ch)=>{const sv=S.cross.topics[tid].solved;let n=0;for(let s=0;s<PUZZLES_PER_CH;s++)if(sv[`${ch}-${s}`])n+=sv[`${ch}-${s}`].s||0;return n};
+const crossOpen=(tid,ch,slot)=>{const ts=S.cross.topics[tid];if(ch>ts.unlocked)return false;return slot===0||!!ts.solved[`${ch}-${slot-1}`]};
+
+function generateCrossword(tid,ch,slot,usedWords){
+  const topic=CROSS_TOPICS_BY_ID[tid];
+  const[targetN,maxDiff,maxLen,maxDim]=crossChapterProfile(ch);
+  const usedSet=new Set(usedWords||[]),pool=topic.words,idealDiff=Math.min(4,1+(ch-1));
+  const pk=(r,c)=>`${r},${c}`;
+
+  let bestLayout=null;
+  for(let attempt=0;attempt<4;attempt++){
+    const ordered=[...pool].sort((a,b)=>{
+      const ka=[usedSet.has(a.w)?1:0,Math.max(0,a.d-maxDiff),Math.max(0,a.len-maxLen),Math.abs(a.d-idealDiff),hashStr(`cw:${tid}:${ch}:${slot}:${attempt}:${a.w}`)%997];
+      const kb=[usedSet.has(b.w)?1:0,Math.max(0,b.d-maxDiff),Math.max(0,b.len-maxLen),Math.abs(b.d-idealDiff),hashStr(`cw:${tid}:${ch}:${slot}:${attempt}:${b.w}`)%997];
+      for(let i=0;i<5;i++)if(ka[i]!==kb[i])return ka[i]-kb[i];
+      return 0;
+    });
+    const cands=ordered.slice(0,90);
+    const ancPool=cands.slice(0,25).filter(x=>x.len>=5&&x.len<=Math.min(8,maxLen));
+    const anchor=(ancPool.length?ancPool:cands)[attempt%(ancPool.length||cands.length)];
+
+    const grid={},cellDirs={},placed=[],placedSet=new Set();
+    let minR=0,maxR=0,minC=0,maxC=anchor.w.length-1;
+    const commit=(item,sr,sc,dir)=>{
+      const dr=dir==="H"?0:1,dc=dir==="H"?1:0;
+      for(let i=0;i<item.w.length;i++){
+        const key=pk(sr+i*dr,sc+i*dc);
+        grid[key]=item.w[i];
+        (cellDirs[key]||(cellDirs[key]=new Set())).add(dir);
+      }
+      placed.push({w:item.w,c:item.c,d:item.d,r:sr,col:sc,dir});
+      placedSet.add(item.w);
+    };
+    commit(anchor,0,0,"H");
+
+    const tryPlace=(item,sr,sc,dir)=>{
+      const w=item.w,dr=dir==="H"?0:1,dc=dir==="H"?1:0;
+      if(pk(sr-dr,sc-dc) in grid||pk(sr+w.length*dr,sc+w.length*dc) in grid)return null;
+      let inter=0,nrmn=minR,nrmx=maxR,ncmn=minC,ncmx=maxC;
+      for(let i=0;i<w.length;i++){
+        const r=sr+i*dr,c=sc+i*dc,key=pk(r,c);
+        if(r<nrmn)nrmn=r;if(r>nrmx)nrmx=r;if(c<ncmn)ncmn=c;if(c>ncmx)ncmx=c;
+        if(key in grid){
+          if(grid[key]!==w[i]||cellDirs[key].has(dir))return null;
+          inter++;
+        }else{
+          if(dir==="H"){if(pk(r-1,c) in grid||pk(r+1,c) in grid)return null}
+          else{if(pk(r,c-1) in grid||pk(r,c+1) in grid)return null}
+        }
+      }
+      if(inter<1||(nrmx-nrmn+1)>maxDim||(ncmx-ncmn+1)>maxDim)return null;
+      return[inter,nrmn,nrmx,ncmn,ncmx];
+    };
+
+    for(let step=0;step<targetN-1;step++){
+      const hCnt=placed.filter(p=>p.dir==="H").length,vCnt=placed.length-hCnt;
+      let bestMove=null,bestScore=-1e9;
+      const gEntries=Object.entries(grid);
+      for(const item of cands){
+        if(placedSet.has(item.w))continue;
+        for(const[gkey,gch] of gEntries){
+          const[er,ec]=gkey.split(",").map(Number);
+          for(let k=0;k<item.w.length;k++){
+            if(item.w[k]!==gch)continue;
+            for(const dir of ["V","H"]){
+              const sr=dir==="H"?er:er-k,sc=dir==="H"?ec-k:ec;
+              const res=tryPlace(item,sr,sc,dir);
+              if(!res)continue;
+              const[inter,nrmn,nrmx,ncmn,ncmx]=res,bh=nrmx-nrmn+1,bw=ncmx-ncmn+1;
+              const bal=((dir==="V"&&vCnt<=hCnt)||(dir==="H"&&hCnt<vCnt))?22:0;
+              const scVal=inter*45+bal-(bh+bw)*7-Math.abs(bh-bw)*4;
+              if(scVal>bestScore){bestScore=scVal;bestMove=[item,sr,sc,dir,nrmn,nrmx,ncmn,ncmx]}
+            }
+          }
+        }
+      }
+      if(!bestMove)break;
+      const[it,sr,sc,dir,n1,n2,n3,n4]=bestMove;
+      minR=n1;maxR=n2;minC=n3;maxC=n4;
+      commit(it,sr,sc,dir);
+    }
+    const bh=maxR-minR+1,bw=maxC-minC+1;
+    const interTot=Object.values(cellDirs).filter(s=>s.size>1).length;
+    const lsc=placed.length*200+interTot*50-(bh+bw)*8-Math.abs(bh-bw)*6;
+    if(!bestLayout||lsc>bestLayout.lsc)bestLayout={lsc,grid:{...grid},placed:[...placed],minR,maxR,minC,maxC};
+  }
+
+  const{grid:rawGrid,placed:rawPlaced,minR,maxR,minC,maxC}=bestLayout;
+  const rows=maxR-minR+1,cols=maxC-minC+1,normGrid={};
+  Object.entries(rawGrid).forEach(([k,v])=>{const[r,c]=k.split(",").map(Number);normGrid[pk(r-minR,c-minC)]=v});
+
+  const wordsOut=rawPlaced.map(p=>{
+    const nr=p.r-minR,nc=p.col-minC,dr=p.dir==="H"?0:1,dc=p.dir==="H"?1:0,cells=[];
+    for(let i=0;i<p.w.length;i++)cells.push(pk(nr+i*dr,nc+i*dc));
+    return{w:p.w,c:p.c,d:p.d,r:nr,col:nc,dir:p.dir,cells,num:0};
+  });
+
+  const startsMap={};
+  wordsOut.forEach(wd=>{(startsMap[pk(wd.r,wd.col)]||(startsMap[pk(wd.r,wd.col)]=[])).push(wd)});
+  const cellNums={};let curNum=1;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const key=pk(r,c);
+    if(startsMap[key]){cellNums[key]=curNum;startsMap[key].forEach(wd=>wd.num=curNum);curNum++}
+  }
+  wordsOut.sort((a,b)=>(a.dir===b.dir?a.num-b.num:a.dir==="H"?-1:1));
+
+  const entries={};Object.keys(normGrid).forEach(k=>entries[k]="");
+  return{c:1,tid,ch,slot,rows,cols,grid:normGrid,cellNums,words:wordsOut,entries,locked:new Set(),solvedWords:new Set(),badCells:new Set(),activeWordIdx:0,cursor:wordsOut[0].cells[0],miss:0,used:0,over:0};
+}
+
+function recordCrossResult(g){
+  daily();ensureCrossSchema();
+  const ts=S.cross.topics[g.tid],cs=S.cross.stats;
+  const pen=g.miss+g.used,st=g.miss===0&&g.used===0?3:pen<=2?2:1;
+  S.win++;S.best=Math.max(S.best,S.win);
+  const pts=st*120+g.words.length*45+Math.min(S.win,10)*20;
+  const pk=`${g.ch}-${g.slot}`,old=ts.solved[pk];
+  if(!old){ts.solved[pk]={s:st,p:pts};cs.solved++;cs.points+=pts}
+  else{const ns=Math.max(old.s,st),np=Math.max(old.p,pts);cs.points+=Math.max(0,np-old.p)+25;ts.solved[pk]={s:ns,p:np}}
+  const wList=g.words.map(x=>x.w);
+  ts.used=[...ts.used.filter(w=>!wList.includes(w)),...wList].slice(-400);
+  ts.stars=Object.values(ts.solved).reduce((a,x)=>a+x.s,0);
+  const chB=Object.keys(ts.rewarded).reduce((a,k)=>a+500+Number(k)*100,0);
+  ts.score=Object.values(ts.solved).reduce((a,x)=>a+x.p,0)+chB;
+  S.day.w++;S.day.s+=st;if(!g.used)S.day.c++;
+  let chDone=false,bPts=0,nextCh=null;const ck=String(g.ch);
+  if(crossSolvedCount(g.tid,g.ch)>=PUZZLES_PER_CH&&!ts.rewarded[ck]){
+    bPts=500+g.ch*100;ts.rewarded[ck]=1;ts.completed=Object.keys(ts.rewarded).length;
+    ts.unlocked=Math.max(ts.unlocked,g.ch+1);ts.score+=bPts;cs.points+=bPts;
+    cs.chapters_done=Object.values(S.cross.topics).reduce((a,x)=>a+x.completed,0);
+    chDone=true;nextCh=g.ch+1;
+  }
+  cs.total_stars=crossStars();
+  const msgs=rewards();save();
+  return{stars:st,points:pts,chDone,chBonusPts:bPts,nextCh,msgs};
+}
+
+function crossTopics(){
+  daily();ensureCrossSchema();
+  const cs=S.cross.stats;
+  const cards=CROSS_TOPICS.map(t=>{
+    const ts=S.cross.topics[t.id],ch=ts.unlocked,inCh=crossSolvedCount(t.id,ch),pct=Math.round((inCh/PUZZLES_PER_CH)*100);
+    return`<button class="tcard" style="--a:${t.accent};--p:${pct}%" onclick="crossChapter('${t.id}',${ch})"><div class="tcard-top"><span class="tcard-name"><i class="ticon">${t.icon}</i>${t.name}</span><span class="tpct">%${pct}</span></div><small>Bölüm ${ch} (${inCh}/10) • ${ts.completed} bölüm bitti • ★ ${ts.stars} • ${ts.score} p</small></button>`;
+  }).join("");
+  view(
+    head("Çapraz Bulmaca","cats()")+
+    `<div class="item summary" style="border-left-color:var(--c)"><b>★ ${crossStars()} Yıldız • ${cs.points} Puan • ${cs.solved} Bulmaca</b><small>Yatay ve dikey kesişen kelimeleri çöz • Günlük Harf Açma: ${wordHintsLeft()}/${DAILY_WORD_HINTS}</small></div>`+
+    `<div class="topics">${cards}</div>`
+  );
+}
+
+function crossChapter(tid,ch,transFrom=null,transTo=null){
+  ensureCrossSchema();
+  const topic=CROSS_TOPICS_BY_ID[tid],ts=S.cross.topics[tid],unlocked=ts.unlocked;
+  ch=Math.max(1,Math.min(unlocked,ch||unlocked));
+  const[targetN,,,,tierLabel,tierLvl]=crossChapterProfile(ch);
+  const tierColor=DIFF_META[tierLvl][1],solvedCnt=crossSolvedCount(tid,ch),starsCnt=crossChStars(tid,ch);
+  let tabs="";
+  for(let n=1;n<=unlocked;n++){
+    const done=!!ts.rewarded[String(n)];
+    tabs+=`<button class="tab ${n===ch?"act":""} ${done?"chdone":""}" style="--a:${topic.accent}" onclick="crossChapter('${tid}',${n})">Bölüm ${n}${done?" ✓":""}</button>`;
+  }
+  tabs+=`<button class="tab" disabled>🔒 Bölüm ${unlocked+1}</button>`;
+
+  const cms={0:`✚ Bölüm ${ch} Başlangıcı`,5:"⚡ Yarı Yol",9:"🔥 Bölüm Finali"};
+  const nodes=[];let nextSlot=-1;
+  for(let slot=0;slot<PUZZLES_PER_CH;slot++){
+    const rec=ts.solved[`${ch}-${slot}`],open=crossOpen(tid,ch,slot);
+    let status="locked",stars=0,sub="Kilitli",tag="";
+    if(rec){status="done";stars=rec.s;sub="";tag="Çapraz"}
+    else if(open){
+      if(nextSlot<0){nextSlot=slot;status="cur";tag=slot%4===2?"◀ Sıradaki":"Sıradaki ▶"}
+      else status="unlocked";
+      sub=`~${targetN} kelime`;
+    }
+    nodes.push({label:String(slot+1),status,stars,sub,tag,milestone:cms[slot]||"",onclick:`playCrossword('${tid}',${ch},${slot})`});
+  }
+  const chDone=solvedCnt>=PUZZLES_PER_CH;
+  nodes.push({label:"🏆",status:chDone?"gate-open":"gate-locked",stars:0,sub:chDone?`Bölüm ${ch+1}'e Geç →`:`Bölüm ${ch+1} Kapısı`,tag:chDone?"AÇILDI!":"",milestone:`🏆 Bölüm ${ch} Ödülü (+${500+ch*100} Puan)`,onclick:`crossChapter('${tid}',${ch+1})`});
+
+  const trans=transFrom!==null&&transTo!==null?[transFrom,transTo]:null;
+  const road=buildRoadmapHTML(nodes,topic.accent,`cross-${tid}-${ch}`,trans);
+  const cta=nextSlot>=0
+    ?`<button class="pri" onclick="playCrossword('${tid}',${ch},${nextSlot})">Çapraz ${nextSlot+1}'i Oyna</button>`
+    :unlocked>ch?`<button class="pri" onclick="crossChapter('${tid}',${ch+1})">Bölüm ${ch+1} Yoluna Geç →</button>`:"";
+
+  view(
+    head(`${topic.icon} ${topic.name}`,"crossTopics()")+
+    `<div class="tabs">${tabs}</div>`+
+    `<div class="item chcard" style="--a:${topic.accent}"><div class="chtop"><span>Çapraz Bölüm ${ch} • ${solvedCnt}/10</span><span style="color:var(--lit)">★ ${starsCnt}/30</span></div><div class="pills"><span class="pill" style="color:${tierColor}">Zorluk: ${tierLabel}</span><span class="pill">~${targetN} kelime</span><span class="pill" style="color:var(--lit)">+${500+ch*100}p</span></div></div>`+
+    road.html+
+    cta,
+    "slide"
+  );
+  initRoadmapAnim(nodes,road.transSeg,trans);
+}
+
+let savedCrossGame=null;
+function playCrossword(tid,ch,slot,existing=null){
+  ensureDailyWordHints();ensureCrossSchema();
+  const topic=CROSS_TOPICS_BY_ID[tid],ts=S.cross.topics[tid];
+  const g=existing||generateCrossword(tid,ch,slot,ts.used);
+  savedCrossGame=g;
+  view(
+    head(`${topic.name} • Böl.${ch} (${slot+1}/10)`,`crossChapter('${tid}',${ch})`,`<button id="cw-cl-btn" class="smbtn" onclick="showCrossClues()">İpuçları (${g.solvedWords.size}/${g.words.length})</button>`)+
+    `<div class="item cw-bar" style="--a:${topic.accent}"><div class="cw-bar-top"><b id="cw-dir"></b><button class="cw-mini" onclick="crossStepClue(-1)">◀</button><button class="cw-mini" onclick="crossToggleDir()">⇄</button><button class="cw-mini" onclick="crossStepClue(1)">▶</button></div><div id="cw-clue" class="cw-clue"></div></div>`+
+    `<div class="cw-board-wrap"><div id="cw-grid" class="cw-grid" style="grid-template-columns:repeat(${g.cols},1fr)"></div></div>`+
+    `<div class="qwerty">${TR_QWERTY_ROWS.map(row=>`<div class="qrow">${[...row].map(ch=>`<button onclick="crossTypeChar('${ch}')">${ch}</button>`).join("")}</div>`).join("")}</div>`+
+    `<div class="row"><button onclick="crossBackspace()">⌫ Sil</button><button id="cwhb" style="flex:2" ${canWordHint()?"":"disabled"} onclick="crossHint()">${wordHintLabel()}</button><button class="pri" onclick="crossCheck()">✓ Kontrol</button></div>`
+  );
+  G=g;
+  crossRender();
+}
+
+function crossWordsAt(key){return G.words.map((wd,i)=>wd.cells.includes(key)?i:-1).filter(i=>i>=0)}
+function crossCellLocked(key){if(G.locked.has(key))return true;for(const wi of G.solvedWords)if(G.words[wi].cells.includes(key))return true;return false}
+
+function crossRender(){
+  if(!G||G.c!==1)return;
+  const topic=CROSS_TOPICS_BY_ID[G.tid],wd=G.words[G.activeWordIdx];
+  const actCells=new Set(wd.cells),solCells=new Set();
+  G.solvedWords.forEach(wi=>G.words[wi].cells.forEach(k=>solCells.add(k)));
+
+  let cellsHtml="";
+  for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++){
+    const key=`${r},${c}`;
+    if(!(key in G.grid)){cellsHtml+=`<div class="cw-void"></div>`;continue}
+    const cls=["cw-cell"];
+    if(actCells.has(key))cls.push("act");
+    if(solCells.has(key))cls.push("sol");
+    if(key===G.cursor)cls.push("cur");
+    if(G.locked.has(key))cls.push("lck");
+    if(G.badCells.has(key))cls.push("bad");
+    const num=G.cellNums[key]?`<span class="cw-num">${G.cellNums[key]}</span>`:"";
+    cellsHtml+=`<button class="${cls.join(" ")}" style="--a:${topic.accent}" onclick="crossSelectCell('${key}')">${num}${G.entries[key]||""}</button>`;
+  }
+  document.getElementById("cw-grid").innerHTML=cellsHtml;
+  document.getElementById("cw-dir").textContent=`${wd.num}. ${wd.dir==="H"?"YATAY →":"DİKEY ↓"} (${wd.w.length} harf)${G.solvedWords.has(G.activeWordIdx)?" ✓":""}`;
+  document.getElementById("cw-clue").textContent=wd.c;
+  const clb=document.getElementById("cw-cl-btn");
+  if(clb)clb.textContent=`İpuçları (${G.solvedWords.size}/${G.words.length})`;
+}
+
+function crossSelectCell(key){
+  if(!G||G.c!==1||G.over||!(key in G.grid))return;
+  G.badCells.delete(key);
+  const idxs=crossWordsAt(key);if(!idxs.length)return;
+  if(key===G.cursor&&idxs.length>1){
+    const ci=idxs.indexOf(G.activeWordIdx);
+    G.activeWordIdx=idxs[(ci+1)%idxs.length];
+  }else if(!idxs.includes(G.activeWordIdx)){
+    const uns=idxs.filter(i=>!G.solvedWords.has(i));
+    G.activeWordIdx=uns.length?uns[0]:idxs[0];
+  }
+  G.cursor=key;crossRender();
+}
+
+function crossToggleDir(){
+  if(!G||G.c!==1||G.over)return;
+  const idxs=crossWordsAt(G.cursor);
+  if(idxs.length>1){const ci=idxs.indexOf(G.activeWordIdx);G.activeWordIdx=idxs[(ci+1)%idxs.length];crossRender()}
+  else crossStepClue(1);
+}
+
+function crossStepClue(delta){
+  if(!G||G.c!==1||G.over)return;
+  G.activeWordIdx=(G.activeWordIdx+delta+G.words.length)%G.words.length;
+  const wd=G.words[G.activeWordIdx];
+  G.cursor=wd.cells.find(k=>!G.entries[k]&&!crossCellLocked(k))||wd.cells[0];
+  crossRender();
+}
+
+function crossTypeChar(ch){
+  if(!G||G.c!==1||G.over)return;
+  const wd=G.words[G.activeWordIdx];
+  let cur=wd.cells.includes(G.cursor)?G.cursor:wd.cells[0];
+  if(crossCellLocked(cur)){
+    const ci=wd.cells.indexOf(cur);
+    const nxt=wd.cells.slice(ci+1).find(k=>!crossCellLocked(k));
+    if(!nxt)return;
+    cur=nxt;
+  }
+  G.entries[cur]=ch;G.badCells.delete(cur);beep(420,.05);
+  const ci=wd.cells.indexOf(cur);
+  G.cursor=wd.cells.slice(ci+1).find(k=>!G.entries[k]&&!crossCellLocked(k))||wd.cells.slice(ci+1).find(k=>!crossCellLocked(k))||cur;
+  crossEval();
+}
+
+function crossBackspace(){
+  if(!G||G.c!==1||G.over)return;
+  const wd=G.words[G.activeWordIdx],cur=G.cursor;
+  if(wd.cells.includes(cur)){
+    if(G.entries[cur]&&!crossCellLocked(cur)){G.entries[cur]="";G.badCells.delete(cur);beep(240,.05);crossRender();return}
+    for(let k=wd.cells.indexOf(cur)-1;k>=0;k--){
+      const p=wd.cells[k];
+      if(!crossCellLocked(p)){G.cursor=p;G.entries[p]="";G.badCells.delete(p);beep(240,.05);crossRender();return}
+    }
+  }
+}
+
+function crossHint(){
+  if(!G||G.c!==1||G.over||!canWordHint())return;
+  const wd=G.words[G.activeWordIdx];
+  let t=(G.cursor in G.grid&&!crossCellLocked(G.cursor)&&G.entries[G.cursor]!==G.grid[G.cursor])?G.cursor:null;
+  if(!t)t=wd.cells.find(k=>!crossCellLocked(k)&&G.entries[k]!==G.grid[k])||Object.keys(G.grid).find(k=>!crossCellLocked(k)&&G.entries[k]!==G.grid[k]);
+  if(!t||!consumeWordHint())return;
+  G.used++;G.entries[t]=G.grid[t];G.locked.add(t);G.badCells.delete(t);G.cursor=t;beep(760,.08);
+  const hb=document.getElementById("cwhb");if(hb){hb.textContent=wordHintLabel();hb.disabled=!canWordHint()}
+  crossEval();
+}
+
+function crossCheck(){
+  if(!G||G.c!==1||G.over)return;
+  const wrong=new Set();
+  Object.entries(G.grid).forEach(([k,exp])=>{if(G.entries[k]&&G.entries[k]!==exp)wrong.add(k)});
+  G.badCells=wrong;
+  if(wrong.size){G.miss++;beep(160,.14)}else beep(620,.08);
+  crossEval();
+}
+
+function crossEval(){
+  let newly=false;
+  G.words.forEach((wd,idx)=>{
+    if(!G.solvedWords.has(idx)&&wd.cells.every(k=>G.entries[k]===G.grid[k])){G.solvedWords.add(idx);newly=true}
+  });
+  if(G.solvedWords.size===G.words.length){
+    G.over=1;crossRender();
+    const my=token,snap={tid:G.tid,ch:G.ch,slot:G.slot,wordCount:G.words.length,used:G.used};
+    const info=recordCrossResult(G);
+    (info.chDone?[523,659,784,1047,1319]:[523,659,784,1047]).forEach((f,j)=>beep(f,.16,j*.085));
+    setTimeout(()=>{if(my===token)crossResult(snap,info)},480);
+    return;
+  }
+  if(newly){
+    beep(740,.1);
+    if(G.solvedWords.has(G.activeWordIdx)){
+      const nxt=G.words.findIndex((_,i)=>!G.solvedWords.has(i));
+      if(nxt>=0){G.activeWordIdx=nxt;G.cursor=G.words[nxt].cells.find(k=>!G.entries[k])||G.words[nxt].cells[0]}
+    }
+  }
+  crossRender();
+}
+
+function showCrossClues(){
+  if(!G||G.c!==1)return;
+  const sg=G;savedCrossGame=sg;const topic=CROSS_TOPICS_BY_ID[sg.tid];
+  const sec=(d,lbl)=>{
+    const list=sg.words.map((wd,idx)=>({wd,idx})).filter(x=>x.wd.dir===d);
+    return`<h2 style="font-size:16px;color:${topic.accent};margin-top:6px">${lbl}</h2>`+list.map(({wd,idx})=>{
+      const done=sg.solvedWords.has(idx);
+      return`<button class="item cw-clue-item ${done?"done":""}" onclick="jumpCrossClue(${idx})"><b style="color:${done?"var(--c)":"var(--lit)"};font-size:13px">${wd.num}. (${wd.w.length} harf)${done?" ✓ "+wd.w:""}</b><small style="color:var(--ink);font-size:13px">${wd.c}</small></button>`;
+    }).join("");
+  };
+  view(head("Tüm İpuçları","playCrossword(savedCrossGame.tid,savedCrossGame.ch,savedCrossGame.slot,savedCrossGame)")+sec("H","Yatay →")+sec("V","Dikey ↓"));
+}
+
+function jumpCrossClue(idx){
+  if(!savedCrossGame)return;
+  const sg=savedCrossGame;sg.activeWordIdx=idx;
+  sg.cursor=sg.words[idx].cells.find(k=>!sg.entries[k])||sg.words[idx].cells[0];
+  playCrossword(sg.tid,sg.ch,sg.slot,sg);
+}
+
+function crossResult(snap,info){
+  const topic=CROSS_TOPICS_BY_ID[snap.tid];
+  const heading=info.chDone?`🏆 Çapraz Bölüm ${snap.ch} Tamam!`:"Çapraz Bulmaca Tamam!";
+  const nextAct=info.chDone
+    ?`<button class="pri push" onclick="crossChapter('${snap.tid}',${snap.ch},${snap.slot},${PUZZLES_PER_CH})">Yolda İlerle → (Bölüm ${info.nextCh} Kapısı 🏆)</button><button onclick="crossChapter('${snap.tid}',${info.nextCh})">Bölüm ${info.nextCh} Yoluna Geç →</button>`
+    :snap.slot<PUZZLES_PER_CH-1
+      ?`<button class="pri push" onclick="crossChapter('${snap.tid}',${snap.ch},${snap.slot},${snap.slot+1})">Yolda İlerle → (${snap.slot+2}/10)</button><button onclick="playCrossword('${snap.tid}',${snap.ch},${snap.slot+1})">Hemen Oyna (${snap.slot+2}/10)</button>`
+      :`<button class="pri push" onclick="crossChapter('${snap.tid}',${snap.ch+1})">Bölüm ${snap.ch+1} Yoluna Geç →</button>`;
+  const chRew=info.chDone?`<div class="item celebrate"><h3>✨ ${topic.name} — Bölüm ${snap.ch} Ödülü!</h3><p>+${info.chBonusPts} Bonus Puan<br>🔓 Bölüm ${info.nextCh} kilidi açıldı!</p></div>`:"";
+  view(
+    `<h2 class="push" style="text-align:center;color:${info.chDone?"var(--lit)":"var(--ink)"}">${heading}</h2>`+
+    `<div class="stars">${[0,1,2].map(j=>`<span style="animation-delay:${j*.16}s">${j<info.stars?"★":"☆"}</span>`).join("")}</div>`+
+    `<p style="text-align:center">${snap.wordCount} kesişen kelime çözüldü<br>+${info.points} puan • ${snap.used} ipucu</p>`+
+    chRew+
+    info.msgs.map(m=>`<div class="item done">${m}</div>`).join("")+
+    nextAct+
+    `<button onclick="crossChapter('${snap.tid}',${snap.ch})">Bölüm ${snap.ch} Yol Haritası</button>`
+  );
+}
+
 /* Masaüstü ve harici klavye için Türkçe karakter uyumlu giriş */
 document.addEventListener("keydown",e=>{
-  if(!G||G.c!==5||G.over||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!G||G.over||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(G.c===1){
+    if(e.key==="Backspace"){e.preventDefault();crossBackspace();return}
+    if(e.key==="Enter"){e.preventDefault();crossCheck();return}
+    if(e.key==="Tab"){e.preventDefault();crossStepClue(1);return}
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+      const[r,c]=G.cursor.split(",").map(Number);
+      const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+      const nk=`${r+d[0]},${c+d[1]}`;
+      if(nk in G.grid){e.preventDefault();crossSelectCell(nk)}
+      return;
+    }
+    if(e.key.length===1){const ch=trUpper(e.key);if(TR_ALPHA.has(ch)){e.preventDefault();crossTypeChar(ch)}}
+    return;
+  }
+  if(G.c!==5)return;
   if(G.mode==="free"){
     if(e.key==="Backspace"){e.preventDefault();freeBackspace();return}
     if(e.key==="Enter"){e.preventDefault();freeSubmit();return}

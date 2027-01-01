@@ -80,7 +80,7 @@ TR_QWERTY_ROWS = ["ERTYUIOPĞÜ", "ASDFGHJKLŞ", "ZCVBNMÖÇİ"]
 
 CATS = [
     ("Artı", "Dokunduğun kare ve 4 komşusu değişir", 2),
-    ("Çapraz", "Kare ve çapraz komşuları değişir", 2),
+    ("Çapraz", "Yatay ve dikey kesişen kelimelerle çengel bulmaca", 0),
     ("Hat", "Tüm satır ve sütun değişir", 2),
     ("Üç renk", "Artı şekli; sönük, sarı, yeşil sırayla döner", 3),
     ("Karma", "Her karenin işareti kendi etkisini gösterir", 2),
@@ -179,6 +179,252 @@ def load_word_bank() -> list[dict]:
 
 WORD_TOPICS: list[dict] = load_word_bank()
 WORD_TOPICS_BY_ID: dict[str, dict] = {t["id"]: t for t in WORD_TOPICS}
+
+
+def _build_cross_topics() -> list[dict]:
+    all_words: list[dict] = []
+    for t in WORD_TOPICS:
+        all_words.extend(t["words"])
+    karma = {
+        "id": "karma",
+        "name": "Karma Çapraz",
+        "icon": "✚",
+        "accent": "#5fd9c2",
+        "desc": "Tüm 8 konudan karışık kesişen çapraz bulmacalar",
+        "words": all_words,
+        "by_word": {x["w"]: x for x in all_words},
+    }
+    return [karma] + list(WORD_TOPICS)
+
+
+CROSS_TOPICS: list[dict] = _build_cross_topics()
+CROSS_TOPICS_BY_ID: dict[str, dict] = {t["id"]: t for t in CROSS_TOPICS}
+
+
+def cross_chapter_profile(chapter: int) -> tuple[int, int, int, int, str, int]:
+    """
+    Çapraz bulmaca bölüm profili:
+    (target_words, max_diff, max_len, max_dim, tier_label, tier_lvl)
+    """
+    if chapter <= 1:
+        return (5, 2, 7, 10, "Kolay", 1)
+    if chapter == 2:
+        return (6, 2, 8, 11, "Orta", 2)
+    if chapter == 3:
+        return (7, 3, 9, 11, "Orta-İleri", 3)
+    if chapter == 4:
+        return (7, 4, 10, 12, "İleri", 3)
+    return (8, 4, 11, 12, f"Uzman • Sv.{chapter - 4}", 4)
+
+
+def generate_crossword(
+    topic_id: str,
+    chapter: int,
+    slot: int,
+    used_words: Optional[list[str]] = None,
+) -> dict:
+    """
+    Deterministik, sıkı çapraz bulmaca kurallarına %100 uyan (çakışmasız,
+    yanlış komşu temasız, tam bağlantılı) numaralı çapraz ızgara üretir.
+    """
+    topic = CROSS_TOPICS_BY_ID[topic_id]
+    target_n, max_diff, max_len, max_dim, _lbl, _tlvl = cross_chapter_profile(chapter)
+    used_set = set(used_words or [])
+    pool = topic["words"]
+
+    # Adayları önceliklendir: taze kelimeler -> uygun zorluk ve uzunluk -> orta uzunluk
+    def _cand_rank(item: dict, attempt: int) -> tuple:
+        w = item["w"]
+        in_used = 1 if w in used_set else 0
+        diff_over = max(0, item["d"] - max_diff)
+        len_over = max(0, item["len"] - max_len)
+        ideal_diff = min(4, 1 + (chapter - 1))
+        diff_dist = abs(item["d"] - ideal_diff)
+        tie = _deterministic_hash(f"cw:{topic_id}:{chapter}:{slot}:{attempt}:{w}") % 997
+        return (in_used, diff_over, len_over, diff_dist, tie)
+
+    best_layout: Optional[tuple[int, dict, list[dict]]] = None
+
+    for attempt in range(4):
+        ordered = sorted(pool, key=lambda it: _cand_rank(it, attempt))
+        candidates = ordered[:90]
+        if not candidates:
+            candidates = list(pool)
+
+        # İlk çapayı seç (bol sesli harfli 5-8 harfli kelime daha çok kesişim üretir)
+        anchor_pool = [it for it in candidates[:25] if 5 <= it["len"] <= min(8, max_len)] or candidates[:10]
+        anchor = anchor_pool[attempt % len(anchor_pool)]
+
+        grid: dict[tuple[int, int], str] = {}
+        cell_dirs: dict[tuple[int, int], set[str]] = {}
+        placed: list[dict] = []
+        placed_set: set[str] = set()
+
+        def _commit(item: dict, sr: int, sc: int, d_dir: str) -> None:
+            dr, dc = (0, 1) if d_dir == "H" else (1, 0)
+            w = item["w"]
+            for i, ch in enumerate(w):
+                pos = (sr + i * dr, sc + i * dc)
+                grid[pos] = ch
+                cell_dirs.setdefault(pos, set()).add(d_dir)
+            placed.append(
+                {"w": w, "c": item["c"], "d": item["d"], "r": sr, "col": sc, "dir": d_dir}
+            )
+            placed_set.add(w)
+
+        _commit(anchor, 0, 0, "H")
+        min_r, max_r, min_c, max_c = 0, 0, 0, len(anchor["w"]) - 1
+
+        def _try_place(item: dict, sr: int, sc: int, d_dir: str) -> Optional[tuple[int, int, int, int, int]]:
+            w = item["w"]
+            dr, dc = (0, 1) if d_dir == "H" else (1, 0)
+            # Başlangıç öncesi ve bitiş sonrası boş olmalı
+            if (sr - dr, sc - dc) in grid or (sr + len(w) * dr, sc + len(w) * dc) in grid:
+                return None
+
+            inter = 0
+            nr_min, nr_max, nc_min, nc_max = min_r, max_r, min_c, max_c
+            for i, ch in enumerate(w):
+                r = sr + i * dr
+                c = sc + i * dc
+                if r < nr_min:
+                    nr_min = r
+                if r > nr_max:
+                    nr_max = r
+                if c < nc_min:
+                    nc_min = c
+                if c > nc_max:
+                    nc_max = c
+                if (r, c) in grid:
+                    if grid[(r, c)] != ch:
+                        return None
+                    if d_dir in cell_dirs[(r, c)]:
+                        return None
+                    inter += 1
+                else:
+                    # Yeni yerleştirilen boş hücrenin dikey/yatay komşuları boş olmalı
+                    if d_dir == "H":
+                        if (r - 1, c) in grid or (r + 1, c) in grid:
+                            return None
+                    else:
+                        if (r, c - 1) in grid or (r, c + 1) in grid:
+                            return None
+            if inter < 1:
+                return None
+            if (nr_max - nr_min + 1) > max_dim or (nc_max - nc_min + 1) > max_dim:
+                return None
+            return (inter, nr_min, nr_max, nc_min, nc_max)
+
+        # Iteratif olarak hedef kelime sayısına kadar kesişen kelimeler ekle
+        for _step in range(target_n - 1):
+            h_cnt = sum(1 for p in placed if p["dir"] == "H")
+            v_cnt = len(placed) - h_cnt
+            best_move = None
+            best_score = -10**9
+
+            for item in candidates:
+                w = item["w"]
+                if w in placed_set:
+                    continue
+                for (er, ec), gch in list(grid.items()):
+                    for k, ch in enumerate(w):
+                        if ch != gch:
+                            continue
+                        for d_dir in ("V", "H"):
+                            sr = er if d_dir == "H" else er - k
+                            sc = ec - k if d_dir == "H" else ec
+                            res = _try_place(item, sr, sc, d_dir)
+                            if res is None:
+                                continue
+                            inter, nrmn, nrmx, ncmn, ncmx = res
+                            bh = nrmx - nrmn + 1
+                            bw = ncmx - ncmn + 1
+                            bal = 22 if ((d_dir == "V" and v_cnt <= h_cnt) or (d_dir == "H" and h_cnt < v_cnt)) else 0
+                            sc_val = inter * 45 + bal - (bh + bw) * 7 - abs(bh - bw) * 4
+                            if sc_val > best_score:
+                                best_score = sc_val
+                                best_move = (item, sr, sc, d_dir, nrmn, nrmx, ncmn, ncmx)
+            if best_move is None:
+                break
+            item, sr, sc, d_dir, min_r, max_r, min_c, max_c = best_move
+            _commit(item, sr, sc, d_dir)
+
+        bh = max_r - min_r + 1
+        bw = max_c - min_c + 1
+        inter_total = sum(1 for v in cell_dirs.values() if len(v) > 1)
+        layout_score = len(placed) * 200 + inter_total * 50 - (bh + bw) * 8 - abs(bh - bw) * 6
+        if best_layout is None or layout_score > best_layout[0]:
+            best_layout = (layout_score, dict(grid), list(placed))
+
+    assert best_layout is not None
+    _lsc, raw_grid, raw_placed = best_layout
+
+    # Koordinatları (0, 0) tabanına normalize et
+    min_r = min(r for r, _c in raw_grid)
+    max_r = max(r for r, _c in raw_grid)
+    min_c = min(c for _r, c in raw_grid)
+    max_c = max(c for _r, c in raw_grid)
+    rows = max_r - min_r + 1
+    cols = max_c - min_c + 1
+
+    norm_grid: dict[tuple[int, int], str] = {
+        (r - min_r, c - min_c): ch for (r, c), ch in raw_grid.items()
+    }
+    words_out: list[dict] = []
+    for p in raw_placed:
+        nr, nc = p["r"] - min_r, p["col"] - min_c
+        dr, dc = (0, 1) if p["dir"] == "H" else (1, 0)
+        cells = [(nr + i * dr, nc + i * dc) for i in range(len(p["w"]))]
+        words_out.append(
+            {
+                "w": p["w"],
+                "c": p["c"],
+                "d": p["d"],
+                "r": nr,
+                "col": nc,
+                "dir": p["dir"],
+                "cells": cells,
+                "num": 0,
+            }
+        )
+
+    # Klasik okuma sırasıyla (yukarıdan aşağıya, soldan sağa) numara ata
+    starts_map: dict[tuple[int, int], list[dict]] = {}
+    for wd in words_out:
+        starts_map.setdefault((wd["r"], wd["col"]), []).append(wd)
+
+    cell_nums: dict[tuple[int, int], int] = {}
+    cur_num = 1
+    for r in range(rows):
+        for c in range(cols):
+            if (r, c) in starts_map:
+                cell_nums[(r, c)] = cur_num
+                for wd in starts_map[(r, c)]:
+                    wd["num"] = cur_num
+                cur_num += 1
+
+    words_out.sort(key=lambda x: (0 if x["dir"] == "H" else 1, x["num"]))
+
+    return {
+        "c": 1,
+        "topic_id": topic_id,
+        "chapter": chapter,
+        "slot": slot,
+        "rows": rows,
+        "cols": cols,
+        "grid": norm_grid,
+        "cell_nums": cell_nums,
+        "words": words_out,
+        "entries": {pos: "" for pos in norm_grid},
+        "locked": set(),
+        "solved_words": set(),
+        "bad_cells": set(),
+        "active_word_idx": 0,
+        "cursor": words_out[0]["cells"][0],
+        "miss": 0,
+        "used": 0,
+        "over": False,
+    }
 
 
 def chapter_profile(chapter: int) -> tuple[list[int], list[int], str, int]:
@@ -287,6 +533,30 @@ def _default_word_state() -> dict:
     }
 
 
+def _default_cross_topic_state() -> dict:
+    return {
+        "unlocked": 1,
+        "completed": 0,
+        "solved": {},
+        "rewarded": {},
+        "used": [],
+        "score": 0,
+        "stars": 0,
+    }
+
+
+def _default_cross_state() -> dict:
+    return {
+        "topics": {t["id"]: _default_cross_topic_state() for t in CROSS_TOPICS},
+        "stats": {
+            "solved": 0,
+            "points": 0,
+            "total_stars": 0,
+            "chapters_done": 0,
+        },
+    }
+
+
 class GameState:
     def __init__(self, path: Optional[Path] = None) -> None:
         self.path = path or _save_path()
@@ -301,9 +571,11 @@ class GameState:
             "day": None,
             "ach": {},
             "word": _default_word_state(),
+            "cross": _default_cross_state(),
         }
         self.load()
         self._ensure_word_schema()
+        self._ensure_cross_schema()
 
     def load(self) -> None:
         try:
@@ -344,6 +616,130 @@ class GameState:
             "chapters_done",
         ):
             stats.setdefault(k, 0)
+
+    def _ensure_cross_schema(self) -> None:
+        cr = self.data.setdefault("cross", _default_cross_state())
+        if not isinstance(cr, dict):
+            cr = _default_cross_state()
+            self.data["cross"] = cr
+        topics = cr.setdefault("topics", {})
+        for t in CROSS_TOPICS:
+            ts = topics.setdefault(t["id"], _default_cross_topic_state())
+            ts.setdefault("unlocked", 1)
+            ts.setdefault("completed", 0)
+            ts.setdefault("solved", {})
+            ts.setdefault("rewarded", {})
+            ts.setdefault("used", [])
+            ts.setdefault("score", 0)
+            ts.setdefault("stars", 0)
+        st = cr.setdefault("stats", {})
+        for k in ("solved", "points", "total_stars", "chapters_done"):
+            st.setdefault(k, 0)
+
+    def cross_topic_state(self, topic_id: str) -> dict:
+        self._ensure_cross_schema()
+        return self.data["cross"]["topics"][topic_id]
+
+    def cross_chapter_solved_count(self, topic_id: str, chapter: int) -> int:
+        ts = self.cross_topic_state(topic_id)
+        return sum(
+            1 for s in range(PUZZLES_PER_CHAPTER) if f"{chapter}-{s}" in ts["solved"]
+        )
+
+    def cross_chapter_stars(self, topic_id: str, chapter: int) -> int:
+        ts = self.cross_topic_state(topic_id)
+        return sum(
+            int(ts["solved"][f"{chapter}-{s}"].get("s", 0))
+            for s in range(PUZZLES_PER_CHAPTER)
+            if f"{chapter}-{s}" in ts["solved"]
+        )
+
+    def is_cross_unlocked(self, topic_id: str, chapter: int, slot: int) -> bool:
+        ts = self.cross_topic_state(topic_id)
+        if chapter > int(ts["unlocked"]):
+            return False
+        if slot == 0:
+            return True
+        return f"{chapter}-{slot - 1}" in ts["solved"]
+
+    def record_cross_result(
+        self,
+        topic_id: str,
+        chapter: int,
+        slot: int,
+        words_list: list[str],
+        miss: int,
+        used_hints: int,
+    ) -> dict:
+        self.ensure_daily()
+        ts = self.cross_topic_state(topic_id)
+        cstats = self.data["cross"]["stats"]
+
+        penalty = miss + used_hints
+        stars = 3 if (miss == 0 and used_hints == 0) else (2 if penalty <= 2 else 1)
+
+        self.data["win"] = int(self.data.get("win", 0)) + 1
+        self.data["best"] = max(int(self.data.get("best", 0)), self.data["win"])
+        pts = stars * 120 + len(words_list) * 45 + min(self.data["win"], 10) * 20
+
+        pkey = f"{chapter}-{slot}"
+        old = ts["solved"].get(pkey)
+        if old is None:
+            ts["solved"][pkey] = {"s": stars, "p": pts}
+            cstats["solved"] = int(cstats.get("solved", 0)) + 1
+            cstats["points"] = int(cstats.get("points", 0)) + pts
+        else:
+            ns = max(int(old.get("s", 0)), stars)
+            np = max(int(old.get("p", 0)), pts)
+            cstats["points"] = int(cstats.get("points", 0)) + max(0, np - int(old.get("p", 0))) + 25
+            ts["solved"][pkey] = {"s": ns, "p": np}
+
+        # Kullanılan kelimeleri kaydet (sonraki çapraz bulmacalarda tekrar azaltılsın)
+        used = [w for w in ts.get("used", []) if w not in words_list]
+        used.extend(words_list)
+        ts["used"] = used[-400:]
+
+        ts["stars"] = sum(int(v.get("s", 0)) for v in ts["solved"].values())
+        ch_bonus_sum = sum(500 + int(k) * 100 for k in ts["rewarded"].keys())
+        ts["score"] = sum(int(v.get("p", 0)) for v in ts["solved"].values()) + ch_bonus_sum
+
+        day = self.data["day"]
+        day["w"] += 1
+        day["s"] += stars
+        if used_hints == 0:
+            day["c"] += 1
+
+        ch_done = False
+        bonus_pts = 0
+        next_ch = None
+        ch_key = str(chapter)
+        if (
+            self.cross_chapter_solved_count(topic_id, chapter) >= PUZZLES_PER_CHAPTER
+            and not ts["rewarded"].get(ch_key)
+        ):
+            bonus_pts = 500 + chapter * 100
+            ts["rewarded"][ch_key] = 1
+            ts["completed"] = len(ts["rewarded"])
+            ts["unlocked"] = max(int(ts["unlocked"]), chapter + 1)
+            ts["score"] += bonus_pts
+            cstats["points"] = int(cstats.get("points", 0)) + bonus_pts
+            cstats["chapters_done"] = sum(
+                int(x.get("completed", 0)) for x in self.data["cross"]["topics"].values()
+            )
+            ch_done = True
+            next_ch = chapter + 1
+
+        cstats["total_stars"] = self.cross_stars()
+        msgs = self.collect_rewards()
+        self.save()
+        return {
+            "stars": stars,
+            "points": pts,
+            "chapter_completed": ch_done,
+            "chapter_bonus_pts": bonus_pts,
+            "next_chapter": next_ch,
+            "messages": msgs,
+        }
 
     def save(self) -> None:
         try:
@@ -449,12 +845,19 @@ class GameState:
         self.save()
         return fresh
 
-    # -- Kare bulmaca + kelime toplam metrikleri --
+    # -- Kare bulmaca + çapraz + kelime toplam metrikleri --
     def grid_stars(self) -> int:
         return sum(
             int(x.get("s", 0))
             for k, x in self.data["lv"].items()
-            if not k.startswith("5-")
+            if not k.startswith("5-") and not k.startswith("1-")
+        )
+
+    def cross_stars(self) -> int:
+        self._ensure_cross_schema()
+        return sum(
+            int(ts.get("stars", 0))
+            for ts in self.data["cross"]["topics"].values()
         )
 
     def word_stars(self) -> int:
@@ -464,13 +867,20 @@ class GameState:
         )
 
     def stars(self) -> int:
-        return self.grid_stars() + self.word_stars()
+        return self.grid_stars() + self.cross_stars() + self.word_stars()
 
     def grid_score(self) -> int:
         return sum(
             int(x.get("p", 0))
             for k, x in self.data["lv"].items()
-            if not k.startswith("5-")
+            if not k.startswith("5-") and not k.startswith("1-")
+        )
+
+    def cross_score(self) -> int:
+        self._ensure_cross_schema()
+        return sum(
+            int(ts.get("score", 0))
+            for ts in self.data["cross"]["topics"].values()
         )
 
     def word_score(self) -> int:
@@ -480,9 +890,15 @@ class GameState:
         )
 
     def score(self) -> int:
-        return self.grid_score() + self.word_score()
+        return self.grid_score() + self.cross_score() + self.word_score()
 
     def count(self, c: int) -> int:
+        if c == 1:
+            self._ensure_cross_schema()
+            return sum(
+                len(ts.get("solved", {}))
+                for ts in self.data["cross"]["topics"].values()
+            )
         if c == 5:
             return sum(
                 len(ts.get("solved", {}))
@@ -492,11 +908,17 @@ class GameState:
         return sum(1 for k in self.data["lv"] if k.startswith(prefix))
 
     def total_completed_puzzles(self) -> int:
-        grid_done = sum(1 for k in self.data["lv"] if not k.startswith("5-"))
-        return grid_done + self.count(5)
+        grid_done = sum(
+            1 for k in self.data["lv"] if not k.startswith("5-") and not k.startswith("1-")
+        )
+        return grid_done + self.count(1) + self.count(5)
 
     def cat_open(self, c: int) -> bool:
-        return c == 0 or c == 5 or self.count(c - 1) >= NEED
+        if c in (0, 1, 5):
+            return True
+        if c == 2:
+            return self.count(0) >= NEED or self.count(1) >= NEED
+        return self.count(c - 1) >= NEED
 
     def achievements(self) -> list[tuple[str, str, bool]]:
         lv_len = self.total_completed_puzzles()
@@ -1970,6 +2392,140 @@ class RoadmapView(tk.Frame):
 
 
 # ---------------------------------------------------------------------------
+# Çapraz Bulmaca Izgarası (Tkinter Canvas)
+# ---------------------------------------------------------------------------
+class CrosswordBoard(tk.Canvas):
+    """Yatay ve dikey kesişen numaralı çapraz bulmaca ızgarası."""
+
+    def __init__(
+        self,
+        parent: tk.Widget,
+        game_data: dict,
+        accent: str,
+        on_select: Callable[[tuple[int, int]], None],
+    ) -> None:
+        super().__init__(
+            parent,
+            width=380,
+            height=300,
+            bg=THEME["bg"],
+            highlightthickness=0,
+            bd=0,
+            cursor="hand2",
+        )
+        self.g = game_data
+        self.accent = accent
+        self.on_select = on_select
+        self.cell_rects: dict[tuple[int, int], tuple[float, float, float, float]] = {}
+
+        self.bind("<Configure>", lambda _e: self.redraw())
+        self.bind("<Button-1>", self._on_click)
+
+    def _on_click(self, e: tk.Event) -> None:
+        for pos, (x1, y1, x2, y2) in self.cell_rects.items():
+            if x1 <= e.x <= x2 and y1 <= e.y <= y2:
+                self.on_select(pos)
+                return
+
+    def redraw(self) -> None:
+        self.delete("all")
+        g = self.g
+        w = max(self.winfo_width(), 220)
+        h = max(self.winfo_height(), 180)
+        rows, cols = g["rows"], g["cols"]
+        pad = 6
+        gap = 3 if max(rows, cols) <= 10 else 2
+        cell = min(
+            (w - 2 * pad - gap * (cols - 1)) / cols,
+            (h - 2 * pad - gap * (rows - 1)) / rows,
+            40.0,
+        )
+        grid_w = cols * cell + (cols - 1) * gap
+        grid_h = rows * cell + (rows - 1) * gap
+        ox = (w - grid_w) / 2
+        oy = (h - grid_h) / 2
+        rad = max(4.0, min(8.0, cell * 0.18))
+
+        active_word = g["words"][g["active_word_idx"]]
+        active_cells = set(active_word["cells"])
+        solved_cells: set[tuple[int, int]] = set()
+        for w_idx in g["solved_words"]:
+            solved_cells.update(g["words"][w_idx]["cells"])
+
+        self.cell_rects = {}
+        num_fs = max(7, int(cell * 0.24))
+        ch_fs = max(10, int(cell * 0.48))
+
+        for (r, c) in g["grid"]:
+            x1 = ox + c * (cell + gap)
+            y1 = oy + r * (cell + gap)
+            x2 = x1 + cell
+            y2 = y1 + cell
+            self.cell_rects[(r, c)] = (x1, y1, x2, y2)
+
+            is_cur = (r, c) == g["cursor"]
+            is_act = (r, c) in active_cells
+            is_sol = (r, c) in solved_cells
+            is_bad = (r, c) in g["bad_cells"]
+            is_lck = (r, c) in g["locked"]
+
+            if is_bad:
+                fill = "#592234"
+                outline = THEME["bad"]
+                ow = 2
+            elif is_cur:
+                fill = "#334780"
+                outline = THEME["lit"]
+                ow = 3
+            elif is_sol:
+                fill = "#1c4a48"
+                outline = THEME["teal"]
+                ow = 2 if is_act else 1
+            elif is_act:
+                fill = "#28396b"
+                outline = self.accent
+                ow = 2
+            else:
+                fill = THEME["card"]
+                outline = "#324375"
+                ow = 1
+
+            draw_rounded_rect(
+                self, x1, y1, x2, y2, r=rad, fill=fill, outline=outline, width=ow
+            )
+
+            num = g["cell_nums"].get((r, c))
+            if num is not None:
+                self.create_text(
+                    x1 + 3,
+                    y1 + 2,
+                    text=str(num),
+                    fill=THEME["lit"] if is_act else THEME["mut"],
+                    anchor="nw",
+                    font=(FONT_FAMILY, num_fs, "bold"),
+                )
+
+            ch = g["entries"].get((r, c), "")
+            if ch:
+                fg = (
+                    THEME["bad"]
+                    if is_bad
+                    else (
+                        THEME["lit"]
+                        if is_lck
+                        else (THEME["teal_hi"] if is_sol else THEME["ink"])
+                    )
+                )
+                self.create_text(
+                    (x1 + x2) / 2,
+                    (y1 + y2) / 2 + (2 if num is not None else 0),
+                    text=ch,
+                    fill=fg,
+                    font=(FONT_FAMILY, ch_fs, "bold"),
+                )
+
+
+# ---------------------------------------------------------------------------
 # Ana Uygulama
 # ---------------------------------------------------------------------------
 class IsilApp:
@@ -2106,7 +2662,27 @@ class IsilApp:
     def _on_key(self, e: tk.Event) -> None:
         if not self.game or self.game.get("over"):
             return
-        if self.game.get("c") == 5:
+        cat = self.game.get("c")
+        if cat == 1:
+            if e.keysym == "BackSpace":
+                self._cross_backspace()
+                return
+            if e.keysym in ("Return", "KP_Enter"):
+                self._cross_check()
+                return
+            if e.keysym == "Tab":
+                self._cross_step_clue(1)
+                return
+            if e.keysym in ("Left", "Right", "Up", "Down"):
+                self._cross_arrow(e.keysym)
+                return
+            ch = e.char
+            if ch:
+                up = tr_upper(ch)
+                if up in TR_ALPHABET:
+                    self._cross_type_char(up)
+            return
+        if cat == 5:
             if self.game.get("mode") == "free":
                 if e.keysym == "BackSpace":
                     self._free_backspace()
@@ -2223,7 +2799,7 @@ class IsilApp:
         self.show_menu()
 
     def resume_game(self) -> None:
-        for c in range(4, -1, -1):
+        for c in (4, 3, 2, 0):
             if self.state.cat_open(c):
                 for i in range(LEVELS_PER_CAT):
                     if f"{c}-{i}" not in self.state.data["lv"]:
@@ -2232,7 +2808,7 @@ class IsilApp:
         self.show_categories()
 
     # ------------------------------------------------------------------
-    # Ekran 2: Kategoriler (5 Kare Bulmaca + Yeni 8 Konulu Kelime)
+    # Ekran 2: Kategoriler (Kare Bulmacalar + Çapraz Bulmaca + 8 Konulu Kelime)
     # ------------------------------------------------------------------
     def show_categories(self) -> None:
         self._clear_screen(back_action=self.show_menu)
@@ -2244,15 +2820,26 @@ class IsilApp:
         for c, (name, desc, _k) in enumerate(CATS):
             is_open = self.state.cat_open(c)
             done_cnt = self.state.count(c)
-            if c == 5:
+            if c == 1:
+                ch_done = int(self.state.data["cross"]["stats"].get("chapters_done", 0))
+                title = f"{name} ({done_cnt} bulmaca)"
+                subtitle = f"Karma + 8 konu çengel bulmaca • {ch_done} bölüm bitti"
+                prog = min(1.0, (done_cnt % 10) / 10 if done_cnt > 0 else 0.0)
+                cmd: Callable[[], None] = self.show_cross_topics
+            elif c == 5:
                 ch_done = int(self.state.data["word"]["stats"].get("chapters_done", 0))
                 title = f"{name} ({done_cnt} bulmaca)"
                 subtitle = f"8 konu, sonsuz bölüm • {ch_done} bölüm tamamlandı"
                 prog = min(1.0, (done_cnt % 10) / 10 if done_cnt > 0 else 0.0)
-                cmd: Callable[[], None] = self.show_word_topics
+                cmd = self.show_word_topics
             else:
                 title = f"{name} ({done_cnt}/{LEVELS_PER_CAT})"
-                subtitle = desc if is_open else f"Önceki kategoride {NEED} bölüm bitir"
+                if is_open:
+                    subtitle = desc
+                elif c == 2:
+                    subtitle = f"Artı veya Çapraz'da {NEED} bölüm bitir"
+                else:
+                    subtitle = f"Önceki kategoride {NEED} bölüm bitir"
                 prog = done_cnt / LEVELS_PER_CAT
                 cmd = lambda idx=c: self.show_levels(idx)
 
@@ -2271,11 +2858,14 @@ class IsilApp:
             btn.pack(fill="x", pady=(0, 10))
 
     # ------------------------------------------------------------------
-    # Ekran 3: Yol Haritası — Kare Bulmacalar (0..4)
+    # Ekran 3: Yol Haritası — Kare Bulmacalar (0, 2, 3, 4)
     # ------------------------------------------------------------------
     def show_levels(
         self, c: int, transition: Optional[tuple[int, int]] = None
     ) -> None:
+        if c == 1:
+            self.show_cross_topics()
+            return
         if c == 5:
             self.show_word_topics()
             return
@@ -2423,6 +3013,9 @@ class IsilApp:
     # Ekran 4: Kare Bulmaca Oynanışı (Mevcut Mekanik Aynen Korundu)
     # ------------------------------------------------------------------
     def play_level(self, c: int, i: int) -> None:
+        if c == 1:
+            self.show_cross_topics()
+            return
         if c == 5:
             self.show_word_topics()
             return
@@ -3810,6 +4403,792 @@ class IsilApp:
                 font=(FONT_FAMILY, 10),
                 anchor="w",
             ).pack(fill="x", pady=(2, 0))
+
+    # ==================================================================
+    # ÇAPRAZ BULMACA (CROSSWORD — Karma + 8 Konu • Sonsuz Yol Haritası)
+    # ==================================================================
+    def show_cross_topics(self) -> None:
+        self.state.ensure_daily()
+        self._clear_screen(back_action=self.show_categories)
+        self._header("Çapraz Bulmaca", self.show_categories)
+
+        cstats = self.state.data["cross"]["stats"]
+        summary_card = self._card_frame(self.container, accent=THEME["teal"], pady=(0, 10))
+        tk.Label(
+            summary_card,
+            text=(
+                f"★ {self.state.cross_stars()} Yıldız   •   "
+                f"{cstats.get('points', 0)} Puan   •   "
+                f"{cstats.get('solved', 0)} Bulmaca"
+            ),
+            bg=THEME["card"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 10, "bold"),
+            anchor="w",
+        ).pack(fill="x")
+        tk.Label(
+            summary_card,
+            text=(
+                f"Yatay ve dikey kesişen kelimeleri çöz  •  "
+                f"Günlük Harf Açma: {self.state.word_hints_left()}/{DAILY_WORD_HINTS}"
+            ),
+            bg=THEME["card"],
+            fg=THEME["mut"],
+            font=(FONT_FAMILY, 9),
+            anchor="w",
+        ).pack(fill="x", pady=(2, 0))
+
+        scroll = ScrollableFrame(self.container)
+        scroll.pack(fill="both", expand=True)
+
+        for topic in CROSS_TOPICS:
+            tid = topic["id"]
+            ts = self.state.cross_topic_state(tid)
+            unlocked_ch = int(ts["unlocked"])
+            done_in_ch = self.state.cross_chapter_solved_count(tid, unlocked_ch)
+            pct = int(round((done_in_ch / PUZZLES_PER_CHAPTER) * 100))
+
+            RoundedButton(
+                scroll.inner,
+                f"{topic['icon']}  {topic['name']}",
+                command=(lambda t_id=tid, ch=unlocked_ch: self.show_cross_chapter(t_id, ch)),
+                subtitle=(
+                    f"Bölüm {unlocked_ch} ({done_in_ch}/10) • "
+                    f"{ts['completed']} bölüm bitti • ★ {ts['stars']} • {ts['score']} p"
+                ),
+                badge=f"%{pct}",
+                align="left",
+                height=74,
+                font_size=13,
+                progress=done_in_ch / PUZZLES_PER_CHAPTER,
+                accent=topic["accent"],
+            ).pack(fill="x", pady=(0, 9))
+
+    def show_cross_chapter(
+        self,
+        topic_id: str,
+        chapter: Optional[int] = None,
+        transition: Optional[tuple[int, int]] = None,
+    ) -> None:
+        topic = CROSS_TOPICS_BY_ID[topic_id]
+        ts = self.state.cross_topic_state(topic_id)
+        unlocked = int(ts["unlocked"])
+        if chapter is None or chapter < 1:
+            chapter = unlocked
+        if chapter > unlocked:
+            chapter = unlocked
+
+        self._clear_screen(back_action=self.show_cross_topics)
+        self._header(f"{topic['icon']} {topic['name']}", self.show_cross_topics)
+
+        # Bölüm sekmeleri
+        nav_frame = tk.Frame(self.container, bg=THEME["bg"])
+        nav_frame.pack(fill="x", pady=(0, 8))
+
+        start_ch = max(1, chapter - 2)
+        end_ch = min(unlocked, start_ch + 3)
+        start_ch = max(1, end_ch - 3)
+        if start_ch > 1:
+            RoundedButton(
+                nav_frame,
+                "‹",
+                command=(lambda: self.show_cross_chapter(topic_id, start_ch - 1)),
+                width=34,
+                height=36,
+                radius=10,
+                font_size=13,
+            ).pack(side="left", padx=(0, 4))
+
+        for ch_num in range(start_ch, end_ch + 1):
+            is_active = ch_num == chapter
+            is_done = bool(ts["rewarded"].get(str(ch_num)))
+            lbl = f"Böl.{ch_num}" + (" ✓" if is_done else "")
+            RoundedButton(
+                nav_frame,
+                lbl,
+                command=(lambda n=ch_num: self.show_cross_chapter(topic_id, n)),
+                primary=is_active,
+                width=76,
+                height=36,
+                radius=11,
+                font_size=10,
+                outline_override=topic["accent"] if (is_done and not is_active) else None,
+            ).pack(side="left", padx=(0, 5))
+
+        RoundedButton(
+            nav_frame,
+            f"🔒 Böl.{unlocked + 1}",
+            disabled=True,
+            width=82,
+            height=36,
+            radius=11,
+            font_size=10,
+        ).pack(side="left")
+
+        target_n, _md, _ml, _mdim, tier_label, tier_lvl = cross_chapter_profile(chapter)
+        tier_color = DIFF_LABELS[tier_lvl][1]
+        solved_cnt = self.state.cross_chapter_solved_count(topic_id, chapter)
+        ch_stars = self.state.cross_chapter_stars(topic_id, chapter)
+
+        info_card = self._card_frame(self.container, accent=topic["accent"], pady=(0, 8))
+        top_r = tk.Frame(info_card, bg=THEME["card"])
+        top_r.pack(fill="x")
+        tk.Label(
+            top_r,
+            text=f"Çapraz Bölüm {chapter}  •  {solved_cnt}/10",
+            bg=THEME["card"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 11, "bold"),
+            anchor="w",
+        ).pack(side="left")
+        tk.Label(
+            top_r,
+            text=f"★ {ch_stars}/30",
+            bg=THEME["card"],
+            fg=THEME["lit"],
+            font=(FONT_FAMILY, 11, "bold"),
+            anchor="e",
+        ).pack(side="right")
+
+        meta_r = tk.Frame(info_card, bg=THEME["card"])
+        meta_r.pack(fill="x", pady=(5, 0))
+        self._pill(meta_r, f"Zorluk: {tier_label}", fg=tier_color, bg=THEME["bg"])
+        self._pill(meta_r, f"~{target_n} kelime", fg=THEME["ink"], bg=THEME["bg"])
+        self._pill(meta_r, f"+{500 + chapter * 100}p", fg=THEME["lit"], bg=THEME["bg"])
+
+        milestones = {
+            0: f"✚ Bölüm {chapter} Başlangıcı",
+            5: "⚡ Yarı Yol",
+            9: "🔥 Bölüm Finali",
+        }
+        nodes: list[dict] = []
+        next_slot: Optional[int] = None
+        for slot in range(PUZZLES_PER_CHAPTER):
+            rec = ts["solved"].get(f"{chapter}-{slot}")
+            is_open = self.state.is_cross_unlocked(topic_id, chapter, slot)
+            if rec:
+                status = "done"
+                stars = int(rec["s"])
+                sub = ""
+                tag = "Çapraz"
+            elif is_open:
+                if next_slot is None:
+                    next_slot = slot
+                    status = "current"
+                    tag = "◀ Sıradaki" if (slot % 4 == 2) else "Sıradaki ▶"
+                else:
+                    status = "unlocked"
+                    tag = ""
+                stars = 0
+                sub = f"~{target_n} kelime"
+            else:
+                status = "locked"
+                stars = 0
+                sub = "Kilitli"
+                tag = ""
+            nodes.append(
+                {
+                    "label": str(slot + 1),
+                    "status": status,
+                    "stars": stars,
+                    "sub": sub,
+                    "tag": tag,
+                    "milestone": milestones.get(slot),
+                    "on_click": (lambda s=slot: self.play_crossword(topic_id, chapter, s)),
+                }
+            )
+
+        ch_done = solved_cnt >= PUZZLES_PER_CHAPTER
+        nodes.append(
+            {
+                "label": "🏆",
+                "status": "gate_open" if ch_done else "gate_locked",
+                "stars": 0,
+                "sub": f"Bölüm {chapter + 1}'e Geç →" if ch_done else f"Bölüm {chapter + 1} Kapısı",
+                "tag": "AÇILDI!" if ch_done else "",
+                "milestone": f"🏆 Bölüm {chapter} Ödülü (+{500 + chapter * 100} Puan)",
+                "on_click": (lambda: self.show_cross_chapter(topic_id, chapter + 1)),
+            }
+        )
+
+        road = RoadmapView(
+            self.container,
+            nodes,
+            accent=topic["accent"],
+            transition=transition,
+            on_arrive=lambda: self._beep(880, 0.09),
+            seed_key=f"cross-{topic_id}-{chapter}",
+        )
+        road.pack(fill="both", expand=True, pady=(0, 8))
+
+        if next_slot is not None:
+            RoundedButton(
+                self.container,
+                f"Çapraz {next_slot + 1}'i Oyna",
+                command=(lambda s=next_slot: self.play_crossword(topic_id, chapter, s)),
+                primary=True,
+                height=52,
+                font_size=14,
+            ).pack(fill="x")
+        elif unlocked > chapter:
+            RoundedButton(
+                self.container,
+                f"Bölüm {chapter + 1} Yoluna Geç →",
+                command=(lambda: self.show_cross_chapter(topic_id, chapter + 1)),
+                primary=True,
+                height=52,
+                font_size=14,
+            ).pack(fill="x")
+
+    def play_crossword(
+        self,
+        topic_id: str,
+        chapter: int,
+        slot: int,
+        existing_game: Optional[dict] = None,
+    ) -> None:
+        self.state.ensure_daily_word_hints()
+        topic = CROSS_TOPICS_BY_ID[topic_id]
+        ts = self.state.cross_topic_state(topic_id)
+        g = existing_game or generate_crossword(topic_id, chapter, slot, ts.get("used", []))
+
+        self._clear_screen(back_action=lambda: self.show_cross_chapter(topic_id, chapter))
+        self.game = g
+
+        self._header(
+            f"{topic['name']} • Böl.{chapter} ({slot + 1}/10)",
+            lambda: self.show_cross_chapter(topic_id, chapter),
+            right_text=f"İpuçları ({len(g['solved_words'])}/{len(g['words'])})",
+            right_fn=self._show_cross_clues,
+        )
+        # Header sağ buton referansını sakla
+        self.cross_clue_list_btn: Optional[RoundedButton] = None
+        for child in self.container.winfo_children()[0].winfo_children():
+            if isinstance(child, RoundedButton) and child._text.startswith("İpuçları"):
+                self.cross_clue_list_btn = child
+
+        # Aktif ipucu çubuğu
+        clue_card = self._card_frame(self.container, accent=topic["accent"], pady=(0, 6))
+        top_c = tk.Frame(clue_card, bg=THEME["card"])
+        top_c.pack(fill="x")
+        self.cross_dir_lbl = tk.Label(
+            top_c,
+            text="",
+            bg=THEME["card"],
+            fg=topic["accent"],
+            font=(FONT_FAMILY, 10, "bold"),
+            anchor="w",
+        )
+        self.cross_dir_lbl.pack(side="left", fill="x", expand=True)
+
+        RoundedButton(
+            top_c, "◀", lambda: self._cross_step_clue(-1), width=32, height=28, radius=8, font_size=10
+        ).pack(side="left", padx=2)
+        RoundedButton(
+            top_c, "⇄", self._cross_toggle_dir, width=34, height=28, radius=8, font_size=10
+        ).pack(side="left", padx=2)
+        RoundedButton(
+            top_c, "▶", lambda: self._cross_step_clue(1), width=32, height=28, radius=8, font_size=10
+        ).pack(side="left", padx=(2, 0))
+
+        self.cross_clue_lbl = tk.Label(
+            clue_card,
+            text="",
+            bg=THEME["card"],
+            fg=THEME["ink"],
+            font=(FONT_FAMILY, 10),
+            wraplength=375,
+            justify="left",
+            anchor="w",
+        )
+        self.cross_clue_lbl.pack(fill="x", pady=(4, 0))
+
+        # Etkileşimli çapraz bulmaca tahtası
+        board_wrap = tk.Frame(self.container, bg=THEME["bg"])
+        board_wrap.pack(fill="both", expand=True, pady=(0, 6))
+        self.cross_board = CrosswordBoard(
+            board_wrap, g, topic["accent"], on_select=self._cross_select_cell
+        )
+        self.cross_board.pack(fill="both", expand=True)
+
+        # Düz 29 harfli Türkçe QWERTY klavye
+        kb_wrap = tk.Frame(self.container, bg=THEME["bg"])
+        kb_wrap.pack(fill="x", pady=(0, 6))
+        for r_idx, row_chars in enumerate(TR_QWERTY_ROWS):
+            r_frame = tk.Frame(kb_wrap, bg=THEME["bg"])
+            r_frame.pack(fill="x", pady=2)
+            for col_i in range(len(row_chars)):
+                r_frame.columnconfigure(col_i, weight=1, uniform=f"cq{r_idx}")
+            for col_i, ch in enumerate(row_chars):
+                RoundedButton(
+                    r_frame,
+                    ch,
+                    command=(lambda letter=ch: self._cross_type_char(letter)),
+                    height=38,
+                    radius=9,
+                    font_size=11,
+                ).grid(row=0, column=col_i, sticky="nsew", padx=2)
+
+        # Alt kontrol satırı
+        ctrl = tk.Frame(self.container, bg=THEME["bg"])
+        ctrl.pack(fill="x")
+        ctrl.columnconfigure(0, weight=1, uniform="cc")
+        ctrl.columnconfigure(1, weight=2, uniform="cc")
+        ctrl.columnconfigure(2, weight=1, uniform="cc")
+
+        RoundedButton(
+            ctrl, "⌫ Sil", self._cross_backspace, height=44, radius=11, font_size=10
+        ).grid(row=0, column=0, sticky="ew", padx=(0, 4))
+
+        self.cross_hint_btn = RoundedButton(
+            ctrl,
+            self._word_hint_label(),
+            self._cross_hint,
+            disabled=not self._can_use_word_hint(),
+            height=44,
+            radius=11,
+            font_size=10,
+        )
+        self.cross_hint_btn.grid(row=0, column=1, sticky="ew", padx=4)
+
+        RoundedButton(
+            ctrl, "✓ Kontrol", self._cross_check, primary=True, height=44, radius=11, font_size=10
+        ).grid(row=0, column=2, sticky="ew", padx=(4, 0))
+
+        self._cross_refresh()
+
+    def _cross_words_at(self, pos: tuple[int, int]) -> list[int]:
+        assert self.game is not None
+        return [idx for idx, wd in enumerate(self.game["words"]) if pos in wd["cells"]]
+
+    def _cross_is_cell_locked(self, pos: tuple[int, int]) -> bool:
+        assert self.game is not None
+        if pos in self.game["locked"]:
+            return True
+        for w_idx in self.game["solved_words"]:
+            if pos in self.game["words"][w_idx]["cells"]:
+                return True
+        return False
+
+    def _cross_select_cell(self, pos: tuple[int, int]) -> None:
+        if not self.game or self.game["over"] or pos not in self.game["grid"]:
+            return
+        g = self.game
+        g["bad_cells"].discard(pos)
+        w_idxs = self._cross_words_at(pos)
+        if not w_idxs:
+            return
+        if pos == g["cursor"] and len(w_idxs) > 1:
+            cur_pos = w_idxs.index(g["active_word_idx"]) if g["active_word_idx"] in w_idxs else 0
+            g["active_word_idx"] = w_idxs[(cur_pos + 1) % len(w_idxs)]
+        elif g["active_word_idx"] not in w_idxs:
+            # Çözülmemiş kelimeyi tercih et
+            unsolved = [i for i in w_idxs if i not in g["solved_words"]]
+            g["active_word_idx"] = unsolved[0] if unsolved else w_idxs[0]
+        g["cursor"] = pos
+        self._cross_refresh()
+
+    def _cross_toggle_dir(self) -> None:
+        if not self.game or self.game["over"]:
+            return
+        g = self.game
+        w_idxs = self._cross_words_at(g["cursor"])
+        if len(w_idxs) > 1:
+            cur = w_idxs.index(g["active_word_idx"]) if g["active_word_idx"] in w_idxs else 0
+            g["active_word_idx"] = w_idxs[(cur + 1) % len(w_idxs)]
+            self._cross_refresh()
+        else:
+            self._cross_step_clue(1)
+
+    def _cross_step_clue(self, delta: int) -> None:
+        if not self.game or self.game["over"]:
+            return
+        g = self.game
+        n = len(g["words"])
+        nxt = (g["active_word_idx"] + delta) % n
+        g["active_word_idx"] = nxt
+        wd = g["words"][nxt]
+        # İlk boş hücreye odaklan
+        first_open = next(
+            (p for p in wd["cells"] if not g["entries"][p] and not self._cross_is_cell_locked(p)),
+            wd["cells"][0],
+        )
+        g["cursor"] = first_open
+        self._cross_refresh()
+
+    def _cross_arrow(self, keysym: str) -> None:
+        if not self.game or self.game["over"]:
+            return
+        dr, dc = {"Up": (-1, 0), "Down": (1, 0), "Left": (0, -1), "Right": (0, 1)}[keysym]
+        r, c = self.game["cursor"]
+        nxt = (r + dr, c + dc)
+        if nxt in self.game["grid"]:
+            self._cross_select_cell(nxt)
+
+    def _cross_type_char(self, ch: str) -> None:
+        if not self.game or self.game["over"]:
+            return
+        g = self.game
+        wd = g["words"][g["active_word_idx"]]
+        cur = g["cursor"]
+        if cur not in wd["cells"]:
+            cur = wd["cells"][0]
+
+        # Kilitli hücredeysek aktif kelimedeki bir sonraki kilitsiz hücreye geç
+        if self._cross_is_cell_locked(cur):
+            c_idx = wd["cells"].index(cur)
+            nxt = next(
+                (p for p in wd["cells"][c_idx + 1 :] if not self._cross_is_cell_locked(p)),
+                None,
+            )
+            if nxt is None:
+                return
+            cur = nxt
+
+        g["entries"][cur] = ch
+        g["bad_cells"].discard(cur)
+        self._beep(420, 0.05)
+
+        # Aktif kelime içinde bir sonraki boş/kilitsiz hücreye ilerle
+        c_idx = wd["cells"].index(cur)
+        nxt_pos = next(
+            (p for p in wd["cells"][c_idx + 1 :] if not g["entries"][p] and not self._cross_is_cell_locked(p)),
+            next(
+                (p for p in wd["cells"][c_idx + 1 :] if not self._cross_is_cell_locked(p)),
+                cur,
+            ),
+        )
+        g["cursor"] = nxt_pos
+        self._cross_evaluate_words()
+
+    def _cross_backspace(self) -> None:
+        if not self.game or self.game["over"]:
+            return
+        g = self.game
+        wd = g["words"][g["active_word_idx"]]
+        cur = g["cursor"]
+        if cur in wd["cells"]:
+            if g["entries"][cur] and not self._cross_is_cell_locked(cur):
+                g["entries"][cur] = ""
+                g["bad_cells"].discard(cur)
+                self._beep(240, 0.05)
+                self._cross_refresh()
+                return
+            c_idx = wd["cells"].index(cur)
+            for k in range(c_idx - 1, -1, -1):
+                p = wd["cells"][k]
+                if not self._cross_is_cell_locked(p):
+                    g["cursor"] = p
+                    g["entries"][p] = ""
+                    g["bad_cells"].discard(p)
+                    self._beep(240, 0.05)
+                    self._cross_refresh()
+                    return
+
+    def _cross_hint(self) -> None:
+        if not self.game or self.game["over"] or not self._can_use_word_hint():
+            return
+        g = self.game
+        wd = g["words"][g["active_word_idx"]]
+        cur = g["cursor"]
+        target = cur if (cur in g["grid"] and not self._cross_is_cell_locked(cur) and g["entries"][cur] != g["grid"][cur]) else None
+        if target is None:
+            target = next(
+                (p for p in wd["cells"] if not self._cross_is_cell_locked(p) and g["entries"][p] != g["grid"][p]),
+                next(
+                    (p for p in g["grid"] if not self._cross_is_cell_locked(p) and g["entries"][p] != g["grid"][p]),
+                    None,
+                ),
+            )
+        if target is None or not self.state.consume_word_hint():
+            return
+        g["used"] += 1
+        g["entries"][target] = g["grid"][target]
+        g["locked"].add(target)
+        g["bad_cells"].discard(target)
+        g["cursor"] = target
+        self._beep(760, 0.08)
+        self.cross_hint_btn.set_text(self._word_hint_label())
+        self.cross_hint_btn.set_disabled(not self._can_use_word_hint())
+        self._cross_evaluate_words()
+
+    def _cross_check(self) -> None:
+        if not self.game or self.game["over"]:
+            return
+        g = self.game
+        wrong: set[tuple[int, int]] = set()
+        for pos, expected in g["grid"].items():
+            val = g["entries"][pos]
+            if val and val != expected:
+                wrong.add(pos)
+        g["bad_cells"] = wrong
+        if wrong:
+            g["miss"] += 1
+            self._beep(160, 0.14)
+        else:
+            self._beep(620, 0.08)
+        self._cross_evaluate_words()
+
+    def _cross_evaluate_words(self) -> None:
+        if not self.game:
+            return
+        g = self.game
+        newly_solved = False
+        for idx, wd in enumerate(g["words"]):
+            if idx in g["solved_words"]:
+                continue
+            if all(g["entries"][p] == g["grid"][p] for p in wd["cells"]):
+                g["solved_words"].add(idx)
+                newly_solved = True
+
+        if len(g["solved_words"]) == len(g["words"]):
+            g["over"] = True
+            self._cross_refresh()
+            my_tok = self.token
+            words_list = [wd["w"] for wd in g["words"]]
+            res = self.state.record_cross_result(
+                g["topic_id"], g["chapter"], g["slot"], words_list, g["miss"], g["used"]
+            )
+            notes = (523, 659, 784, 1047, 1319) if res["chapter_completed"] else (523, 659, 784, 1047)
+            for idx, freq in enumerate(notes):
+                self._beep(freq, 0.15, delay_ms=idx * 85)
+            snap = {
+                "topic_id": g["topic_id"],
+                "chapter": g["chapter"],
+                "slot": g["slot"],
+                "word_count": len(g["words"]),
+                "miss": g["miss"],
+                "used": g["used"],
+            }
+            self.root.after(480, lambda: self._show_cross_result(my_tok, snap, res))
+            return
+
+        if newly_solved:
+            self._beep(740, 0.1)
+            # Aktif kelime çözüldüyse sıradaki çözülmemiş kelimeye geç
+            if g["active_word_idx"] in g["solved_words"]:
+                nxt = next(
+                    (i for i in range(len(g["words"])) if i not in g["solved_words"]),
+                    0,
+                )
+                g["active_word_idx"] = nxt
+                wd = g["words"][nxt]
+                g["cursor"] = next(
+                    (p for p in wd["cells"] if not g["entries"][p]),
+                    wd["cells"][0],
+                )
+        self._cross_refresh()
+
+    def _cross_refresh(self) -> None:
+        if not self.game or self.game.get("c") != 1:
+            return
+        g = self.game
+        wd = g["words"][g["active_word_idx"]]
+        dir_txt = "YATAY →" if wd["dir"] == "H" else "DİKEY ↓"
+        done_mark = "  ✓" if g["active_word_idx"] in g["solved_words"] else ""
+        self.cross_dir_lbl.configure(
+            text=f"{wd['num']}. {dir_txt}  ({len(wd['w'])} harf){done_mark}"
+        )
+        self.cross_clue_lbl.configure(text=wd["c"])
+        if self.cross_clue_list_btn is not None:
+            self.cross_clue_list_btn.set_text(
+                f"İpuçları ({len(g['solved_words'])}/{len(g['words'])})"
+            )
+        self.cross_board.redraw()
+
+    def _show_cross_clues(self) -> None:
+        if not self.game or self.game.get("c") != 1:
+            return
+        saved_game = self.game
+        tid = saved_game["topic_id"]
+        ch = saved_game["chapter"]
+        slot = saved_game["slot"]
+        topic = CROSS_TOPICS_BY_ID[tid]
+
+        self._clear_screen(back_action=lambda: self.play_crossword(tid, ch, slot, saved_game))
+        self._header("Tüm İpuçları", lambda: self.play_crossword(tid, ch, slot, saved_game))
+
+        scroll = ScrollableFrame(self.container)
+        scroll.pack(fill="both", expand=True)
+
+        for d_code, heading in (("H", "Yatay →"), ("V", "Dikey ↓")):
+            tk.Label(
+                scroll.inner,
+                text=heading,
+                bg=THEME["bg"],
+                fg=topic["accent"],
+                font=(FONT_FAMILY, 13, "bold"),
+                anchor="w",
+            ).pack(fill="x", pady=(6, 6))
+            for idx, wd in enumerate(saved_game["words"]):
+                if wd["dir"] != d_code:
+                    continue
+                is_done = idx in saved_game["solved_words"]
+                card = self._card_frame(scroll.inner, done=is_done, pady=(0, 6))
+
+                def _jump(_e=None, w_i=idx) -> None:
+                    saved_game["active_word_idx"] = w_i
+                    w_obj = saved_game["words"][w_i]
+                    saved_game["cursor"] = next(
+                        (p for p in w_obj["cells"] if not saved_game["entries"][p]),
+                        w_obj["cells"][0],
+                    )
+                    self.play_crossword(tid, ch, slot, saved_game)
+
+                title_l = tk.Label(
+                    card,
+                    text=f"{wd['num']}. ({len(wd['w'])} harf)" + ("  ✓ " + wd["w"] if is_done else ""),
+                    bg=THEME["card"],
+                    fg=THEME["teal"] if is_done else THEME["lit"],
+                    font=(FONT_FAMILY, 10, "bold"),
+                    anchor="w",
+                    cursor="hand2",
+                )
+                title_l.pack(fill="x")
+                clue_l = tk.Label(
+                    card,
+                    text=wd["c"],
+                    bg=THEME["card"],
+                    fg=THEME["ink"],
+                    font=(FONT_FAMILY, 10),
+                    wraplength=360,
+                    justify="left",
+                    anchor="w",
+                    cursor="hand2",
+                )
+                clue_l.pack(fill="x", pady=(2, 0))
+                for w_el in (card, title_l, clue_l):
+                    w_el.bind("<Button-1>", _jump)
+
+    def _show_cross_result(self, expected_token: int, snap: dict, res: dict) -> None:
+        if expected_token != self.token:
+            return
+        tid = snap["topic_id"]
+        ch = snap["chapter"]
+        slot = snap["slot"]
+        topic = CROSS_TOPICS_BY_ID[tid]
+        self._clear_screen(back_action=lambda: self.show_cross_chapter(tid, ch))
+
+        tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
+
+        heading = (
+            f"🏆 Çapraz Bölüm {ch} Tamam!"
+            if res.get("chapter_completed")
+            else "Çapraz Bulmaca Tamam!"
+        )
+        tk.Label(
+            self.container,
+            text=heading,
+            bg=THEME["bg"],
+            fg=THEME["lit"] if res.get("chapter_completed") else THEME["ink"],
+            font=(FONT_FAMILY, 22, "bold"),
+        ).pack(pady=(0, 6))
+
+        star_str = " ".join("★" if j < res["stars"] else "☆" for j in range(3))
+        tk.Label(
+            self.container,
+            text=star_str,
+            bg=THEME["bg"],
+            fg=THEME["lit"],
+            font=(FONT_FAMILY, 38, "bold"),
+        ).pack(pady=(0, 8))
+
+        tk.Label(
+            self.container,
+            text=(
+                f"{snap['word_count']} kesişen kelime çözüldü\n"
+                f"+{res['points']} puan  •  {snap['used']} ipucu"
+            ),
+            bg=THEME["bg"],
+            fg=THEME["mut"],
+            font=(FONT_FAMILY, 11),
+            justify="center",
+        ).pack(pady=(0, 12))
+
+        if res.get("chapter_completed"):
+            rew = self._card_frame(self.container, accent=THEME["lit"], pady=(0, 10))
+            tk.Label(
+                rew,
+                text=f"✨ {topic['name']} — Bölüm {ch} Ödülü!",
+                bg=THEME["card"],
+                fg=THEME["lit"],
+                font=(FONT_FAMILY, 12, "bold"),
+                anchor="w",
+            ).pack(fill="x")
+            tk.Label(
+                rew,
+                text=f"+{res['chapter_bonus_pts']} Bonus Puan\n🔓 Bölüm {res['next_chapter']} kilidi açıldı!",
+                bg=THEME["card"],
+                fg=THEME["ink"],
+                font=(FONT_FAMILY, 10),
+                justify="left",
+                anchor="w",
+            ).pack(fill="x", pady=(4, 0))
+
+        for msg in res.get("messages", []):
+            card = self._card_frame(self.container, done=True, pady=(0, 6))
+            tk.Label(
+                card,
+                text=msg,
+                bg=THEME["card"],
+                fg=THEME["ink"],
+                font=(FONT_FAMILY, 10, "bold"),
+                anchor="w",
+                wraplength=360,
+                justify="left",
+            ).pack(fill="x")
+
+        tk.Frame(self.container, bg=THEME["bg"]).pack(fill="both", expand=True)
+
+        if res.get("chapter_completed") and res.get("next_chapter"):
+            next_ch = res["next_chapter"]
+            RoundedButton(
+                self.container,
+                f"Yolda İlerle → (Bölüm {next_ch} Kapısı 🏆)",
+                command=(lambda: self.show_cross_chapter(tid, ch, transition=(slot, PUZZLES_PER_CHAPTER))),
+                primary=True,
+                height=54,
+                font_size=13,
+            ).pack(fill="x", pady=(0, 8))
+            RoundedButton(
+                self.container,
+                f"Bölüm {next_ch} Yoluna Geç →",
+                command=(lambda: self.show_cross_chapter(tid, next_ch)),
+                height=48,
+                font_size=12,
+            ).pack(fill="x", pady=(0, 8))
+        elif slot < PUZZLES_PER_CHAPTER - 1:
+            RoundedButton(
+                self.container,
+                f"Yolda İlerle → ({slot + 2}/10)",
+                command=(lambda: self.show_cross_chapter(tid, ch, transition=(slot, slot + 1))),
+                primary=True,
+                height=54,
+                font_size=14,
+            ).pack(fill="x", pady=(0, 8))
+            RoundedButton(
+                self.container,
+                f"Hemen Oyna ({slot + 2}/10)",
+                command=(lambda: self.play_crossword(tid, ch, slot + 1)),
+                height=48,
+                font_size=12,
+            ).pack(fill="x", pady=(0, 8))
+        else:
+            RoundedButton(
+                self.container,
+                f"Bölüm {ch + 1} Yoluna Geç →",
+                command=(lambda: self.show_cross_chapter(tid, ch + 1)),
+                primary=True,
+                height=54,
+                font_size=14,
+            ).pack(fill="x", pady=(0, 8))
+
+        RoundedButton(
+            self.container,
+            f"Bölüm {ch} Yol Haritası",
+            command=(lambda: self.show_cross_chapter(tid, ch)),
+            height=46,
+        ).pack(fill="x")
 
 
 def _enable_windows_dpi() -> None:
